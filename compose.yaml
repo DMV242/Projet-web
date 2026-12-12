@@ -18,6 +18,8 @@ services:
       - "${DB_FORWARD_PORT:-3307}:3306"
     volumes:
       - mariadb-data:/var/lib/mysql
+      # Creates the test database when the volume is new.
+      - ./docker/mariadb:/docker-entrypoint-initdb.d:ro
     healthcheck:
       test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
       interval: 5s
@@ -42,6 +44,8 @@ services:
       DB_PASSWORD: ${DB_PASSWORD:-assistant_doc}
     volumes:
       - ./backend:/app
+      # Holds the generated API contract, shared with the frontend.
+      - ./openapi:/openapi
     ports:
       - "8000:8000"
     depends_on:
@@ -56,6 +60,7 @@ services:
       target: dev
     volumes:
       - ./frontend:/app
+      - ./openapi:/openapi:ro
       # Keep Linux node_modules apart from the host's.
       - frontend-node-modules:/app/node_modules
     ports:

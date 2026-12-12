@@ -40,10 +40,13 @@ Objectif du jalon H0 → H1 (à valider ensemble) :
 |--------|-------|
 | Infra (imposée) | Debian 13, Apache 2, PHP ≥ 8.3, MariaDB ≥ 11.7 (type `VECTOR`), HTTPS Let's Encrypt |
 | Backend | Laravel 13 (PHP ≥ 8.3, Composer 2) |
-| Frontend | React 19 + TypeScript 7, bundler Vite 8 (Node.js 20.19+ ou 22.12+) |
+| Frontend | React 19 + TypeScript 7, bundler Vite 8 (Node.js 22.18+), shadcn/ui, React Query, Zod, lodash |
+| Contrat d'API | OpenAPI généré par Scramble depuis Laravel, client React généré par Orval |
+| Qualité | Biome (frontend), Pint et PHPStan (backend) |
 | Base de données | MariaDB, aussi en développement local (pas de SQLite : le type `VECTOR` est propre à MariaDB) |
 | IA | Fournisseur configurable par `backend/.env` (LLM et embeddings séparés, variables `AI_*`) |
-| CI/CD | GitHub Actions, un pipeline pour le backend et un pour le frontend (**à mettre en place**) |
+| CI | GitHub Actions, un pipeline pour le backend et un pour le frontend, à chaque PR et à chaque push sur `main` |
+| CD | Déploiement automatique sur le VPS (**à mettre en place**) |
 
 Deux `package.json` coexistent :
 
@@ -54,22 +57,24 @@ Deux `package.json` coexistent :
 
 ```
 .
+├── .github/workflows/  # Pipelines de CI : backend et frontend
 ├── backend/            # API Laravel 13
 │   └── .env.example    # Variables du backend : base de données, IA, mail (modèle)
 ├── frontend/           # SPA React 19 + TypeScript (Vite)
 │   └── .env.example    # Variables du frontend : URL de l'API (modèle)
+├── openapi/            # Contrat d'API généré, partagé par le backend et le frontend
 ├── database/           # Script SQL de création de base (livrable)
 ├── docs/               # Installation, guide utilisateur, architecture, RAG
 ├── docker/
 │   ├── backend/        # Dockerfile multi-stage (dev, prod) et script de démarrage
-│   └── frontend/       # Dockerfile multi-stage (dev, build, prod)
+│   ├── frontend/       # Dockerfile multi-stage (dev, build, prod)
+│   └── mariadb/        # Création de la base de test
 ├── .dockerignore       # Exclut secrets et dépendances du contexte de build
 ├── compose.yaml        # Environnement de dev : MariaDB + backend + frontend
+├── AGENTS.md           # Règles pour les agents de code (CLAUDE.md y renvoie)
 ├── .gitignore          # Ignore tous les .env, quel que soit le dossier
 └── README.md
 ```
-
-Le dossier `.github/workflows/` (CI/CD) sera ajouté avec les pipelines.
 
 ## Configuration
 
@@ -132,9 +137,48 @@ L'image backend de prod n'embarque aucun `.env` : passez `APP_KEY`, `DB_*` et `A
 
 La production officielle reste le VPS imposé, sans conteneurs (voir [`docs/installation.md`](docs/installation.md)). Les images `prod` servent à tester un build de production en local.
 
+## Vérifier son code
+
+La CI lance ces contrôles à chaque PR. Pour les lancer avant de pousser, conteneurs démarrés :
+
+```bash
+docker compose exec backend composer check               # style, PHPStan, tests et couverture
+docker compose exec -u node frontend npm run check       # Biome, types, build
+```
+
+Chaque erreur de règle d'équipe indique quoi faire à la place. `composer fix` et `npm run fix` corrigent le formatage.
+
+Chaque tâche livre ses tests dans la même PR. Au backend, il faut des tests unitaires (`tests/Unit`) et d'intégration (`tests/Feature`) : la CI refuse moins de 80 % de `app/` testé.
+
+Les tests du backend utilisent une base dédiée, `assistant_doc_test` : votre base de développement n'est jamais touchée. Elle est créée toute seule sur une nouvelle installation. Si vous aviez déjà lancé le projet, créez-la une fois, sans perte de données :
+
+```bash
+docker compose up -d --build
+docker compose exec mariadb sh /docker-entrypoint-initdb.d/create-test-database.sh
+```
+
+Après un changement de l'API, régénérez le contrat et le client React, puis commitez les deux :
+
+```bash
+docker compose exec backend composer openapi
+docker compose exec -u node frontend npm run api:generate
+```
+
+| Règle | Frontend | Backend |
+|-------|----------|---------|
+| 300 lignes par fichier au plus | Biome | PHPStan |
+| Pas de nombre magique | Biome | PHPStan |
+| Un composant par fichier | Biome | |
+| lodash plutôt que du code maison | Biome (méthodes natives courantes) | |
+| Composants shadcn/ui | Biome | |
+| Appels réseau par les hooks React Query générés | Biome | |
+| Données validées par Zod | Réponses de l'API : automatique. Reste : relecture | |
+| Pas de requête N+1 | | PHPStan et Laravel (hors production) |
+| SOLID, YAGNI, KISS | Relecture | Relecture |
+
 ## Démarrage sans Docker
 
-Prérequis : PHP ≥ 8.3 avec l'extension `pdo_mysql` activée, Composer 2, Node.js 20.19+ ou 22.12+, et un serveur MariaDB ≥ 11.7 avec une base vide.
+Prérequis : PHP ≥ 8.3 avec l'extension `pdo_mysql` activée, Composer 2, Node.js 22.18+, et un serveur MariaDB ≥ 11.7 avec une base vide.
 
 **Backend** (API sur http://localhost:8000) :
 

@@ -1,0 +1,23 @@
+language js(typescript, jsx)
+
+// A component is a capitalized function that contains JSX.
+pattern component($name) {
+  or {
+    `function $name($_) { $_ }`,
+    `const $name = $_`
+  } as $declaration where {
+    $name <: r"[A-Z].*",
+    $declaration <: contains or {
+      JsxElement(),
+      JsxSelfClosingElement(),
+      JsxFragment()
+    }
+  }
+}
+
+component(name=$name) where {
+  $name <: within JsModule() as $module where {
+    $module <: contains component(name=$other) where { ! $other <: $name }
+  },
+  register_diagnostic(span=$name, message="One component per file: this file declares several. Move each one to its own file named after it (UserCard.tsx for UserCard), then import it.", severity="error")
+}

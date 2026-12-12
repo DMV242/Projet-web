@@ -11,7 +11,10 @@
         "laravel/tinker": "^3.0"
     },
     "require-dev": {
+        "dedoc/scramble": "^0.13.55",
         "fakerphp/faker": "^1.23",
+        "larastan/larastan": "^3.16",
+        "laravel/boost": "^2.11",
         "laravel/pail": "^1.2.5",
         "laravel/pao": "^1.0.6",
         "laravel/pint": "^1.27",
@@ -28,8 +31,10 @@
     },
     "autoload-dev": {
         "psr-4": {
-            "Tests\\": "tests/"
-        }
+            "Tests\\": "tests/",
+            "PhpStanRules\\": "phpstan/"
+        },
+        "exclude-from-classmap": ["tests/Unit/PhpStan/data/"]
     },
     "scripts": {
         "setup": [
@@ -48,6 +53,25 @@
             "@php artisan config:clear --ansi @no_additional_args",
             "@php artisan test"
         ],
+        "test:coverage": [
+            "@php artisan config:clear --ansi @no_additional_args",
+            "@php artisan test --coverage --min=80 || (echo 'A test fails, or less than 80% of app/ is tested. Add the missing tests: business logic in tests/Unit, API routes in tests/Feature.' >&2; exit 1)"
+        ],
+        "lint": [
+            "pint --test || (echo 'Style errors. Fix them with: composer fix' >&2; exit 1)",
+            "phpstan analyse --memory-limit=1G"
+        ],
+        "fix": "pint",
+        "check": [
+            "@composer validate --strict",
+            "@lint",
+            "@test:coverage"
+        ],
+        "openapi": [
+            "@putenv APP_URL=http://localhost:8000",
+            "@php artisan scramble:export --path=../openapi/openapi.json"
+        ],
+        "agents": "@php artisan boost:update --no-discover",
         "post-autoload-dump": [
             "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
             "@php artisan package:discover --ansi"
