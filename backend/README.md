@@ -29,7 +29,10 @@ Toutes les variables sont décrites dans `.env.example`. Le fichier `.env` n'est
 
 | Commande | Effet |
 |----------|-------|
-| `php artisan test` | Lance les tests |
+| `composer check` | Style, PHPStan et tests (base `assistant_doc_test`) |
+| `composer fix` | Corrige le style |
+| `composer openapi` | Régénère `../openapi/openapi.json` après un changement de l'API |
+| `composer agents` | Régénère `AGENTS.md`, `CLAUDE.md` et les skills depuis `.ai/guidelines/` |
 | `php artisan migrate:fresh` | Recrée la base (efface les données) |
 | `php artisan route:list` | Liste les routes de l'API |
 
