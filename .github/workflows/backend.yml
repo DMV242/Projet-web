@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   backend:
-    name: "Backend: lint, tests, API contract"
+    name: "Backend: lint, unit and integration tests, API contract"
     runs-on: ubuntu-latest
     timeout-minutes: 10
 
@@ -55,7 +55,7 @@ jobs:
         with:
           php-version: '8.4'
           extensions: pdo_mysql, intl, zip
-          coverage: none
+          coverage: pcov
 
       - name: Install
         run: |
@@ -69,8 +69,8 @@ jobs:
       - name: Migrate
         run: php artisan migrate --force
 
-      - name: Test
-        run: composer test
+      - name: Unit and integration tests, 80% coverage
+        run: composer test:coverage
 
       - name: API contract is up to date
         run: |
