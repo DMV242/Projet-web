@@ -1,0 +1,104 @@
+# Every merge on main: checks, build, preprod, then production after approval.
+# Roll back: re-run the "Production" job of an older run.
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    uses: ./.github/workflows/backend.yml
+
+  frontend:
+    uses: ./.github/workflows/frontend.yml
+
+  # Built once: production gets exactly what preprod ran.
+  build:
+    name: Build
+    needs: [backend, frontend]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      # Same PHP version as the servers.
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: pdo_mysql, intl, zip
+          coverage: none
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Build the backend
+        working-directory: backend
+        run: composer install --no-dev --no-interaction --prefer-dist
+
+      - name: Build the frontend
+        working-directory: frontend
+        env:
+          VITE_API_URL: /api
+        run: |
+          npm ci
+          npm run build
+
+      # Apache serves React and Laravel from the same folder.
+      # The server has its own storage.
+      - name: Pack
+        run: |
+          cp -r frontend/dist/. backend/public/
+          tar -czf release.tar.gz --exclude=backend/storage --exclude=backend/tests backend deploy/release.sh
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release
+          path: release.tar.gz
+          if-no-files-found: error
+
+  preprod:
+    name: Preprod
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: preprod
+      url: https://darius.akhbari.13h37.io
+    # One deployment at a time per server, never stopped halfway.
+    concurrency: deploy-preprod
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: release
+      - name: Deploy
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+        run: bash deploy/push.sh darius.akhbari.13h37.io "$GITHUB_SHA"
+
+  production:
+    name: Production
+    needs: preprod
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # Waits for an approval, set by deploy/setup-github.sh.
+    environment:
+      name: production
+      url: https://christina.gapy.13h37.io
+    concurrency: deploy-production
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: release
+      - name: Deploy
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+        run: bash deploy/push.sh christina.gapy.13h37.io "$GITHUB_SHA"
