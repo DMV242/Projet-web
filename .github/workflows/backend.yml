@@ -1,6 +1,6 @@
 # Runs on every PR, even without backend changes:
 # a required check that never starts would block the merge.
-name: Backend
+name: Backend CI
 
 on:
   pull_request:
@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   backend:
-    name: Backend
+    name: "Backend: lint, tests, API contract"
     runs-on: ubuntu-latest
     timeout-minutes: 10
 
