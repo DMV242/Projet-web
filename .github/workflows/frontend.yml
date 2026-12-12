@@ -1,6 +1,6 @@
 # Runs on every PR, even without frontend changes:
 # a required check that never starts would block the merge.
-name: Frontend
+name: Frontend CI
 
 on:
   pull_request:
@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   frontend:
-    name: Frontend
+    name: "Frontend: lint, API client, types, build"
     runs-on: ubuntu-latest
     timeout-minutes: 10
 
