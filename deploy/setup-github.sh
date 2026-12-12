@@ -4,7 +4,7 @@
 # Private keys go straight to GitHub. Only public keys are printed.
 set -euo pipefail
 
-repo=Darius2048/Projet-web
+repo=DMV242/Projet-web
 reviewers='[]'
 for login in Darius2048 DMV242 christinaa0; do
     reviewers=$(jq -c --argjson id "$(gh api "users/$login" --jq .id)" \

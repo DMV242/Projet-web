@@ -19,7 +19,7 @@ Relecture : tournante (chaque contribution est relue par un autre membre).
 
 | | |
 |---|---|
-| Dépôt GitHub | https://github.com/Darius2048/Projet-web |
+| Dépôt GitHub | https://github.com/DMV242/Projet-web |
 | Prod (VPS de démo) | https://christina.gapy.13h37.io/ |
 | Préprod | https://darius.akhbari.13h37.io/ |
 | Responsable du déploiement | David MVOULA |
