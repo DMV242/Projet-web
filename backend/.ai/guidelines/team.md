@@ -9,6 +9,15 @@ Les règles communes au dépôt sont dans `../AGENTS.md`.
 
 Une erreur PHPStan porte sa correction sur la ligne `💡`. Corrige le code, garde `phpstan.neon` sans exception ni baseline.
 
+## Tests
+
+Chaque tâche livre ses tests dans la même PR :
+
+- **Unitaires** (`tests/Unit`) : la logique métier des Actions et Services, cas limites compris.
+- **Intégration** (`tests/Feature`) : chaque route ajoutée ou modifiée, par une vraie requête HTTP et la vraie base. Couvre le succès, les erreurs du contrat et, pour une ressource d'entreprise, l'accès refusé depuis une autre entreprise.
+
+`composer check` et la CI refusent moins de 80 % de `app/` testé. Ce seuil ne voit que les lignes exécutées : à toi de vérifier le résultat attendu dans chaque test.
+
 ## Où va le code
 
 - Contrôleur : reçoit, délègue, répond. La validation vit dans une Form Request, la logique métier dans une Action ou un Service, le JSON dans une API Resource.

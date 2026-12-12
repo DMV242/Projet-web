@@ -34,4 +34,6 @@ Restent à ton jugement :
 
 ## Terminé quand
 
+La tâche est livrée avec ses tests, dans la même PR. Au backend : unitaires et intégration (voir `backend/AGENTS.md`).
+
 `docker compose exec backend composer check` passe si `backend/` a changé, `docker compose exec -u node frontend npm run check` si `frontend/` a changé.

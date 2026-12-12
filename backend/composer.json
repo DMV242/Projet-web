@@ -53,6 +53,10 @@
             "@php artisan config:clear --ansi @no_additional_args",
             "@php artisan test"
         ],
+        "test:coverage": [
+            "@php artisan config:clear --ansi @no_additional_args",
+            "@php artisan test --coverage --min=80 || (echo 'A test fails, or less than 80% of app/ is tested. Add the missing tests: business logic in tests/Unit, API routes in tests/Feature.' >&2; exit 1)"
+        ],
         "lint": [
             "pint --test || (echo 'Style errors. Fix them with: composer fix' >&2; exit 1)",
             "phpstan analyse --memory-limit=1G"
@@ -61,7 +65,7 @@
         "check": [
             "@composer validate --strict",
             "@lint",
-            "@test"
+            "@test:coverage"
         ],
         "openapi": [
             "@putenv APP_URL=http://localhost:8000",

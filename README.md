@@ -142,11 +142,13 @@ La production officielle reste le VPS imposé, sans conteneurs (voir [`docs/inst
 La CI lance ces contrôles à chaque PR. Pour les lancer avant de pousser, conteneurs démarrés :
 
 ```bash
-docker compose exec backend composer check               # style, PHPStan, tests
+docker compose exec backend composer check               # style, PHPStan, tests et couverture
 docker compose exec -u node frontend npm run check       # Biome, types, build
 ```
 
 Chaque erreur de règle d'équipe indique quoi faire à la place. `composer fix` et `npm run fix` corrigent le formatage.
+
+Chaque tâche livre ses tests dans la même PR. Au backend, il faut des tests unitaires (`tests/Unit`) et d'intégration (`tests/Feature`) : la CI refuse moins de 80 % de `app/` testé.
 
 Les tests du backend utilisent une base dédiée, `assistant_doc_test` : votre base de développement n'est jamais touchée. Elle est créée toute seule sur une nouvelle installation. Si vous aviez déjà lancé le projet, créez-la une fois, sans perte de données :
 
