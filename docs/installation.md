@@ -8,7 +8,7 @@ Prérequis :
 
 - PHP ≥ 8.3 avec l'extension `pdo_mysql` (sur certaines distributions, décommenter `extension=pdo_mysql` dans `php.ini`)
 - Composer 2
-- Node.js 20.19+ ou 22.12+
+- Node.js 22.18+
 - MariaDB ≥ 11.7, nécessaire pour le type `VECTOR`
 
 ### 1. Base de données
@@ -17,6 +17,10 @@ Prérequis :
 CREATE DATABASE assistant_doc CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 CREATE USER 'assistant_doc'@'localhost' IDENTIFIED BY 'mot_de_passe';
 GRANT ALL PRIVILEGES ON assistant_doc.* TO 'assistant_doc'@'localhost';
+
+-- Base des tests, en développement seulement
+CREATE DATABASE assistant_doc_test CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+GRANT ALL PRIVILEGES ON assistant_doc_test.* TO 'assistant_doc'@'localhost';
 ```
 
 ### 2. Backend
