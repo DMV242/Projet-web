@@ -1,5 +1,5 @@
 # Every merge on main: checks, build, preprod, then production after approval.
-# Roll back: re-run the "Production" job of an older run.
+# Roll back: re-run the "Deploy to production" job of an older run.
 name: Deploy
 
 on:
@@ -11,14 +11,16 @@ permissions:
 
 jobs:
   backend:
+    name: Backend CI
     uses: ./.github/workflows/backend.yml
 
   frontend:
+    name: Frontend CI
     uses: ./.github/workflows/frontend.yml
 
   # Built once: production gets exactly what preprod ran.
   build:
-    name: Build
+    name: Build the release archive
     needs: [backend, frontend]
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -64,7 +66,7 @@ jobs:
           if-no-files-found: error
 
   preprod:
-    name: Preprod
+    name: Deploy to preprod
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -84,7 +86,7 @@ jobs:
         run: bash deploy/push.sh darius.akhbari.13h37.io "$GITHUB_SHA"
 
   production:
-    name: Production
+    name: Deploy to production
     needs: preprod
     runs-on: ubuntu-latest
     timeout-minutes: 10

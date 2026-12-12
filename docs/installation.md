@@ -82,7 +82,7 @@ Si la nouvelle version ne répond pas, le serveur remet la précédente en ligne
 
 ### Revenir à une version précédente
 
-Dans l'onglet **Actions**, ouvrir une ancienne exécution de **Deploy** et relancer son job `Preprod` ou `Production`. GitHub le permet pendant 30 jours.
+Dans l'onglet **Actions**, ouvrir une ancienne exécution de **Deploy** et relancer son job `Deploy to preprod` ou `Deploy to production`. GitHub le permet pendant 30 jours.
 
 ### Modifier le `.env` d'un serveur
 
