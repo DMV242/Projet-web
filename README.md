@@ -19,7 +19,7 @@ Relecture : tournante (chaque contribution est relue par un autre membre).
 
 | | |
 |---|---|
-| Dépôt GitHub | https://github.com/Darius2048/Projet-web |
+| Dépôt GitHub | https://github.com/DMV242/Projet-web |
 | Prod (VPS de démo) | https://christina.gapy.13h37.io/ |
 | Préprod | https://darius.akhbari.13h37.io/ |
 | Responsable du déploiement | David MVOULA |
@@ -45,8 +45,8 @@ Objectif du jalon H0 → H1 (à valider ensemble) :
 | Qualité | Biome (frontend), Pint et PHPStan (backend) |
 | Base de données | MariaDB, aussi en développement local (pas de SQLite : le type `VECTOR` est propre à MariaDB) |
 | IA | Fournisseur configurable par `backend/.env` (LLM et embeddings séparés, variables `AI_*`) |
-| CI | GitHub Actions, un pipeline pour le backend et un pour le frontend, à chaque PR et à chaque push sur `main` |
-| CD | Déploiement automatique sur le VPS (**à mettre en place**) |
+| CI | GitHub Actions, un pipeline pour le backend et un pour le frontend, à chaque PR et avant chaque déploiement |
+| CD | Fusion sur `main` → préprod, puis production après validation ([détails](docs/installation.md#serveurs-debian-13-apache-2-https)) |
 
 Deux `package.json` coexistent :
 
@@ -57,7 +57,7 @@ Deux `package.json` coexistent :
 
 ```
 .
-├── .github/workflows/  # Pipelines de CI : backend et frontend
+├── .github/workflows/  # Pipelines : backend, frontend et déploiement
 ├── backend/            # API Laravel 13
 │   └── .env.example    # Variables du backend : base de données, IA, mail (modèle)
 ├── frontend/           # SPA React 19 + TypeScript (Vite)
@@ -65,6 +65,7 @@ Deux `package.json` coexistent :
 ├── openapi/            # Contrat d'API généré, partagé par le backend et le frontend
 ├── database/           # Script SQL de création de base (livrable)
 ├── docs/               # Installation, guide utilisateur, architecture, RAG
+├── deploy/             # Scripts de mise en place et de déploiement des serveurs
 ├── docker/
 │   ├── backend/        # Dockerfile multi-stage (dev, prod) et script de démarrage
 │   ├── frontend/       # Dockerfile multi-stage (dev, build, prod)
