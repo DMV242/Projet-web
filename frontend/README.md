@@ -4,7 +4,7 @@ Interface web de l'assistant documentaire : comptes, dépôt de documents, chat,
 
 ## Prérequis
 
-- Node.js 20.19+ ou 22.12+
+- Node.js 22.18+
 - L'API backend lancée (voir `../backend/README.md`)
 
 ## Lancer en local
@@ -22,7 +22,10 @@ npm run dev                   # http://localhost:5173
 | `npm run dev` | Serveur de développement avec rechargement à chaud |
 | `npm run build` | Vérifie les types puis produit `dist/` pour la prod |
 | `npm run preview` | Sert localement le build de `dist/` |
-| `npm run lint` | Analyse le code (oxlint) |
+| `npm run check` | Tout vérifier : lint, test des règles, types, build |
+| `npm run lint` | Vérifie le code et le formatage (Biome) |
+| `npm run fix` | Corrige le formatage et les imports |
+| `npm run api:generate` | Régénère le client API depuis `../openapi/openapi.json` |
 
 ## Configuration
 

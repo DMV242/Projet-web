@@ -1,0 +1,28 @@
+includes:
+    - vendor/larastan/larastan/extension.neon
+
+parameters:
+    level: 8
+    paths:
+        - app
+        - bootstrap/app.php
+        - database
+        - phpstan
+        - routes
+        - tests
+    excludePaths:
+        # Code that breaks the rules on purpose.
+        - tests/Unit/PhpStan/data/*
+    ignoreErrors:
+        # Numbers are already named by the column, and tests read better with literals.
+        -
+            identifier: team.magicNumber
+            paths:
+                - database/*
+                - tests/*
+            reportUnmatched: false
+
+rules:
+    - PhpStanRules\MaxFileLinesRule
+    - PhpStanRules\NoMagicNumberRule
+    - PhpStanRules\NoQueryInLoopRule

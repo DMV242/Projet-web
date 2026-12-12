@@ -1,0 +1,39 @@
+language js(typescript, jsx)
+
+or {
+  `$list.$method($...)` where {
+    $method <: or {
+      `map`,
+      `filter`,
+      `reduce`,
+      `reduceRight`,
+      `find`,
+      `findIndex`,
+      `findLast`,
+      `some`,
+      `every`,
+      `forEach`,
+      `flatMap`,
+      `flat`,
+      `sort`,
+      `toSorted`
+    },
+    $message = "Use the lodash-es function instead of the native method, for example: import { map } from 'lodash-es', then map(users, getName)."
+  },
+  `Object.$method($...)` where {
+    $method <: or {
+      `keys`,
+      `values`,
+      `entries`,
+      `fromEntries`,
+      `assign`
+    },
+    $message = "Use lodash-es instead of Object.*: keys, values, toPairs, fromPairs or assign."
+  },
+  or {
+    `structuredClone($_)`,
+    `JSON.parse(JSON.stringify($_))`
+  } where { $message = "Use cloneDeep from lodash-es to copy a value." }
+} as $call where {
+  register_diagnostic(span=$call, message=$message, severity="error")
+}

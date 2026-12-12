@@ -1,0 +1,81 @@
+# Runs on every PR, even without backend changes:
+# a required check that never starts would block the merge.
+name: Backend CI
+
+on:
+  pull_request:
+  # On main, deploy.yml runs it before deploying.
+  workflow_call:
+
+permissions:
+  contents: read
+
+# A new push cancels the previous run of the same PR.
+concurrency:
+  group: backend-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  backend:
+    name: "Backend: lint, unit and integration tests, API contract"
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    services:
+      mariadb:
+        # Same version as compose.yaml.
+        image: mariadb:11.8
+        env:
+          MARIADB_DATABASE: assistant_doc_test
+          MARIADB_USER: assistant_doc
+          MARIADB_PASSWORD: assistant_doc
+          MARIADB_ROOT_PASSWORD: root
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+
+    env:
+      DB_HOST: 127.0.0.1
+      DB_DATABASE: assistant_doc_test
+      DB_PASSWORD: assistant_doc
+
+    defaults:
+      run:
+        working-directory: backend
+
+    steps:
+      - uses: actions/checkout@v7
+
+      # PHP 8.4 matches Debian 13 on the prod VPS.
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: pdo_mysql, intl, zip
+          coverage: pcov
+
+      - name: Install
+        run: |
+          composer install --no-interaction --prefer-dist
+          cp .env.example .env
+          php artisan key:generate
+
+      - name: Lint
+        run: composer validate --strict && composer lint
+
+      - name: Migrate
+        run: php artisan migrate --force
+
+      - name: Unit and integration tests, 80% coverage
+        run: composer test:coverage
+
+      - name: API contract is up to date
+        run: |
+          composer openapi
+          git diff --exit-code -- ../openapi || {
+            echo "::error::openapi/openapi.json does not match the API. Run 'composer openapi' in backend/, then 'npm run api:generate' in frontend/, and commit the result."
+            exit 1
+          }

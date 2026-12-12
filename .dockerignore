@@ -16,6 +16,7 @@ database
 
 # Build output and local caches.
 frontend/dist
+frontend/.cache
 backend/bootstrap/cache/*.php
 backend/storage/logs/*
 backend/storage/framework/cache/*

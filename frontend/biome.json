@@ -1,0 +1,95 @@
+{
+  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+  "vcs": {
+    "enabled": true,
+    "clientKind": "git",
+    "useIgnoreFile": true
+  },
+  "files": {
+    "includes": [
+      "**",
+      "!**/*.md",
+      "!**/*.svg",
+
+      "!src/api/generated",
+      "!src/components/ui",
+      "!src/index.css"
+    ]
+  },
+  "formatter": {
+    "indentStyle": "space"
+  },
+  "javascript": {
+    "formatter": {
+      "quoteStyle": "single",
+      "semicolons": "asNeeded"
+    }
+  },
+  "plugins": [
+    "./biome/one-component-per-file.grit",
+    "./biome/prefer-lodash.grit"
+  ],
+  "linter": {
+    "rules": {
+      "preset": "recommended",
+      "correctness": {
+        "noNestedComponentDefinitions": "error",
+        "useHookAtTopLevel": "error",
+        "noRestrictedElements": {
+          "level": "error",
+          "options": {
+            "elements": {
+              "button": "Use <Button> from shadcn/ui instead of <button>: import it from '@/components/ui/button'. If the file is missing, run: npx shadcn add button",
+              "input": "Use <Input> from shadcn/ui instead of <input>: import it from '@/components/ui/input'. If the file is missing, run: npx shadcn add input",
+              "textarea": "Use <Textarea> from shadcn/ui instead of <textarea>: import it from '@/components/ui/textarea'. If the file is missing, run: npx shadcn add textarea",
+              "select": "Use <Select> from shadcn/ui instead of <select>: import it from '@/components/ui/select'. If the file is missing, run: npx shadcn add select",
+              "label": "Use <Label> from shadcn/ui instead of <label>: import it from '@/components/ui/label'. If the file is missing, run: npx shadcn add label",
+              "table": "Use <Table> from shadcn/ui instead of <table>: import it from '@/components/ui/table'. If the file is missing, run: npx shadcn add table",
+              "dialog": "Use <Dialog> from shadcn/ui instead of <dialog>: import it from '@/components/ui/dialog'. If the file is missing, run: npx shadcn add dialog"
+            }
+          }
+        }
+      },
+      "style": {
+        "noExcessiveLinesPerFile": {
+          "level": "error",
+          "options": {
+            "maxLines": 300
+          }
+        },
+        "noMagicNumbers": "error",
+        "useComponentExportOnlyModules": "error",
+        "noRestrictedGlobals": {
+          "level": "error",
+          "options": {
+            "deniedGlobals": {
+              "fetch": "Use the generated React Query hooks from '@/api/generated'. If the endpoint is missing, add it to the backend, run `composer openapi` there, then `npm run api:generate` here.",
+              "XMLHttpRequest": "Use the generated React Query hooks from '@/api/generated'. If the endpoint is missing, add it to the backend, run `composer openapi` there, then `npm run api:generate` here."
+            }
+          }
+        },
+        "noRestrictedImports": {
+          "level": "error",
+          "options": {
+            "paths": {
+              "axios": "Use the generated React Query hooks from '@/api/generated'. If the endpoint is missing, add it to the backend, run `composer openapi` there, then `npm run api:generate` here.",
+              "lodash": "Import from 'lodash-es' instead: only the functions you use end up in the bundle."
+            }
+          }
+        }
+      }
+    }
+  },
+  "overrides": [
+    {
+      "includes": ["*.config.ts"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noMagicNumbers": "off"
+          }
+        }
+      }
+    }
+  ]
+}

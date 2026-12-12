@@ -33,6 +33,9 @@ RUN apt-get update \
     && apt-get install -y --no-install-recommends git unzip \
     && rm -rf /var/lib/apt/lists/*
 
+# Measures test coverage.
+RUN install-php-extensions pcov
+
 # Writable Composer cache for the non-root user.
 ENV COMPOSER_HOME=/tmp/composer
 
