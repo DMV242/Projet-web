@@ -100,7 +100,7 @@ Au premier lancement, le conteneur backend installe les dépendances PHP, crée 
 | `backend` | http://localhost:8000 | API Laravel (`php artisan serve`) |
 | `mariadb` | `localhost:3307` (utilisateur et mot de passe `assistant_doc`) | Base MariaDB 11.8, accessible depuis un client SQL de la machine |
 
-Le code de `backend/` et `frontend/` est monté dans les conteneurs : une modification est prise en compte sans rebuild. Les clés d'API (`AI_*`) se renseignent toujours dans `backend/.env`. Les variables `DB_*` sont en revanche imposées par `compose.yaml`.
+Le code de `backend/` et `frontend/` est monté dans les conteneurs : une modification est prise en compte sans rebuild. Les clés d'API (`AI_*`) se renseignent toujours dans `backend/.env`. Les variables `DB_*` sont en revanche imposées par `compose.yaml`. Après une modification de `backend/.env`, relancez le backend : `docker compose restart backend`.
 
 Commandes courantes :
 

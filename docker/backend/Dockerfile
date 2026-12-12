@@ -43,7 +43,9 @@ RUN chmod +x /usr/local/bin/entrypoint.sh
 WORKDIR /app
 EXPOSE 8000
 ENTRYPOINT ["entrypoint.sh"]
-CMD ["php", "artisan", "serve", "--host=0.0.0.0", "--port=8000"]
+# --no-reload keeps the container's DB_* vars.
+# Without it, artisan serve drops them and uses .env.
+CMD ["php", "artisan", "serve", "--host=0.0.0.0", "--port=8000", "--no-reload"]
 
 # ---- prod: Apache serving the app ----
 FROM base AS prod
