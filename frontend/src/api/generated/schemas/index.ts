@@ -5,7 +5,12 @@
  * OpenAPI spec version: 0.0.1
  */
 
+export * from './activityAction.zod';
+export * from './activityLogResource.zod';
+export * from './activityLogsIndex200.zod';
+export * from './activityLogsIndexParams.zod';
 export * from './authenticationExceptionResponse.zod';
+export * from './authorizationExceptionResponse.zod';
 export * from './changeEmailRequest.zod';
 export * from './changePasswordRequest.zod';
 export * from './emailRequest.zod';

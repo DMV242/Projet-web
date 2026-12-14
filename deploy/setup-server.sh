@@ -49,6 +49,13 @@ done
 log="$app/shared/storage/logs/laravel.log"
 [ -f "$log" ] || install -m 660 -o deploy -g www-data /dev/null "$log"
 
+echo "==> Scheduled tasks"
+# Laravel decides what to run, for example the daily cleaning of the activity log.
+cat > /etc/cron.d/assistant-doc <<CRON
+* * * * * www-data cd $app/current/backend && php artisan schedule:run >/dev/null 2>&1
+CRON
+chmod 644 /etc/cron.d/assistant-doc
+
 echo "==> Database and .env"
 if [ ! -f "$app/shared/.env" ]; then
     password=$(openssl rand -hex 24)

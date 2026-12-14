@@ -2,14 +2,18 @@
 
 namespace App\Actions\Auth;
 
+use App\Enums\ActivityAction;
 use App\Models\User;
 use App\Notifications\ResetPasswordNotification;
+use App\Services\ActivityLogger;
 use App\Support\FrontendUrl;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Validation\ValidationException;
 
 class ResetPassword
 {
+    public function __construct(private readonly ActivityLogger $activity) {}
+
     /**
      * Never tells whether the account exists, even when the email fails: the error is only reported.
      */
@@ -35,9 +39,10 @@ class ResetPassword
     {
         $status = Password::reset(
             ['email' => $email, 'token' => $token, 'password' => $password],
-            static function (User $user, string $password): void {
+            function (User $user, string $password): void {
                 $user->update(['password' => $password]);
                 $user->tokens()->delete();
+                $this->activity->record(ActivityAction::PasswordReset, $user, $user);
             },
         );
 

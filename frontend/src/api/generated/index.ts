@@ -1,3 +1,4 @@
+export * from './activity-log/activity-log';
 export * from './email/email';
 export * from './email-verification/email-verification';
 export * from './health/health';
