@@ -15,6 +15,7 @@ export const paths = {
   documents: '/documents',
   trash: '/corbeille',
   members: '/membres',
+  member: '/membres/:memberId',
   credits: '/credits',
   invoices: '/factures',
   activity: '/journal',

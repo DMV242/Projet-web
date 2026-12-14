@@ -16,6 +16,7 @@ const badgeVariants = cva(
         warning: "bg-orange-50 text-primary",
         success: "bg-emerald-50 text-emerald-700",
         muted: "bg-zinc-100 text-zinc-700",
+        dark: "bg-zinc-900 text-white",
         outline:
           "border-border text-foreground [a]:hover:bg-muted [a]:hover:text-muted-foreground",
         ghost:
