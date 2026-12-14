@@ -8,6 +8,9 @@ use Illuminate\Validation\Rule;
 
 class ListActivityRequest extends FormRequest
 {
+    // Large enough for an export, small enough for the memory.
+    private const MAX_PER_PAGE = 500;
+
     /**
      * @return array<string, mixed>
      */
@@ -19,6 +22,7 @@ class ListActivityRequest extends FormRequest
             'from' => ['sometimes', 'date_format:Y-m-d'],
             'to' => ['sometimes', 'date_format:Y-m-d'],
             'page' => ['sometimes', 'integer', 'min:1'],
+            'per_page' => ['sometimes', 'integer', 'min:1', 'max:'.self::MAX_PER_PAGE],
         ];
     }
 }

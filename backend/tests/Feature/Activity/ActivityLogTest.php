@@ -33,6 +33,16 @@ class ActivityLogTest extends TestCase
             ->assertJsonPath('data.1.ip_address', '203.0.113.7');
     }
 
+    public function test_an_export_reads_larger_pages(): void
+    {
+        $alice = User::factory()->orgAdmin()->create();
+        ActivityLog::factory()->count(30)->for($alice)->create(['organization_id' => $alice->organization_id]);
+
+        $this->asUser($alice)->getJson('/api/activity-logs')->assertOk()->assertJsonCount(25, 'data');
+        $this->getJson('/api/activity-logs?per_page=500')->assertOk()->assertJsonCount(30, 'data')->assertJsonPath('meta.last_page', 1);
+        $this->getJson('/api/activity-logs?per_page=501')->assertUnprocessable()->assertJsonValidationErrorFor('per_page');
+    }
+
     public function test_a_deleted_author_shows_without_a_name(): void
     {
         $alice = User::factory()->orgAdmin()->create();

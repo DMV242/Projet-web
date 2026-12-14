@@ -33,7 +33,7 @@ class ActivityLogController extends Controller
             ->with(['user', 'subject'])
             ->latest()
             ->latest('id')
-            ->paginate(self::PER_PAGE)
+            ->paginate($request->integer('per_page', self::PER_PAGE))
             ->withQueryString();
 
         return ActivityLogResource::collection($logs);
