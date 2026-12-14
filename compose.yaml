@@ -60,6 +60,9 @@ services:
       context: .
       dockerfile: docker/frontend/Dockerfile
       target: dev
+    environment:
+      # Overrides frontend/.env. The browser calls the API, not the container.
+      VITE_API_URL: http://localhost:8000/api
     volumes:
       - ./frontend:/app
       - ./openapi:/openapi:ro

@@ -23,11 +23,14 @@ import {
   UserResource
 } from '../schemas';
 import type {
-  AuthenticationExceptionResponse,
-  UserResourceOutput
+  AuthenticationExceptionResponse
 } from '../schemas';
 
+import { apiFetch } from '../../client';
+import type { ErrorType } from '../../client';
 
+
+type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 
 
@@ -57,34 +60,17 @@ export const getMeShowUrl = () => {
 /**
  * @summary Who am I
  */
-export const meShow = async ( options?: RequestInit): Promise<UserResourceOutput> => {
+export const meShow = async ( options?: Parameters<typeof apiFetch>[1]): Promise<UserResource> => {
 
-  const res = await fetch(getMeShowUrl(),
+  return apiFetch<UserResource>(getMeShowUrl(),
   {
     ...options,
     method: 'GET'
 
-
+    ,
+    schema: UserResource
   }
-)
-
-  const contentType = (res.headers.get('content-type') ?? '').toLowerCase();
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-  if (!res.ok) {
-
-    const err: globalThis.Error & {info?: UserResource, status?: number} = new globalThis.Error();
-    err.status = res.status;
-    try {
-      err.info = body ? JSON.parse(body) : {};
-    } catch (cause) {
-      Object.defineProperty(err, 'cause', { value: cause, configurable: true, writable: true });
-    }
-    throw err;
-  }
-  const parsedBody = body ? (contentType.includes('json') ? JSON.parse(body) : body) : {}
-  const data = res.ok && contentType.includes('json') ? UserResource.parse(parsedBody) : parsedBody
-  return data
-}
+);}
 
 
 
@@ -94,20 +80,20 @@ export const getMeShowQueryKey = () => {
     const queryKey = [
     `${import.meta.env.VITE_API_URL}/me`
     ] as const;
-    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof meShow>>, globalThis.Error & { info?: AuthenticationExceptionResponse; status?: number }>;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof meShow>>, ErrorType<AuthenticationExceptionResponse>>;
     }
 
 
-export const getMeShowQueryOptions = <TData = Awaited<ReturnType<typeof meShow>>, TError = globalThis.Error & { info?: AuthenticationExceptionResponse; status?: number }>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof meShow>>, TError, TData>>, fetch?: RequestInit}
+export const getMeShowQueryOptions = <TData = Awaited<ReturnType<typeof meShow>>, TError = ErrorType<AuthenticationExceptionResponse>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof meShow>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
 ) => {
 
-const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
   const queryKey =  queryOptions?.queryKey ?? getMeShowQueryKey();
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof meShow>>> = ({ signal }) => meShow({ signal, ...fetchOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof meShow>>> = ({ signal }) => meShow({ signal, ...requestOptions });
 
 
 
@@ -117,39 +103,39 @@ const {query: queryOptions, fetch: fetchOptions} = options ?? {};
 }
 
 export type MeShowQueryResult = NonNullable<Awaited<ReturnType<typeof meShow>>>
-export type MeShowQueryError = globalThis.Error & { info?: AuthenticationExceptionResponse; status?: number }
+export type MeShowQueryError = ErrorType<AuthenticationExceptionResponse>
 
 
 /** @summary Who am I */
-export function useMeShow<TData = Awaited<ReturnType<typeof meShow>>, TError = globalThis.Error & { info?: AuthenticationExceptionResponse; status?: number }>(
+export function useMeShow<TData = Awaited<ReturnType<typeof meShow>>, TError = ErrorType<AuthenticationExceptionResponse>>(
   options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof meShow>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof meShow>>,
           TError,
           Awaited<ReturnType<typeof meShow>>
         > , 'initialData'
-      >, fetch?: RequestInit}
+      >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof meShow>>, TError> }
 /** @summary Who am I */
-export function useMeShow<TData = Awaited<ReturnType<typeof meShow>>, TError = globalThis.Error & { info?: AuthenticationExceptionResponse; status?: number }>(
+export function useMeShow<TData = Awaited<ReturnType<typeof meShow>>, TError = ErrorType<AuthenticationExceptionResponse>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof meShow>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof meShow>>,
           TError,
           Awaited<ReturnType<typeof meShow>>
         > , 'initialData'
-      >, fetch?: RequestInit}
+      >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof meShow>>, TError> }
 /** @summary Who am I */
-export function useMeShow<TData = Awaited<ReturnType<typeof meShow>>, TError = globalThis.Error & { info?: AuthenticationExceptionResponse; status?: number }>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof meShow>>, TError, TData>>, fetch?: RequestInit}
+export function useMeShow<TData = Awaited<ReturnType<typeof meShow>>, TError = ErrorType<AuthenticationExceptionResponse>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof meShow>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof meShow>>, TError> }
 /** @summary Who am I */
-export function useMeShow<TData = Awaited<ReturnType<typeof meShow>>, TError = globalThis.Error & { info?: AuthenticationExceptionResponse; status?: number }>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof meShow>>, TError, TData>>, fetch?: RequestInit}
+export function useMeShow<TData = Awaited<ReturnType<typeof meShow>>, TError = ErrorType<AuthenticationExceptionResponse>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof meShow>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof meShow>>, TError> } {
 

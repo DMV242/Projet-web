@@ -19,5 +19,5 @@
     "erasableSyntaxOnly": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["*.config.ts", "biome/*.test.ts"]
+  "include": ["*.config.ts", "biome/*.test.ts", "src/**/*.test.ts"]
 }

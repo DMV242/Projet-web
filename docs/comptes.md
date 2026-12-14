@@ -54,3 +54,15 @@ curl -s localhost:8000/api/me -H 'Accept: application/json' -H 'Authorization: B
 ```
 
 Les erreurs que le frontend doit reconnaître portent un `code`, par exemple `account_disabled` (voir `App\Enums\ErrorCode`).
+
+## Dans le frontend
+
+Les hooks générés envoient le token tout seuls. Une page connectée lit l'utilisateur ainsi :
+
+```tsx
+const user = useCurrentUser()
+```
+
+Place sa route sous `<RequireSession>` dans `frontend/src/App.tsx`. Si le token expire ou si le compte est désactivé, l'utilisateur revient à la connexion.
+
+Une erreur de l'API est une `ApiError` : `code` donne le motif, `fieldErrors` les messages par champ.

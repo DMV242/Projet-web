@@ -19,14 +19,17 @@ import {
 } from '../schemas';
 import type {
   EmailRequest,
-  PasswordForgot202Output,
   PasswordForgot429,
   PasswordReset429,
   ResetPasswordRequest,
   ValidationExceptionResponse
 } from '../schemas';
 
+import { apiFetch } from '../../client';
+import type { ErrorType } from '../../client';
 
+
+type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 
 const getHeaders = (...sources: (RequestInit['headers'] | Record<string, string | number | boolean | bigint | readonly string[] | undefined>)[]) => {
@@ -62,34 +65,17 @@ export const getPasswordForgotUrl = () => {
  * Same response whether the account exists or not.
  * @summary Ask for a reset link
  */
-export const passwordForgot = async (emailRequest: EmailRequest, options?: RequestInit): Promise<PasswordForgot202Output> => {
+export const passwordForgot = async (emailRequest: EmailRequest, options?: Parameters<typeof apiFetch>[1]): Promise<PasswordForgot202> => {
 
-  const res = await fetch(getPasswordForgotUrl(),
+  return apiFetch<PasswordForgot202>(getPasswordForgotUrl(),
   {
     ...options,
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(emailRequest)
+    body: JSON.stringify(emailRequest),
+    schema: PasswordForgot202
   }
-)
-
-  const contentType = (res.headers.get('content-type') ?? '').toLowerCase();
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-  if (!res.ok) {
-
-    const err: globalThis.Error & {info?: PasswordForgot202, status?: number} = new globalThis.Error();
-    err.status = res.status;
-    try {
-      err.info = body ? JSON.parse(body) : {};
-    } catch (cause) {
-      Object.defineProperty(err, 'cause', { value: cause, configurable: true, writable: true });
-    }
-    throw err;
-  }
-  const parsedBody = body ? (contentType.includes('json') ? JSON.parse(body) : body) : {}
-  const data = res.ok && contentType.includes('json') ? PasswordForgot202.parse(parsedBody) : parsedBody
-  return data
-}
+);}
 
 
 
@@ -97,16 +83,16 @@ export const passwordForgot = async (emailRequest: EmailRequest, options?: Reque
 
 export const getPasswordForgotMutationKey = () => ['passwordForgot'] as const;
 
-export const getPasswordForgotMutationOptions = <TError = globalThis.Error & { info?: ValidationExceptionResponse | PasswordForgot429; status?: number },
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof passwordForgot>>, TError,PasswordForgotMutationVariables, TContext>, fetch?: RequestInit}
+export const getPasswordForgotMutationOptions = <TError = ErrorType<ValidationExceptionResponse | PasswordForgot429>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof passwordForgot>>, TError,PasswordForgotMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof passwordForgot>>, TError,PasswordForgotMutationVariables, TContext> => {
 
 const mutationKey = getPasswordForgotMutationKey();
-const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, fetch: undefined};
+      : {mutation: { mutationKey, }, request: undefined};
 
 
 
@@ -114,7 +100,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof passwordForgot>>, PasswordForgotMutationVariables> = (props) => {
           const {data} = props ?? {};
 
-          return  passwordForgot(data,fetchOptions)
+          return  passwordForgot(data,requestOptions)
         }
 
 
@@ -126,15 +112,15 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
     export type PasswordForgotMutationResult = NonNullable<Awaited<ReturnType<typeof passwordForgot>>>
     export type PasswordForgotMutationBody = EmailRequest
-    export type PasswordForgotMutationError = globalThis.Error & { info?: ValidationExceptionResponse | PasswordForgot429; status?: number }
+    export type PasswordForgotMutationError = ErrorType<ValidationExceptionResponse | PasswordForgot429>
     export type PasswordForgotMutationVariables = {data: EmailRequest}
 
     /**
  * Same response whether the account exists or not.
  * @summary Ask for a reset link
  */
-export const usePasswordForgot = <TError = globalThis.Error & { info?: ValidationExceptionResponse | PasswordForgot429; status?: number },
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof passwordForgot>>, TError,PasswordForgotMutationVariables, TContext>, fetch?: RequestInit}
+export const usePasswordForgot = <TError = ErrorType<ValidationExceptionResponse | PasswordForgot429>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof passwordForgot>>, TError,PasswordForgotMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof passwordForgot>>,
         TError,
@@ -154,33 +140,16 @@ export const usePasswordForgot = <TError = globalThis.Error & { info?: Validatio
 /**
  * @summary Choose a new password with the token of the link
  */
-export const passwordReset = async (resetPasswordRequest: ResetPasswordRequest, options?: RequestInit): Promise<void> => {
+export const passwordReset = async (resetPasswordRequest: ResetPasswordRequest, options?: Parameters<typeof apiFetch>[1]): Promise<void> => {
 
-  const res = await fetch(getPasswordResetUrl(),
+  return apiFetch<void>(getPasswordResetUrl(),
   {
     ...options,
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(resetPasswordRequest)
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-  if (!res.ok) {
-
-    const err: globalThis.Error & {info?: void, status?: number} = new globalThis.Error();
-    err.status = res.status;
-    try {
-      err.info = body ? JSON.parse(body) : {};
-    } catch (cause) {
-      Object.defineProperty(err, 'cause', { value: cause, configurable: true, writable: true });
-    }
-    throw err;
-  }
-  const data: void = body ? JSON.parse(body) : undefined
-  return data
-}
+);}
 
 
 
@@ -188,16 +157,16 @@ export const passwordReset = async (resetPasswordRequest: ResetPasswordRequest, 
 
 export const getPasswordResetMutationKey = () => ['passwordReset'] as const;
 
-export const getPasswordResetMutationOptions = <TError = globalThis.Error & { info?: ValidationExceptionResponse | PasswordReset429; status?: number },
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof passwordReset>>, TError,PasswordResetMutationVariables, TContext>, fetch?: RequestInit}
+export const getPasswordResetMutationOptions = <TError = ErrorType<ValidationExceptionResponse | PasswordReset429>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof passwordReset>>, TError,PasswordResetMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof passwordReset>>, TError,PasswordResetMutationVariables, TContext> => {
 
 const mutationKey = getPasswordResetMutationKey();
-const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, fetch: undefined};
+      : {mutation: { mutationKey, }, request: undefined};
 
 
 
@@ -205,7 +174,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof passwordReset>>, PasswordResetMutationVariables> = (props) => {
           const {data} = props ?? {};
 
-          return  passwordReset(data,fetchOptions)
+          return  passwordReset(data,requestOptions)
         }
 
 
@@ -217,12 +186,12 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
     export type PasswordResetMutationResult = NonNullable<Awaited<ReturnType<typeof passwordReset>>>
     export type PasswordResetMutationBody = ResetPasswordRequest
-    export type PasswordResetMutationError = globalThis.Error & { info?: ValidationExceptionResponse | PasswordReset429; status?: number }
+    export type PasswordResetMutationError = ErrorType<ValidationExceptionResponse | PasswordReset429>
     export type PasswordResetMutationVariables = {data: ResetPasswordRequest}
 
     /** @summary Choose a new password with the token of the link */
-export const usePasswordReset = <TError = globalThis.Error & { info?: ValidationExceptionResponse | PasswordReset429; status?: number },
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof passwordReset>>, TError,PasswordResetMutationVariables, TContext>, fetch?: RequestInit}
+export const usePasswordReset = <TError = ErrorType<ValidationExceptionResponse | PasswordReset429>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof passwordReset>>, TError,PasswordResetMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof passwordReset>>,
         TError,
