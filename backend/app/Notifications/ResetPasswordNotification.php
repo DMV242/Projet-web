@@ -23,6 +23,7 @@ class ResetPasswordNotification extends Notification
     public function toMail(): MailMessage
     {
         return (new MailMessage)
+            ->view(['emails.action', 'emails.action-text'])
             ->subject('Choisissez un nouveau mot de passe')
             ->greeting('Bonjour,')
             ->line('Vous avez demandé à réinitialiser votre mot de passe.')

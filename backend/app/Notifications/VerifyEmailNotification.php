@@ -23,6 +23,7 @@ class VerifyEmailNotification extends Notification
     public function toMail(): MailMessage
     {
         return (new MailMessage)
+            ->view(['emails.action', 'emails.action-text'])
             ->subject('Validez votre adresse e-mail')
             ->greeting('Bonjour,')
             ->line('Cliquez sur le bouton pour confirmer que cette adresse est bien la vôtre.')
