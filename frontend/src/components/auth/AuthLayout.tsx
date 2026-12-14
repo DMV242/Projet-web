@@ -21,7 +21,7 @@ export function AuthLayout({
       <title>{`${title} · Nexora`}</title>
       <BrandPanel />
       <main className="flex flex-1 items-start justify-center px-6 py-10 lg:flex-[1_1_460px] lg:items-center lg:px-8">
-        <div className="flex w-full max-w-[380px] flex-col gap-4">
+        <div className="flex w-full max-w-[380px] flex-col gap-4 *:animate-arrive">
           {icon && <IconTile icon={icon} />}
           <div>
             <h1 className="font-semibold text-2xl tracking-[-0.025em]">

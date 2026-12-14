@@ -48,7 +48,10 @@ export function DocumentsFrame({
         <DemoBadge />
       </PageHeader>
       {banner}
-      <section className="rounded-[14px] border bg-card px-4 pt-3.5 pb-1.5 shadow-xs">
+      <section
+        data-slot="page-frame"
+        className="rounded-[14px] border bg-card px-4 pt-3.5 pb-1.5 shadow-xs"
+      >
         <div className="flex flex-wrap items-center justify-between gap-2.5 pb-2">
           <nav
             aria-label="Listes de documents"

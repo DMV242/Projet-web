@@ -1,3 +1,4 @@
+import { motion } from 'framer-motion'
 import type { ReactNode } from 'react'
 import type { Person } from '@/api/mocks/document'
 import { InitialsAvatar } from '@/components/InitialsAvatar'
@@ -15,7 +16,10 @@ export function PersonRow({
   children,
 }: PersonRowProps) {
   return (
-    <li className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 py-2">
+    <motion.li
+      exit={{ opacity: 0, pointerEvents: 'none' }}
+      className="flex animate-arrive flex-wrap items-center gap-x-2.5 gap-y-1.5 py-2"
+    >
       <InitialsAvatar name={name} />
       <div className="min-w-0 flex-[1_1_130px]">
         <p className="truncate font-medium">
@@ -24,6 +28,6 @@ export function PersonRow({
         <p className="truncate text-muted-foreground text-xs">{email}</p>
       </div>
       <div className="flex items-center gap-1">{children}</div>
-    </li>
+    </motion.li>
   )
 }

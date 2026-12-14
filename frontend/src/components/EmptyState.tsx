@@ -10,7 +10,7 @@ interface EmptyStateProps {
 /** Takes the place of a list that has nothing yet. */
 export function EmptyState({ icon: Icon, title, children }: EmptyStateProps) {
   return (
-    <div className="flex flex-col items-center px-4 pt-10 pb-14 text-center">
+    <div className="flex animate-arrive flex-col items-center px-4 pt-10 pb-14 text-center">
       <span className="flex size-[54px] items-center justify-center rounded-[14px] border shadow-xs">
         <Icon aria-hidden className="size-5 text-zinc-600" />
       </span>

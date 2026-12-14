@@ -23,7 +23,7 @@ export function ChatWelcome({ isBlocked, onAsk }: ChatWelcomeProps) {
 
   return (
     <div className="min-h-0 flex-1 overflow-y-auto">
-      <div className="mx-auto flex w-full max-w-[820px] flex-col items-center gap-3.5 px-4 py-8 text-center sm:px-7 sm:pt-16">
+      <div className="mx-auto flex w-full max-w-[820px] animate-arrive flex-col items-center gap-3.5 px-4 py-8 text-center sm:px-7 sm:pt-16">
         <div aria-hidden className={`size-[76px] rounded-full ${SPHERE}`} />
         <h2 className="text-balance font-semibold text-[22px] tracking-[-0.03em] sm:text-[26px]">
           Bonjour {firstName}, que cherchez-vous ?

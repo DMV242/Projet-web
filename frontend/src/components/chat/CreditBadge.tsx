@@ -13,7 +13,11 @@ export function CreditBadge() {
 
   return (
     balance !== undefined && (
-      <Badge variant={balance === 0 ? 'destructive' : 'warning'}>
+      <Badge
+        key={balance}
+        variant={balance === 0 ? 'destructive' : 'warning'}
+        className="animate-appear"
+      >
         <CircleDollarSign aria-hidden />
         {pluralize(balance, 'crédit')}
       </Badge>

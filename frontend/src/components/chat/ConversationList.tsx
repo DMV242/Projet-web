@@ -44,14 +44,14 @@ export function ConversationList({ onChoose }: ConversationListProps) {
             </h2>
             <ul>
               {map(items, ({ id, title }) => (
-                <li key={id}>
+                <li key={id} className="animate-appear">
                   <Link
                     to={getConversationPath(id)}
                     onClick={onChoose}
                     title={title}
                     aria-current={id === conversationId ? 'page' : undefined}
                     className={cn(
-                      'block truncate rounded-lg px-2.5 py-2 text-[13px] text-zinc-700 outline-none hover:bg-zinc-50 focus-visible:ring-3 focus-visible:ring-ring/25',
+                      'block truncate rounded-lg px-2.5 py-2 text-[13px] text-zinc-700 outline-none transition-colors hover:bg-zinc-50 focus-visible:ring-3 focus-visible:ring-ring/25',
                       id === conversationId &&
                         'bg-zinc-100 font-medium text-foreground hover:bg-zinc-100',
                     )}

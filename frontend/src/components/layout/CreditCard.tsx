@@ -26,7 +26,7 @@ export function CreditCard() {
       <span className="mb-1.5 flex size-8 items-center justify-center rounded-lg border border-white/20 bg-white/15">
         <CircleDollarSign aria-hidden className="size-4" />
       </span>
-      <p className="font-semibold text-sm">
+      <p key={balance} className="animate-value font-semibold text-sm">
         {balance === undefined
           ? 'Solde indisponible'
           : `${pluralize(balance, 'crédit')} ${balance > 1 ? 'restants' : 'restant'}`}

@@ -1,3 +1,4 @@
+import { AnimatePresence } from 'framer-motion'
 import { map } from 'lodash-es'
 import { useInvitationsDestroy, useInvitationsStore } from '@/api/generated'
 import type { InvitationResource } from '@/api/generated/schemas'
@@ -37,28 +38,30 @@ export function InvitationsTable({ invitations }: InvitationsTableProps) {
           </TableRow>
         </TableHeader>
         <TableBody>
-          {map(invitations, (invitation) => (
-            <InvitationRow
-              key={invitation.id}
-              invitation={invitation}
-              isResending={
-                resend.isPending &&
-                resend.variables.data.email === invitation.email
-              }
-              isCancelling={
-                cancel.isPending &&
-                cancel.variables.invitation === invitation.id
-              }
-              onResend={(data) => {
-                cancel.reset()
-                resend.mutate({ data })
-              }}
-              onCancel={() => {
-                resend.reset()
-                cancel.mutate({ invitation: invitation.id })
-              }}
-            />
-          ))}
+          <AnimatePresence initial={false}>
+            {map(invitations, (invitation) => (
+              <InvitationRow
+                key={invitation.id}
+                invitation={invitation}
+                isResending={
+                  resend.isPending &&
+                  resend.variables.data.email === invitation.email
+                }
+                isCancelling={
+                  cancel.isPending &&
+                  cancel.variables.invitation === invitation.id
+                }
+                onResend={(data) => {
+                  cancel.reset()
+                  resend.mutate({ data })
+                }}
+                onCancel={() => {
+                  resend.reset()
+                  cancel.mutate({ invitation: invitation.id })
+                }}
+              />
+            ))}
+          </AnimatePresence>
         </TableBody>
       </Table>
     </>

@@ -9,7 +9,10 @@ interface PageHeaderProps {
 
 export function PageHeader({ title, description, children }: PageHeaderProps) {
   return (
-    <div className="flex flex-wrap items-end justify-between gap-3">
+    <div
+      data-slot="page-frame"
+      className="flex flex-wrap items-end justify-between gap-3"
+    >
       <div>
         <h1 className="font-semibold text-2xl tracking-[-0.025em]">{title}</h1>
         {description && (

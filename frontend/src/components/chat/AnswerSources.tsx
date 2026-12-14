@@ -18,7 +18,7 @@ export function AnswerSources({ exchangeId, sources }: AnswerSourcesProps) {
         <li
           key={number}
           id={getSourceId(exchangeId, number)}
-          className="flex gap-2.5 rounded-xl border p-3 target:border-brand"
+          className="flex animate-arrive gap-2.5 rounded-xl border p-3 transition-colors target:border-brand target:bg-brand-soft"
         >
           <FormatTile format={format} />
           <div className="min-w-0">
