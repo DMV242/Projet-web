@@ -6,6 +6,7 @@ use App\Enums\ActivityAction;
 use App\Enums\ErrorCode;
 use App\Exceptions\ApiException;
 use App\Models\User;
+use App\Services\AccountGuard;
 use App\Services\ActivityLogger;
 use App\Services\TwoFactorCodes;
 use Illuminate\Http\Response;
@@ -19,6 +20,7 @@ class ManageTwoFactor
     public function __construct(
         private readonly TwoFactorCodes $codes,
         private readonly ActivityLogger $activity,
+        private readonly AccountGuard $guard,
     ) {}
 
     /**
@@ -86,12 +88,32 @@ class ManageTwoFactor
             );
         }
 
+        $this->erase($user);
+        $this->activity->record(ActivityAction::TwoFactorDisabled, $user, $user);
+    }
+
+    /**
+     * For a member who lost both the phone and the recovery codes.
+     */
+    public function reset(User $admin, User $member): void
+    {
+        $this->guard->ensureCanManage($admin, $member);
+
+        if (! $member->hasTwoFactor()) {
+            return;
+        }
+
+        $this->erase($member);
+        $this->activity->record(ActivityAction::TwoFactorReset, $admin, $member);
+    }
+
+    private function erase(User $user): void
+    {
         $user->forceFill([
             'two_factor_secret' => null,
             'two_factor_recovery_codes' => null,
             'two_factor_confirmed_at' => null,
         ])->save();
-        $this->activity->record(ActivityAction::TwoFactorDisabled, $user, $user);
     }
 
     /**

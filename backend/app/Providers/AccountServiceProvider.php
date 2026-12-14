@@ -11,12 +11,13 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
 
 /**
- * Rules of the accounts: passwords, rights and limits.
+ * Rules of the accounts: passwords, rights, limits and isolation.
  */
 class AccountServiceProvider extends ServiceProvider
 {
@@ -37,6 +38,11 @@ class AccountServiceProvider extends ServiceProvider
 
         $this->defineRights();
         $this->defineLimits();
+
+        // An account of another organization does not exist for the user: 404, not 403.
+        Route::bind('member', fn (string $id) => User::query()
+            ->where('organization_id', request()->user()?->organization_id)
+            ->findOrFail($id));
     }
 
     /**

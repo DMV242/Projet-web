@@ -28,6 +28,7 @@ use Laravel\Sanctum\HasApiTokens;
  * @property string|null $two_factor_secret
  * @property list<string>|null $two_factor_recovery_codes
  * @property Carbon|null $two_factor_confirmed_at
+ * @property Carbon $created_at
  */
 // Role, status and organization are never fillable: they must not come from user input.
 #[Fillable(['name', 'email', 'password'])]

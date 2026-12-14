@@ -17,8 +17,9 @@ class ActivityLogger
 
     /**
      * @param  Model|null  $subject  What the action was about: an account, a document...
+     * @param  array{from: list<string>, to: list<string>}|null  $change  Codes before and after, for example of a role.
      */
-    public function record(ActivityAction $action, User $author, ?Model $subject = null): void
+    public function record(ActivityAction $action, User $author, ?Model $subject = null, ?array $change = null): void
     {
         $log = new ActivityLog;
         $log->forceFill([
@@ -28,6 +29,7 @@ class ActivityLogger
             'subject_type' => $subject?->getMorphClass(),
             'subject_id' => $subject?->getKey(),
             'ip_address' => $this->request->ip(),
+            'details' => $change,
         ])->save();
     }
 }

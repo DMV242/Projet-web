@@ -47,6 +47,26 @@ L'entreprise, l'adresse IP et la date sont remplies toutes seules. Le journal ne
 
 Si ton élément se supprime avec `SoftDeletes`, le journal continue de le retrouver.
 
+Pour un changement de rôle ou de droits, le journal garde aussi l'ancienne et la nouvelle valeur. Donne-les en quatrième argument, sous forme de codes : `['from' => ['member'], 'to' => ['org_admin']]`.
+
+## Effacer les données d'un compte supprimé
+
+Quand un compte est supprimé, sa ligne reste dans `users` sous le nom « Utilisateur supprimé », pour que les factures et le journal y restent rattachés. Chaque module efface ses propres données en écoutant l'événement `AccountDeleting`. Laravel trouve tout seul les classes de `app/Listeners` :
+
+```php
+namespace App\Listeners;
+
+class EraseDocuments
+{
+    public function handle(AccountDeleting $event): void
+    {
+        Document::query()->where('user_id', $event->user->id)->forceDelete();
+    }
+}
+```
+
+L'événement part pendant la transaction, avant que le compte perde son nom et son e-mail : si ton code lève une erreur, rien n'est supprimé en base. Un fichier, lui, ne revient pas. Efface-le après la transaction, avec `DB::afterCommit(fn () => Storage::delete($path))`.
+
 ## Tester
 
 ```php

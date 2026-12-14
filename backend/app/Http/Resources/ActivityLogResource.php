@@ -30,6 +30,8 @@ class ActivityLogResource extends JsonResource
                 'id' => $this->subject_id,
                 'name' => $this->subject instanceof User ? $this->nameOf($this->subject) : null,
             ],
+            // Codes before and after, when a role or rights changed.
+            'change' => $this->details,
             'ip_address' => $this->ip_address,
             'created_at' => $this->created_at,
         ];
