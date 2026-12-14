@@ -1,6 +1,9 @@
 import { Route, Routes } from 'react-router'
 import { AppLayout } from '@/components/layout/AppLayout'
+import { EmailSentPage } from '@/pages/auth/email/EmailSentPage'
+import { VerifyEmailPage } from '@/pages/auth/email/VerifyEmailPage'
 import { LoginPage } from '@/pages/auth/login/LoginPage'
+import { RegisterPage } from '@/pages/auth/register/RegisterPage'
 import { NotFoundPage } from '@/pages/errors/NotFoundPage'
 import { HomePage } from '@/pages/HomePage'
 import { paths } from '@/paths'
@@ -12,7 +15,10 @@ export function App() {
     <Routes>
       <Route element={<GuestOnly />}>
         <Route path={paths.login} element={<LoginPage />} />
+        <Route path={paths.register} element={<RegisterPage />} />
+        <Route path={paths.emailSent} element={<EmailSentPage />} />
       </Route>
+      <Route path={paths.verifyEmail} element={<VerifyEmailPage />} />
 
       {/* Connected pages. Their rights are in navigation.ts. */}
       <Route element={<RequireSession />}>

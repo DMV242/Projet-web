@@ -2,14 +2,18 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useEffect } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import { useLocation, useNavigate } from 'react-router'
+import { ApiError } from '@/api/error'
 import { useLogin } from '@/api/generated'
 import { AuthLayout } from '@/components/auth/AuthLayout'
 import { LoginAlert } from '@/components/auth/LoginAlert'
+import { LoginNotice } from '@/components/auth/LoginNotice'
 import { FormField } from '@/components/FormField'
+import { TextLink } from '@/components/TextLink'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Label } from '@/components/ui/label'
 import { getLoginFailure } from '@/pages/auth/login/loginFailure'
+import { paths } from '@/paths'
 import { type LoginValues, loginSchema } from '@/schemas/auth'
 import { getReturnTo } from '@/session/returnTo'
 import { useSession } from '@/session/useSession'
@@ -46,6 +50,14 @@ export function LoginPage() {
           session.open(login, remember)
           navigate(getReturnTo(location.state), { replace: true })
         },
+        onError: (refusal) => {
+          if (
+            refusal instanceof ApiError &&
+            refusal.code === 'email_unverified'
+          ) {
+            navigate(paths.emailSent, { state: { email: data.email } })
+          }
+        },
       },
     )
 
@@ -59,7 +71,11 @@ export function LoginPage() {
         onSubmit={handleSubmit(submit)}
         className="flex flex-col gap-4"
       >
-        {failure && <LoginAlert failure={failure} />}
+        {failure ? (
+          <LoginAlert failure={failure} />
+        ) : (
+          <LoginNotice state={location.state} />
+        )}
         <FormField
           label="Adresse e-mail"
           type="email"
@@ -94,6 +110,10 @@ export function LoginPage() {
           Se connecter
         </Button>
       </form>
+      <p className="text-center text-muted-foreground text-sm">
+        Pas encore de compte ?{' '}
+        <TextLink to={paths.register}>Créer un espace entreprise</TextLink>
+      </p>
     </AuthLayout>
   )
 }
