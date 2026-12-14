@@ -5,6 +5,7 @@ import { LoadError } from '@/components/LoadError'
 import { MemberHeader } from '@/components/members/MemberHeader'
 import { MemberLimitAlert } from '@/components/members/MemberLimitAlert'
 import { MemberSkeleton } from '@/components/members/MemberSkeleton'
+import { RecentActivityCard } from '@/components/members/RecentActivityCard'
 import { RightsCard } from '@/components/members/RightsCard'
 import { getMemberLimit } from '@/lib/memberLimit'
 import { NotFoundPage } from '@/pages/errors/NotFoundPage'
@@ -26,6 +27,7 @@ export function MemberPage() {
   }
 
   const canManage = user.permissions.includes('members.write')
+  const canReadLogs = user.permissions.includes('logs.read')
   const limit = getMemberLimit(user, member, members)
 
   return (
@@ -39,9 +41,10 @@ export function MemberPage() {
           member={member}
           isEditable={user.role === 'org_admin' && limit !== 'last_admin'}
         />
-        {canManage && limit && (
-          <div className="min-w-0 flex-[1_1_300px]">
-            <MemberLimitAlert limit={limit} />
+        {(canReadLogs || (canManage && limit)) && (
+          <div className="flex min-w-0 flex-[1_1_300px] flex-col gap-4">
+            {canManage && limit && <MemberLimitAlert limit={limit} />}
+            {canReadLogs && <RecentActivityCard memberId={member.id} />}
           </div>
         )}
       </div>
