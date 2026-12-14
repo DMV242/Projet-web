@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Enums\Permission;
 use App\Enums\Role;
 use App\Exceptions\ApiException;
+use App\Models\Invitation;
 use App\Models\User;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
@@ -39,8 +40,19 @@ class AccountServiceProvider extends ServiceProvider
         $this->defineRights();
         $this->defineLimits();
 
-        // An account of another organization does not exist for the user: 404, not 403.
+        $this->isolateOrganizations();
+    }
+
+    /**
+     * An element of another organization does not exist for the user: 404, not 403.
+     */
+    private function isolateOrganizations(): void
+    {
         Route::bind('member', fn (string $id) => User::query()
+            ->where('organization_id', request()->user()?->organization_id)
+            ->findOrFail($id));
+        Route::bind('invitation', fn (string $id) => Invitation::query()
+            ->pending()
             ->where('organization_id', request()->user()?->organization_id)
             ->findOrFail($id));
     }

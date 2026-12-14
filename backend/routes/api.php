@@ -5,12 +5,14 @@ use App\Http\Controllers\Api\Account\PasswordController;
 use App\Http\Controllers\Api\Account\ProfileController;
 use App\Http\Controllers\Api\Activity\ActivityLogController;
 use App\Http\Controllers\Api\Auth\EmailVerificationController;
+use App\Http\Controllers\Api\Auth\InvitationAcceptanceController;
 use App\Http\Controllers\Api\Auth\LoginController;
 use App\Http\Controllers\Api\Auth\LogoutController;
 use App\Http\Controllers\Api\Auth\PasswordResetController;
 use App\Http\Controllers\Api\Auth\RegisterController;
 use App\Http\Controllers\Api\Auth\TwoFactorLoginController;
 use App\Http\Controllers\Api\HealthController;
+use App\Http\Controllers\Api\Members\InvitationController;
 use App\Http\Controllers\Api\Members\MemberController;
 use App\Http\Controllers\Api\Members\MemberPermissionController;
 use App\Http\Controllers\Api\Members\MemberTwoFactorController;
@@ -30,6 +32,8 @@ Route::post('/forgot-password', [PasswordResetController::class, 'forgot'])->mid
 Route::post('/reset-password', [PasswordResetController::class, 'reset'])->middleware('throttle:link')->name('password.reset');
 Route::post('/login', LoginController::class)->middleware('throttle:login')->name('login');
 Route::post('/login/two-factor', TwoFactorLoginController::class)->middleware('throttle:link')->name('login.two-factor');
+Route::post('/invitations/lookup', [InvitationAcceptanceController::class, 'show'])->middleware('throttle:link')->name('invitations.lookup');
+Route::post('/invitations/accept', [InvitationAcceptanceController::class, 'store'])->middleware('throttle:link')->name('invitations.accept');
 
 Route::middleware(['auth:sanctum', EnsureAccountIsActive::class])->group(function (): void {
     // Open even when the organization imposes a second factor that is not set up yet.
@@ -46,6 +50,12 @@ Route::middleware(['auth:sanctum', EnsureAccountIsActive::class])->group(functio
         Route::get('/members', [MemberController::class, 'index'])->middleware('can:members.read')->name('members.index');
         Route::patch('/members/{member}', [MemberController::class, 'update'])->middleware('can:members.write')->name('members.update');
         Route::delete('/members/{member}', [MemberController::class, 'destroy'])->middleware('can:members.write')->name('members.destroy');
+
+        Route::middleware('can:members.write')->group(function (): void {
+            Route::get('/invitations', [InvitationController::class, 'index'])->name('invitations.index');
+            Route::post('/invitations', [InvitationController::class, 'store'])->middleware('throttle:email')->name('invitations.store');
+            Route::delete('/invitations/{invitation}', [InvitationController::class, 'destroy'])->name('invitations.destroy');
+        });
 
         Route::middleware('can:administer-organization')->group(function (): void {
             Route::patch('/organization', [OrganizationController::class, 'update'])->name('organization.update');

@@ -46,6 +46,7 @@ class DeleteAccount
     {
         $account->tokens()->delete();
         $account->permissions()->delete();
+        $account->sentInvitations()->pending()->delete();
         Password::deleteToken($account);
     }
 

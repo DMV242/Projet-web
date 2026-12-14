@@ -3,6 +3,7 @@
 namespace App\Http\Resources;
 
 use App\Models\ActivityLog;
+use App\Models\Invitation;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -28,13 +29,22 @@ class ActivityLogResource extends JsonResource
                 // For example "user" or "document".
                 'type' => Str::snake(class_basename($this->subject_type)),
                 'id' => $this->subject_id,
-                'name' => $this->subject instanceof User ? $this->nameOf($this->subject) : null,
+                'name' => $this->subjectName(),
             ],
             // Codes before and after, when a role or rights changed.
             'change' => $this->details,
             'ip_address' => $this->ip_address,
             'created_at' => $this->created_at,
         ];
+    }
+
+    private function subjectName(): ?string
+    {
+        return match (true) {
+            $this->subject instanceof User => $this->nameOf($this->subject),
+            $this->subject instanceof Invitation => $this->subject->email,
+            default => null,
+        };
     }
 
     private function nameOf(?User $user): string

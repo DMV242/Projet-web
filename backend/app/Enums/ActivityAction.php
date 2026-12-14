@@ -27,4 +27,7 @@ enum ActivityAction: string
     case AccountDeleted = 'account_deleted';
     case RoleChanged = 'role_changed';
     case PermissionsChanged = 'permissions_changed';
+    case InvitationSent = 'invitation_sent';
+    case InvitationCancelled = 'invitation_cancelled';
+    case InvitationAccepted = 'invitation_accepted';
 }
