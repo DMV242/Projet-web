@@ -1,21 +1,22 @@
-import { CircleAlert, Sparkle } from 'lucide-react'
+import { Sparkle } from 'lucide-react'
 import type { Exchange } from '@/api/mocks/conversation'
+import { AnswerOutcome } from '@/components/chat/AnswerOutcome'
 import { AnswerSearching } from '@/components/chat/AnswerSearching'
 import { AnswerSources } from '@/components/chat/AnswerSources'
 import { AnswerText } from '@/components/chat/AnswerText'
 import { CopyAnswerButton } from '@/components/chat/CopyAnswerButton'
 import { stopAnswer } from '@/components/chat/useAsk'
-import { FormAlert } from '@/components/FormAlert'
 import { Button } from '@/components/ui/button'
 import { toPlainText } from '@/lib/answerText'
 import { isRunning } from '@/lib/exchange'
 
 interface ExchangeItemProps {
   exchange: Exchange
+  onRetry?: () => void
 }
 
 /** A question on the right, then the answer of the assistant. */
-export function ExchangeItem({ exchange }: ExchangeItemProps) {
+export function ExchangeItem({ exchange, onRetry }: ExchangeItemProps) {
   const { id, question, answer, sources, status } = exchange
 
   return (
@@ -37,20 +38,7 @@ export function ExchangeItem({ exchange }: ExchangeItemProps) {
           {sources.length > 0 && (
             <AnswerSources exchangeId={id} sources={sources} />
           )}
-          {status === 'stopped' && (
-            <p className="text-[13px] text-muted-foreground">
-              Réponse arrêtée.
-            </p>
-          )}
-          {status === 'failed' && (
-            <FormAlert
-              variant="destructive"
-              icon={CircleAlert}
-              title="L’assistant n’a pas pu répondre."
-            >
-              Reposez votre question dans un instant.
-            </FormAlert>
-          )}
+          <AnswerOutcome status={status} onRetry={onRetry} />
           {isRunning(exchange) ? (
             <Button
               type="button"

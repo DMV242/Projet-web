@@ -7,7 +7,15 @@ const exchangeSchema = z.object({
   question: z.string(),
   answer: z.string(),
   sources: z.array(sourceSchema),
-  status: z.enum(['searching', 'writing', 'done', 'stopped', 'failed']),
+  status: z.enum([
+    'searching',
+    'writing',
+    'done',
+    'stopped',
+    'not_found',
+    'failed',
+    'no_credits',
+  ]),
 })
 
 export const conversationSchema = z.object({

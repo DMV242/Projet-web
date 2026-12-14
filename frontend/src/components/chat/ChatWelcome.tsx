@@ -11,11 +11,12 @@ const SPHERE =
   'bg-[radial-gradient(circle_at_32%_28%,#FFFFFF_0%,#FED7AA_16%,#F97316_48%,#9A3412_78%,#431407_100%)] shadow-[0_18px_40px_rgba(234,88,12,0.35),inset_-8px_-10px_20px_rgba(67,20,7,0.45),inset_6px_6px_14px_rgba(255,255,255,0.35)]'
 
 interface ChatWelcomeProps {
+  isBlocked: boolean
   onAsk: (question: string) => void
 }
 
 /** Start of a conversation: what the assistant knows, and three questions. */
-export function ChatWelcome({ onAsk }: ChatWelcomeProps) {
+export function ChatWelcome({ isBlocked, onAsk }: ChatWelcomeProps) {
   const user = useCurrentUser()
   const { data: count, isPending } = useDocumentCount()
   const [firstName] = user.name.split(' ')
@@ -43,6 +44,7 @@ export function ChatWelcome({ onAsk }: ChatWelcomeProps) {
               <Button
                 type="button"
                 variant="outline"
+                disabled={isBlocked}
                 onClick={() => onAsk(question)}
                 className="h-full w-full flex-col items-start justify-start whitespace-normal rounded-xl p-3.5 text-left font-normal text-[13px] leading-[1.45] shadow-none"
               >

@@ -3,9 +3,12 @@ import { useParams } from 'react-router'
 import { ApiError } from '@/api/error'
 import { httpStatus } from '@/api/httpStatus'
 import { useConversation } from '@/api/mocks/useConversations'
+import { useCreditBalance } from '@/api/mocks/useCreditBalance'
 import { ChatWelcome } from '@/components/chat/ChatWelcome'
 import { ConversationList } from '@/components/chat/ConversationList'
 import { ConversationPanel } from '@/components/chat/ConversationPanel'
+import { CreditBadge } from '@/components/chat/CreditBadge'
+import { CreditsExhausted } from '@/components/chat/CreditsExhausted'
 import { ExchangeList } from '@/components/chat/ExchangeList'
 import { ExchangeSkeleton } from '@/components/chat/ExchangeSkeleton'
 import { QuestionForm } from '@/components/chat/QuestionForm'
@@ -20,7 +23,13 @@ export function ChatPage() {
   const { conversationId } = useParams()
   const { data, error, isLoading, refetch } = useConversation(conversationId)
   const ask = useAsk(data)
+  const { data: balance } = useCreditBalance()
   const lastExchange = last(data?.exchanges)
+  const hasNoCredits = balance === 0
+  const isBlocked =
+    hasNoCredits ||
+    (conversationId !== undefined && !data) ||
+    (lastExchange !== undefined && isRunning(lastExchange))
 
   if (error instanceof ApiError && error.status === httpStatus.notFound) {
     return <NotFoundPage />
@@ -46,23 +55,36 @@ export function ChatPage() {
         >
           <div className="flex h-[51px] shrink-0 items-center gap-2.5 border-zinc-100 border-b px-4">
             <ConversationPanel />
-            <h2 className="truncate font-semibold text-sm">
+            <h2 className="min-w-0 flex-1 truncate font-semibold text-sm">
               {data?.title ?? (conversationId ? '' : 'Nouvelle conversation')}
             </h2>
+            <CreditBadge />
           </div>
-          {!conversationId && <ChatWelcome onAsk={ask} />}
+          {!conversationId && <ChatWelcome isBlocked={isBlocked} onAsk={ask} />}
           {isLoading && <ExchangeSkeleton />}
           {error && (
             <div className="flex-1 p-4">
               <LoadError onRetry={refetch} />
             </div>
           )}
-          {data && <ExchangeList key={data.id} exchanges={data.exchanges} />}
+          {data && (
+            <ExchangeList
+              key={data.id}
+              exchanges={data.exchanges}
+              onRetry={
+                isBlocked ? undefined : ({ id, question }) => ask(question, id)
+              }
+            />
+          )}
           <div className="mx-auto w-full max-w-[820px] px-3 pb-4 sm:px-7">
+            {hasNoCredits && <CreditsExhausted />}
             <QuestionForm
-              isBlocked={
-                (conversationId !== undefined && !data) ||
-                (lastExchange !== undefined && isRunning(lastExchange))
+              isBlocked={isBlocked}
+              isDisabled={hasNoCredits}
+              placeholder={
+                hasNoCredits
+                  ? 'Plus de crédits pour poser une question'
+                  : 'Posez une question sur vos documents…'
               }
               onAsk={ask}
             />

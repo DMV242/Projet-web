@@ -1,6 +1,7 @@
 export const httpStatus = {
   ok: 200,
   unauthenticated: 401,
+  paymentRequired: 402,
   forbidden: 403,
   notFound: 404,
   tooManyRequests: 429,
