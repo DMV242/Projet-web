@@ -4,14 +4,21 @@ import { useEffect, useRef } from 'react'
 const BOTTOM_MARGIN = 80
 
 /**
- * After `follow`, keeps a growing list at the bottom, unless the user scrolls up
- * to read.
- * `listRef` goes on the element that scrolls, `contentRef` on its content.
+ * Keeps a growing list at the bottom, unless the user scrolls up to read.
+ * A new item goes back to the bottom. `listRef` goes on the element that
+ * scrolls, `contentRef` on its content.
  */
-export function useFollowScroll() {
+export function useFollowScroll(itemCount: number) {
   const listRef = useRef<HTMLDivElement>(null)
   const contentRef = useRef<HTMLDivElement>(null)
-  const isFollowing = useRef(false)
+  const isFollowing = useRef(true)
+
+  useEffect(() => {
+    if (itemCount > 0) {
+      isFollowing.current = true
+      listRef.current?.scrollTo({ top: listRef.current.scrollHeight })
+    }
+  }, [itemCount])
 
   useEffect(() => {
     const list = listRef.current
@@ -40,9 +47,5 @@ export function useFollowScroll() {
     }
   }
 
-  const follow = () => {
-    isFollowing.current = true
-  }
-
-  return { listRef, contentRef, onScroll, follow }
+  return { listRef, contentRef, onScroll }
 }
