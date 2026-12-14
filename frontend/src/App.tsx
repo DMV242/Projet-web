@@ -18,6 +18,7 @@ import { RegisterPage } from '@/pages/auth/register/RegisterPage'
 import { TwoFactorPage } from '@/pages/auth/two-factor/TwoFactorPage'
 import { ChatPage } from '@/pages/chat/ChatPage'
 import { CompanyDocumentsPage } from '@/pages/documents/CompanyDocumentsPage'
+import { DocumentPage } from '@/pages/documents/DocumentPage'
 import { MyDocumentsPage } from '@/pages/documents/MyDocumentsPage'
 import { SharedDocumentsPage } from '@/pages/documents/SharedDocumentsPage'
 import { NotFoundPage } from '@/pages/errors/NotFoundPage'
@@ -64,6 +65,7 @@ export function App() {
               path={paths.companyDocuments}
               element={<CompanyDocumentsPage />}
             />
+            <Route path={paths.document} element={<DocumentPage />} />
             <Route element={<AccountLayout />}>
               <Route element={<AccountTabs />}>
                 <Route path={paths.profile} element={<ProfilePage />} />

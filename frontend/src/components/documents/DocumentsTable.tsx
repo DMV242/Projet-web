@@ -1,4 +1,5 @@
 import { map } from 'lodash-es'
+import { generatePath, Link } from 'react-router'
 import type { DocumentResource } from '@/api/mocks/document'
 import { AccessBadge } from '@/components/documents/AccessBadge'
 import { AnalysisStatus } from '@/components/documents/AnalysisStatus'
@@ -15,6 +16,7 @@ import {
 import { canEdit, canWriteDocuments } from '@/lib/documentRights'
 import { formatDate } from '@/lib/formatDate'
 import { formatSize } from '@/lib/formatSize'
+import { paths } from '@/paths'
 import { useCurrentUser } from '@/session/useCurrentUser'
 
 interface DocumentsTableProps {
@@ -53,7 +55,14 @@ export function DocumentsTable({
             <TableCell>
               <div className="flex items-center gap-2.5 font-medium">
                 <FormatTile format={document.format} />
-                <span className="break-all">{document.title}</span>
+                <Link
+                  to={generatePath(paths.document, {
+                    documentId: String(document.id),
+                  })}
+                  className="break-all rounded-sm outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/25"
+                >
+                  {document.title}
+                </Link>
               </div>
             </TableCell>
             {isShared && (
