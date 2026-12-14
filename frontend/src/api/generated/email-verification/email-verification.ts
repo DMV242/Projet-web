@@ -19,14 +19,17 @@ import {
 } from '../schemas';
 import type {
   EmailRequest,
-  EmailResend202Output,
   EmailResend429,
   EmailVerify429,
   TokenRequest,
   ValidationExceptionResponse
 } from '../schemas';
 
+import { apiFetch } from '../../client';
+import type { ErrorType } from '../../client';
 
+
+type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 
 const getHeaders = (...sources: (RequestInit['headers'] | Record<string, string | number | boolean | bigint | readonly string[] | undefined>)[]) => {
@@ -61,33 +64,16 @@ export const getEmailVerifyUrl = () => {
 /**
  * @summary Verify an address with the token of the link
  */
-export const emailVerify = async (tokenRequest: TokenRequest, options?: RequestInit): Promise<void> => {
+export const emailVerify = async (tokenRequest: TokenRequest, options?: Parameters<typeof apiFetch>[1]): Promise<void> => {
 
-  const res = await fetch(getEmailVerifyUrl(),
+  return apiFetch<void>(getEmailVerifyUrl(),
   {
     ...options,
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(tokenRequest)
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-  if (!res.ok) {
-
-    const err: globalThis.Error & {info?: void, status?: number} = new globalThis.Error();
-    err.status = res.status;
-    try {
-      err.info = body ? JSON.parse(body) : {};
-    } catch (cause) {
-      Object.defineProperty(err, 'cause', { value: cause, configurable: true, writable: true });
-    }
-    throw err;
-  }
-  const data: void = body ? JSON.parse(body) : undefined
-  return data
-}
+);}
 
 
 
@@ -95,16 +81,16 @@ export const emailVerify = async (tokenRequest: TokenRequest, options?: RequestI
 
 export const getEmailVerifyMutationKey = () => ['emailVerify'] as const;
 
-export const getEmailVerifyMutationOptions = <TError = globalThis.Error & { info?: ValidationExceptionResponse | EmailVerify429; status?: number },
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof emailVerify>>, TError,EmailVerifyMutationVariables, TContext>, fetch?: RequestInit}
+export const getEmailVerifyMutationOptions = <TError = ErrorType<ValidationExceptionResponse | EmailVerify429>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof emailVerify>>, TError,EmailVerifyMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof emailVerify>>, TError,EmailVerifyMutationVariables, TContext> => {
 
 const mutationKey = getEmailVerifyMutationKey();
-const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, fetch: undefined};
+      : {mutation: { mutationKey, }, request: undefined};
 
 
 
@@ -112,7 +98,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof emailVerify>>, EmailVerifyMutationVariables> = (props) => {
           const {data} = props ?? {};
 
-          return  emailVerify(data,fetchOptions)
+          return  emailVerify(data,requestOptions)
         }
 
 
@@ -124,12 +110,12 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
     export type EmailVerifyMutationResult = NonNullable<Awaited<ReturnType<typeof emailVerify>>>
     export type EmailVerifyMutationBody = TokenRequest
-    export type EmailVerifyMutationError = globalThis.Error & { info?: ValidationExceptionResponse | EmailVerify429; status?: number }
+    export type EmailVerifyMutationError = ErrorType<ValidationExceptionResponse | EmailVerify429>
     export type EmailVerifyMutationVariables = {data: TokenRequest}
 
     /** @summary Verify an address with the token of the link */
-export const useEmailVerify = <TError = globalThis.Error & { info?: ValidationExceptionResponse | EmailVerify429; status?: number },
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof emailVerify>>, TError,EmailVerifyMutationVariables, TContext>, fetch?: RequestInit}
+export const useEmailVerify = <TError = ErrorType<ValidationExceptionResponse | EmailVerify429>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof emailVerify>>, TError,EmailVerifyMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof emailVerify>>,
         TError,
@@ -150,34 +136,17 @@ export const useEmailVerify = <TError = globalThis.Error & { info?: ValidationEx
  * Same response whether the address is unknown, verified or waiting.
  * @summary Send the link again
  */
-export const emailResend = async (emailRequest: EmailRequest, options?: RequestInit): Promise<EmailResend202Output> => {
+export const emailResend = async (emailRequest: EmailRequest, options?: Parameters<typeof apiFetch>[1]): Promise<EmailResend202> => {
 
-  const res = await fetch(getEmailResendUrl(),
+  return apiFetch<EmailResend202>(getEmailResendUrl(),
   {
     ...options,
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(emailRequest)
+    body: JSON.stringify(emailRequest),
+    schema: EmailResend202
   }
-)
-
-  const contentType = (res.headers.get('content-type') ?? '').toLowerCase();
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-  if (!res.ok) {
-
-    const err: globalThis.Error & {info?: EmailResend202, status?: number} = new globalThis.Error();
-    err.status = res.status;
-    try {
-      err.info = body ? JSON.parse(body) : {};
-    } catch (cause) {
-      Object.defineProperty(err, 'cause', { value: cause, configurable: true, writable: true });
-    }
-    throw err;
-  }
-  const parsedBody = body ? (contentType.includes('json') ? JSON.parse(body) : body) : {}
-  const data = res.ok && contentType.includes('json') ? EmailResend202.parse(parsedBody) : parsedBody
-  return data
-}
+);}
 
 
 
@@ -185,16 +154,16 @@ export const emailResend = async (emailRequest: EmailRequest, options?: RequestI
 
 export const getEmailResendMutationKey = () => ['emailResend'] as const;
 
-export const getEmailResendMutationOptions = <TError = globalThis.Error & { info?: ValidationExceptionResponse | EmailResend429; status?: number },
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof emailResend>>, TError,EmailResendMutationVariables, TContext>, fetch?: RequestInit}
+export const getEmailResendMutationOptions = <TError = ErrorType<ValidationExceptionResponse | EmailResend429>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof emailResend>>, TError,EmailResendMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof emailResend>>, TError,EmailResendMutationVariables, TContext> => {
 
 const mutationKey = getEmailResendMutationKey();
-const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, fetch: undefined};
+      : {mutation: { mutationKey, }, request: undefined};
 
 
 
@@ -202,7 +171,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof emailResend>>, EmailResendMutationVariables> = (props) => {
           const {data} = props ?? {};
 
-          return  emailResend(data,fetchOptions)
+          return  emailResend(data,requestOptions)
         }
 
 
@@ -214,15 +183,15 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
     export type EmailResendMutationResult = NonNullable<Awaited<ReturnType<typeof emailResend>>>
     export type EmailResendMutationBody = EmailRequest
-    export type EmailResendMutationError = globalThis.Error & { info?: ValidationExceptionResponse | EmailResend429; status?: number }
+    export type EmailResendMutationError = ErrorType<ValidationExceptionResponse | EmailResend429>
     export type EmailResendMutationVariables = {data: EmailRequest}
 
     /**
  * Same response whether the address is unknown, verified or waiting.
  * @summary Send the link again
  */
-export const useEmailResend = <TError = globalThis.Error & { info?: ValidationExceptionResponse | EmailResend429; status?: number },
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof emailResend>>, TError,EmailResendMutationVariables, TContext>, fetch?: RequestInit}
+export const useEmailResend = <TError = ErrorType<ValidationExceptionResponse | EmailResend429>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof emailResend>>, TError,EmailResendMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof emailResend>>,
         TError,

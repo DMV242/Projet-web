@@ -21,7 +21,11 @@ import type {
   ValidationExceptionResponse
 } from '../schemas';
 
+import { apiFetch } from '../../client';
+import type { ErrorType } from '../../client';
 
+
+type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 
 const getHeaders = (...sources: (RequestInit['headers'] | Record<string, string | number | boolean | bigint | readonly string[] | undefined>)[]) => {
@@ -57,33 +61,16 @@ export const getMePasswordUrl = () => {
  * Logs out my other devices.
  * @summary Change my password
  */
-export const mePassword = async (changePasswordRequest: ChangePasswordRequest, options?: RequestInit): Promise<void> => {
+export const mePassword = async (changePasswordRequest: ChangePasswordRequest, options?: Parameters<typeof apiFetch>[1]): Promise<void> => {
 
-  const res = await fetch(getMePasswordUrl(),
+  return apiFetch<void>(getMePasswordUrl(),
   {
     ...options,
     method: 'PUT',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(changePasswordRequest)
   }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-  if (!res.ok) {
-
-    const err: globalThis.Error & {info?: void, status?: number} = new globalThis.Error();
-    err.status = res.status;
-    try {
-      err.info = body ? JSON.parse(body) : {};
-    } catch (cause) {
-      Object.defineProperty(err, 'cause', { value: cause, configurable: true, writable: true });
-    }
-    throw err;
-  }
-  const data: void = body ? JSON.parse(body) : undefined
-  return data
-}
+);}
 
 
 
@@ -91,16 +78,16 @@ export const mePassword = async (changePasswordRequest: ChangePasswordRequest, o
 
 export const getMePasswordMutationKey = () => ['mePassword'] as const;
 
-export const getMePasswordMutationOptions = <TError = globalThis.Error & { info?: AuthenticationExceptionResponse | ValidationExceptionResponse | MePassword429; status?: number },
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof mePassword>>, TError,MePasswordMutationVariables, TContext>, fetch?: RequestInit}
+export const getMePasswordMutationOptions = <TError = ErrorType<AuthenticationExceptionResponse | ValidationExceptionResponse | MePassword429>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof mePassword>>, TError,MePasswordMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof mePassword>>, TError,MePasswordMutationVariables, TContext> => {
 
 const mutationKey = getMePasswordMutationKey();
-const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, fetch: undefined};
+      : {mutation: { mutationKey, }, request: undefined};
 
 
 
@@ -108,7 +95,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof mePassword>>, MePasswordMutationVariables> = (props) => {
           const {data} = props ?? {};
 
-          return  mePassword(data,fetchOptions)
+          return  mePassword(data,requestOptions)
         }
 
 
@@ -120,15 +107,15 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
     export type MePasswordMutationResult = NonNullable<Awaited<ReturnType<typeof mePassword>>>
     export type MePasswordMutationBody = ChangePasswordRequest
-    export type MePasswordMutationError = globalThis.Error & { info?: AuthenticationExceptionResponse | ValidationExceptionResponse | MePassword429; status?: number }
+    export type MePasswordMutationError = ErrorType<AuthenticationExceptionResponse | ValidationExceptionResponse | MePassword429>
     export type MePasswordMutationVariables = {data: ChangePasswordRequest}
 
     /**
  * Logs out my other devices.
  * @summary Change my password
  */
-export const useMePassword = <TError = globalThis.Error & { info?: AuthenticationExceptionResponse | ValidationExceptionResponse | MePassword429; status?: number },
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof mePassword>>, TError,MePasswordMutationVariables, TContext>, fetch?: RequestInit}
+export const useMePassword = <TError = ErrorType<AuthenticationExceptionResponse | ValidationExceptionResponse | MePassword429>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof mePassword>>, TError,MePasswordMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof mePassword>>,
         TError,

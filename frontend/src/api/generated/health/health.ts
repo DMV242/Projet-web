@@ -22,11 +22,12 @@ import type {
 import {
   Health200
 } from '../schemas';
-import type {
-  Health200Output
-} from '../schemas';
+
+import { apiFetch } from '../../client';
+import type { ErrorType } from '../../client';
 
 
+type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 
 
@@ -56,34 +57,17 @@ export const getHealthUrl = () => {
 /**
  * @summary Check that the API responds
  */
-export const health = async ( options?: RequestInit): Promise<Health200Output> => {
+export const health = async ( options?: Parameters<typeof apiFetch>[1]): Promise<Health200> => {
 
-  const res = await fetch(getHealthUrl(),
+  return apiFetch<Health200>(getHealthUrl(),
   {
     ...options,
     method: 'GET'
 
-
+    ,
+    schema: Health200
   }
-)
-
-  const contentType = (res.headers.get('content-type') ?? '').toLowerCase();
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-  if (!res.ok) {
-
-    const err: globalThis.Error & {info?: any, status?: number} = new globalThis.Error();
-    err.status = res.status;
-    try {
-      err.info = body ? JSON.parse(body) : {};
-    } catch (cause) {
-      Object.defineProperty(err, 'cause', { value: cause, configurable: true, writable: true });
-    }
-    throw err;
-  }
-  const parsedBody = body ? (contentType.includes('json') ? JSON.parse(body) : body) : {}
-  const data = res.ok && contentType.includes('json') ? Health200.parse(parsedBody) : parsedBody
-  return data
-}
+);}
 
 
 
@@ -93,20 +77,20 @@ export const getHealthQueryKey = () => {
     const queryKey = [
     `${import.meta.env.VITE_API_URL}/health`
     ] as const;
-    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof health>>, globalThis.Error & { info?: unknown; status?: number }>;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof health>>, ErrorType<unknown>>;
     }
 
 
-export const getHealthQueryOptions = <TData = Awaited<ReturnType<typeof health>>, TError = globalThis.Error & { info?: unknown; status?: number }>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof health>>, TError, TData>>, fetch?: RequestInit}
+export const getHealthQueryOptions = <TData = Awaited<ReturnType<typeof health>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof health>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
 ) => {
 
-const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
   const queryKey =  queryOptions?.queryKey ?? getHealthQueryKey();
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof health>>> = ({ signal }) => health({ signal, ...fetchOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof health>>> = ({ signal }) => health({ signal, ...requestOptions });
 
 
 
@@ -116,39 +100,39 @@ const {query: queryOptions, fetch: fetchOptions} = options ?? {};
 }
 
 export type HealthQueryResult = NonNullable<Awaited<ReturnType<typeof health>>>
-export type HealthQueryError = globalThis.Error & { info?: unknown; status?: number }
+export type HealthQueryError = ErrorType<unknown>
 
 
 /** @summary Check that the API responds */
-export function useHealth<TData = Awaited<ReturnType<typeof health>>, TError = globalThis.Error & { info?: unknown; status?: number }>(
+export function useHealth<TData = Awaited<ReturnType<typeof health>>, TError = ErrorType<unknown>>(
   options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof health>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof health>>,
           TError,
           Awaited<ReturnType<typeof health>>
         > , 'initialData'
-      >, fetch?: RequestInit}
+      >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof health>>, TError> }
 /** @summary Check that the API responds */
-export function useHealth<TData = Awaited<ReturnType<typeof health>>, TError = globalThis.Error & { info?: unknown; status?: number }>(
+export function useHealth<TData = Awaited<ReturnType<typeof health>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof health>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof health>>,
           TError,
           Awaited<ReturnType<typeof health>>
         > , 'initialData'
-      >, fetch?: RequestInit}
+      >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof health>>, TError> }
 /** @summary Check that the API responds */
-export function useHealth<TData = Awaited<ReturnType<typeof health>>, TError = globalThis.Error & { info?: unknown; status?: number }>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof health>>, TError, TData>>, fetch?: RequestInit}
+export function useHealth<TData = Awaited<ReturnType<typeof health>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof health>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof health>>, TError> }
 /** @summary Check that the API responds */
-export function useHealth<TData = Awaited<ReturnType<typeof health>>, TError = globalThis.Error & { info?: unknown; status?: number }>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof health>>, TError, TData>>, fetch?: RequestInit}
+export function useHealth<TData = Awaited<ReturnType<typeof health>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof health>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof health>>, TError> } {
 

@@ -20,11 +20,14 @@ import {
 import type {
   Register429,
   RegisterRequest,
-  UserResourceOutput,
   ValidationExceptionResponse
 } from '../schemas';
 
+import { apiFetch } from '../../client';
+import type { ErrorType } from '../../client';
 
+
+type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 
 const getHeaders = (...sources: (RequestInit['headers'] | Record<string, string | number | boolean | bigint | readonly string[] | undefined>)[]) => {
@@ -59,34 +62,17 @@ export const getRegisterUrl = () => {
 /**
  * @summary Create an organization and its admin
  */
-export const register = async (registerRequest: RegisterRequest, options?: RequestInit): Promise<UserResourceOutput> => {
+export const register = async (registerRequest: RegisterRequest, options?: Parameters<typeof apiFetch>[1]): Promise<UserResource> => {
 
-  const res = await fetch(getRegisterUrl(),
+  return apiFetch<UserResource>(getRegisterUrl(),
   {
     ...options,
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(registerRequest)
+    body: JSON.stringify(registerRequest),
+    schema: UserResource
   }
-)
-
-  const contentType = (res.headers.get('content-type') ?? '').toLowerCase();
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-  if (!res.ok) {
-
-    const err: globalThis.Error & {info?: UserResource, status?: number} = new globalThis.Error();
-    err.status = res.status;
-    try {
-      err.info = body ? JSON.parse(body) : {};
-    } catch (cause) {
-      Object.defineProperty(err, 'cause', { value: cause, configurable: true, writable: true });
-    }
-    throw err;
-  }
-  const parsedBody = body ? (contentType.includes('json') ? JSON.parse(body) : body) : {}
-  const data = res.ok && contentType.includes('json') ? UserResource.parse(parsedBody) : parsedBody
-  return data
-}
+);}
 
 
 
@@ -94,16 +80,16 @@ export const register = async (registerRequest: RegisterRequest, options?: Reque
 
 export const getRegisterMutationKey = () => ['register'] as const;
 
-export const getRegisterMutationOptions = <TError = globalThis.Error & { info?: ValidationExceptionResponse | Register429; status?: number },
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof register>>, TError,RegisterMutationVariables, TContext>, fetch?: RequestInit}
+export const getRegisterMutationOptions = <TError = ErrorType<ValidationExceptionResponse | Register429>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof register>>, TError,RegisterMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof register>>, TError,RegisterMutationVariables, TContext> => {
 
 const mutationKey = getRegisterMutationKey();
-const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, fetch: undefined};
+      : {mutation: { mutationKey, }, request: undefined};
 
 
 
@@ -111,7 +97,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof register>>, RegisterMutationVariables> = (props) => {
           const {data} = props ?? {};
 
-          return  register(data,fetchOptions)
+          return  register(data,requestOptions)
         }
 
 
@@ -123,12 +109,12 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
     export type RegisterMutationResult = NonNullable<Awaited<ReturnType<typeof register>>>
     export type RegisterMutationBody = RegisterRequest
-    export type RegisterMutationError = globalThis.Error & { info?: ValidationExceptionResponse | Register429; status?: number }
+    export type RegisterMutationError = ErrorType<ValidationExceptionResponse | Register429>
     export type RegisterMutationVariables = {data: RegisterRequest}
 
     /** @summary Create an organization and its admin */
-export const useRegister = <TError = globalThis.Error & { info?: ValidationExceptionResponse | Register429; status?: number },
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof register>>, TError,RegisterMutationVariables, TContext>, fetch?: RequestInit}
+export const useRegister = <TError = ErrorType<ValidationExceptionResponse | Register429>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof register>>, TError,RegisterMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof register>>,
         TError,
