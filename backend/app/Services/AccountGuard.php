@@ -41,6 +41,14 @@ class AccountGuard
         return $account->role === Role::OrgAdmin && ! $organization->hasActiveAdmin(except: $account);
     }
 
+    public function refuseLastAdmin(User $actor): ValidationException
+    {
+        // The platform admin cannot name an admin, but can disable the organization.
+        return $this->refuse($actor->role === Role::PlatformAdmin
+            ? 'C’est le dernier admin actif : désactivez plutôt l’entreprise.'
+            : 'C’est le dernier admin actif : nommez d’abord un autre admin.');
+    }
+
     public function refuse(string $message): ValidationException
     {
         return ValidationException::withMessages(['account' => $message]);

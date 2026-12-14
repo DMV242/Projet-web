@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Enums\ActivityAction;
 use App\Models\ActivityLog;
+use App\Models\Organization;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
@@ -23,7 +24,7 @@ class ActivityLogger
     {
         $log = new ActivityLog;
         $log->forceFill([
-            'organization_id' => $author->organization_id,
+            'organization_id' => $this->concernedOrganization($author, $subject),
             'user_id' => $author->id,
             'action' => $action,
             'subject_type' => $subject?->getMorphClass(),
@@ -31,5 +32,17 @@ class ActivityLogger
             'ip_address' => $this->request->ip(),
             'details' => $change,
         ])->save();
+    }
+
+    /**
+     * A platform admin has no organization: the line goes to the one of the subject.
+     */
+    private function concernedOrganization(User $author, ?Model $subject): ?int
+    {
+        return $author->organization_id ?? match (true) {
+            $subject instanceof Organization => $subject->id,
+            $subject instanceof User => $subject->organization_id,
+            default => null,
+        };
     }
 }

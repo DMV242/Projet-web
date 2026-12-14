@@ -2,7 +2,7 @@ import type { ActivityLogResource } from '../api/generated/schemas/activityLogRe
 
 // Shown when the element has no name, or no longer exists.
 const labels = new Map([
-  ['organization', 'Paramètres de l’entreprise'],
+  ['organization', 'Entreprise'],
   ['invitation', 'Invitation annulée ou remplacée'],
 ])
 

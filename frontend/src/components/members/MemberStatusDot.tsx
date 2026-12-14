@@ -1,28 +1,24 @@
-import type { MemberResource } from '@/api/generated/schemas'
+import { StatusDot } from '@/components/StatusDot'
 import {
+  type AccountState,
   getMemberStatus,
-  type MemberStatus,
   memberStatusLabels,
 } from '@/lib/memberStatus'
-import { cn } from '@/lib/utils'
 
-const colors: Record<MemberStatus, string> = {
-  active: 'bg-emerald-500',
-  unverified: 'bg-orange-500',
-  disabled: 'bg-zinc-400',
-}
+const colors = {
+  active: 'success',
+  unverified: 'warning',
+  disabled: 'muted',
+} as const
 
 interface MemberStatusDotProps {
-  member: MemberResource
+  member: AccountState
 }
 
 export function MemberStatusDot({ member }: MemberStatusDotProps) {
   const status = getMemberStatus(member)
 
   return (
-    <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
-      <span className={cn('size-[7px] rounded-full', colors[status])} />
-      {memberStatusLabels[status]}
-    </span>
+    <StatusDot color={colors[status]}>{memberStatusLabels[status]}</StatusDot>
   )
 }

@@ -23,5 +23,6 @@ export const paths = {
   activity: '/journal',
   settings: '/parametres',
   organizations: '/entreprises',
+  users: '/entreprises/utilisateurs',
   statistics: '/statistiques',
 } as const

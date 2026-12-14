@@ -6,6 +6,8 @@ import { ProfilePage } from '@/pages/account/ProfilePage'
 import { SecurityPage } from '@/pages/account/security/SecurityPage'
 import { TwoFactorSetupPage } from '@/pages/account/security/TwoFactorSetupPage'
 import { ActivityPage } from '@/pages/activity/ActivityPage'
+import { OrganizationsPage } from '@/pages/admin/OrganizationsPage'
+import { UsersPage } from '@/pages/admin/UsersPage'
 import { EmailSentPage } from '@/pages/auth/email/EmailSentPage'
 import { VerifyEmailPage } from '@/pages/auth/email/VerifyEmailPage'
 import { InvitationPage } from '@/pages/auth/invitation/InvitationPage'
@@ -59,6 +61,8 @@ export function App() {
             <Route path={paths.member} element={<MemberPage />} />
             <Route path={paths.activity} element={<ActivityPage />} />
             <Route path={paths.settings} element={<SettingsPage />} />
+            <Route path={paths.organizations} element={<OrganizationsPage />} />
+            <Route path={paths.users} element={<UsersPage />} />
             <Route path="*" element={<NotFoundPage />} />
           </Route>
         </Route>

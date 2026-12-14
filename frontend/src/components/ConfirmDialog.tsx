@@ -26,7 +26,7 @@ interface ConfirmDialogProps {
   onReset: () => void
 }
 
-/** Asks for a yes before an action that cannot be undone. */
+/** Asks for a yes before an action with serious effects. */
 export function ConfirmDialog({
   trigger,
   title,

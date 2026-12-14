@@ -1,4 +1,4 @@
-interface Account {
+export interface AccountState {
   is_active: boolean
   email_verified: boolean
 }
@@ -15,7 +15,7 @@ export const memberStatusLabels: Record<MemberStatus, string> = {
 export function getMemberStatus({
   is_active,
   email_verified,
-}: Account): MemberStatus {
+}: AccountState): MemberStatus {
   if (!is_active) {
     return 'disabled'
   }

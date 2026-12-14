@@ -55,6 +55,8 @@ class AccountServiceProvider extends ServiceProvider
             ->pending()
             ->where('organization_id', request()->user()?->organization_id)
             ->findOrFail($id));
+        // For the platform admin: any organization, but never another platform admin.
+        Route::bind('account', fn (string $id) => User::query()->whereNotNull('organization_id')->findOrFail($id));
     }
 
     /**
