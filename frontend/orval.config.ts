@@ -14,6 +14,9 @@ export default defineConfig({
       clean: true,
       baseUrl: { runtime: 'import.meta.env.VITE_API_URL' },
       override: {
+        // Adds the token and checks every response: see src/api/client.ts.
+        mutator: { path: './src/api/client.ts', name: 'apiFetch' },
+        includeSchemaInArguments: true,
         fetch: {
           forceSuccessResponse: true,
           includeHttpResponseReturnType: false,

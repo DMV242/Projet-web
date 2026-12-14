@@ -33,6 +33,8 @@ class AttemptLoginTest extends TestCase
             'wrong password' => ['alice@acme.test', 'wrong', ErrorCode::InvalidCredentials],
             'disabled, wrong password' => ['disabled@acme.test', 'wrong', ErrorCode::InvalidCredentials],
             'disabled, right password' => ['disabled@acme.test', 'password', ErrorCode::AccountDisabled],
+            'unverified, wrong password' => ['unverified@acme.test', 'wrong', ErrorCode::InvalidCredentials],
+            'unverified, right password' => ['unverified@acme.test', 'password', ErrorCode::EmailUnverified],
         ];
     }
 
@@ -41,6 +43,7 @@ class AttemptLoginTest extends TestCase
     {
         User::factory()->create(['email' => 'alice@acme.test']);
         User::factory()->disabled()->create(['email' => 'disabled@acme.test']);
+        User::factory()->unverified()->create(['email' => 'unverified@acme.test']);
 
         try {
             app(AttemptLogin::class)->handle($email, $password);

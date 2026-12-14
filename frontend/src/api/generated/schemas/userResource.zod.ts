@@ -12,9 +12,11 @@ export const UserResource = zod.object({
   "email": zod.string(),
   "role": zod.enum(['member', 'org_admin', 'platform_admin']),
   "permissions": zod.array(zod.enum(['documents.read', 'documents.write', 'members.read', 'members.write', 'billing.read', 'billing.write', 'logs.read'])),
+  "two_factor_enabled_at": zod.iso.datetime({"offset":true}).nullable().describe('Null while the second factor is off.'),
   "organization": zod.object({
   "id": zod.int(),
-  "name": zod.string()
+  "name": zod.string(),
+  "require_two_factor": zod.boolean()
 }).nullable()
 })
 

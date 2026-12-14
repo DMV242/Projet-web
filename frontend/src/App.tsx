@@ -1,19 +1,56 @@
-import { useHealth } from '@/api/generated'
-import { Button } from '@/components/ui/button'
+import { Route, Routes } from 'react-router'
+import { AppLayout } from '@/components/layout/AppLayout'
+import { AccountLayout } from '@/pages/account/AccountLayout'
+import { AccountTabs } from '@/pages/account/AccountTabs'
+import { ProfilePage } from '@/pages/account/ProfilePage'
+import { SecurityPage } from '@/pages/account/security/SecurityPage'
+import { TwoFactorSetupPage } from '@/pages/account/security/TwoFactorSetupPage'
+import { EmailSentPage } from '@/pages/auth/email/EmailSentPage'
+import { VerifyEmailPage } from '@/pages/auth/email/VerifyEmailPage'
+import { LoginPage } from '@/pages/auth/login/LoginPage'
+import { ForgotPasswordPage } from '@/pages/auth/password/ForgotPasswordPage'
+import { ResetPasswordPage } from '@/pages/auth/password/ResetPasswordPage'
+import { RegisterPage } from '@/pages/auth/register/RegisterPage'
+import { TwoFactorPage } from '@/pages/auth/two-factor/TwoFactorPage'
+import { NotFoundPage } from '@/pages/errors/NotFoundPage'
+import { HomePage } from '@/pages/HomePage'
+import { paths } from '@/paths'
+import { GuestOnly } from '@/session/GuestOnly'
+import { RequireSession } from '@/session/RequireSession'
+import { RequireTwoFactor } from '@/session/RequireTwoFactor'
 
-// Placeholder page. Shows the expected pattern: generated hook + shadcn/ui.
 export function App() {
-  const { isPending, isError, refetch } = useHealth()
-
-  if (isPending) {
-    return <p className="p-8">Connexion à l’API…</p>
-  }
-
   return (
-    <main className="flex flex-col items-start gap-4 p-8">
-      <h1 className="font-semibold text-2xl">Assistant documentaire</h1>
-      <p>{isError ? 'L’API ne répond pas.' : 'L’API répond.'}</p>
-      <Button onClick={() => refetch()}>Vérifier à nouveau</Button>
-    </main>
+    <Routes>
+      <Route element={<GuestOnly />}>
+        <Route path={paths.login} element={<LoginPage />} />
+        <Route path={paths.twoFactor} element={<TwoFactorPage />} />
+        <Route path={paths.register} element={<RegisterPage />} />
+        <Route path={paths.emailSent} element={<EmailSentPage />} />
+        <Route path={paths.forgotPassword} element={<ForgotPasswordPage />} />
+      </Route>
+      <Route path={paths.verifyEmail} element={<VerifyEmailPage />} />
+      <Route path={paths.resetPassword} element={<ResetPasswordPage />} />
+
+      {/* Connected pages. Their rights are in navigation.ts. */}
+      <Route element={<RequireSession />}>
+        <Route element={<RequireTwoFactor />}>
+          <Route element={<AppLayout />}>
+            <Route path={paths.home} element={<HomePage />} />
+            <Route element={<AccountLayout />}>
+              <Route element={<AccountTabs />}>
+                <Route path={paths.profile} element={<ProfilePage />} />
+                <Route path={paths.security} element={<SecurityPage />} />
+              </Route>
+              <Route
+                path={paths.twoFactorSetup}
+                element={<TwoFactorSetupPage />}
+              />
+            </Route>
+            <Route path="*" element={<NotFoundPage />} />
+          </Route>
+        </Route>
+      </Route>
+    </Routes>
   )
 }

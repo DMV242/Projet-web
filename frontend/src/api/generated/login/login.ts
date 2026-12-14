@@ -18,13 +18,16 @@ import {
   Login200
 } from '../schemas';
 import type {
-  Login200Output,
   Login429,
   LoginRequest,
   ValidationExceptionResponse
 } from '../schemas';
 
+import { apiFetch } from '../../client';
+import type { ErrorType } from '../../client';
 
+
+type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 
 const getHeaders = (...sources: (RequestInit['headers'] | Record<string, string | number | boolean | bigint | readonly string[] | undefined>)[]) => {
@@ -57,37 +60,21 @@ export const getLoginUrl = () => {
 }
 
 /**
- * The token works for 7 days (config/sanctum.php).
+ * Returns a token that works for 7 days (config/sanctum.php).
+ * With a second factor, returns a challenge to send to /login/two-factor instead.
  * @summary Log in
  */
-export const login = async (loginRequest: LoginRequest, options?: RequestInit): Promise<Login200Output> => {
+export const login = async (loginRequest: LoginRequest, options?: Parameters<typeof apiFetch>[1]): Promise<Login200> => {
 
-  const res = await fetch(getLoginUrl(),
+  return apiFetch<Login200>(getLoginUrl(),
   {
     ...options,
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(loginRequest)
+    body: JSON.stringify(loginRequest),
+    schema: Login200
   }
-)
-
-  const contentType = (res.headers.get('content-type') ?? '').toLowerCase();
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-  if (!res.ok) {
-
-    const err: globalThis.Error & {info?: Login200, status?: number} = new globalThis.Error();
-    err.status = res.status;
-    try {
-      err.info = body ? JSON.parse(body) : {};
-    } catch (cause) {
-      Object.defineProperty(err, 'cause', { value: cause, configurable: true, writable: true });
-    }
-    throw err;
-  }
-  const parsedBody = body ? (contentType.includes('json') ? JSON.parse(body) : body) : {}
-  const data = res.ok && contentType.includes('json') ? Login200.parse(parsedBody) : parsedBody
-  return data
-}
+);}
 
 
 
@@ -95,16 +82,16 @@ export const login = async (loginRequest: LoginRequest, options?: RequestInit): 
 
 export const getLoginMutationKey = () => ['login'] as const;
 
-export const getLoginMutationOptions = <TError = globalThis.Error & { info?: ValidationExceptionResponse | Login429; status?: number },
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof login>>, TError,LoginMutationVariables, TContext>, fetch?: RequestInit}
+export const getLoginMutationOptions = <TError = ErrorType<ValidationExceptionResponse | Login429>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof login>>, TError,LoginMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof login>>, TError,LoginMutationVariables, TContext> => {
 
 const mutationKey = getLoginMutationKey();
-const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, fetch: undefined};
+      : {mutation: { mutationKey, }, request: undefined};
 
 
 
@@ -112,7 +99,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof login>>, LoginMutationVariables> = (props) => {
           const {data} = props ?? {};
 
-          return  login(data,fetchOptions)
+          return  login(data,requestOptions)
         }
 
 
@@ -124,15 +111,16 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
     export type LoginMutationResult = NonNullable<Awaited<ReturnType<typeof login>>>
     export type LoginMutationBody = LoginRequest
-    export type LoginMutationError = globalThis.Error & { info?: ValidationExceptionResponse | Login429; status?: number }
+    export type LoginMutationError = ErrorType<ValidationExceptionResponse | Login429>
     export type LoginMutationVariables = {data: LoginRequest}
 
     /**
- * The token works for 7 days (config/sanctum.php).
+ * Returns a token that works for 7 days (config/sanctum.php).
+ * With a second factor, returns a challenge to send to /login/two-factor instead.
  * @summary Log in
  */
-export const useLogin = <TError = globalThis.Error & { info?: ValidationExceptionResponse | Login429; status?: number },
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof login>>, TError,LoginMutationVariables, TContext>, fetch?: RequestInit}
+export const useLogin = <TError = ErrorType<ValidationExceptionResponse | Login429>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof login>>, TError,LoginMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof login>>,
         TError,

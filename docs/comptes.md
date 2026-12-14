@@ -4,7 +4,7 @@ Pour l'équipe : comment rattacher des documents, des conversations ou des créd
 
 ## Protéger une route
 
-Place la route dans le groupe `auth:sanctum` de `backend/routes/api.php`. Sans token, la réponse est 401. Si le compte ou l'entreprise est désactivé, elle est 403.
+Place la route dans le groupe `EnsureTwoFactorIsSetUp` de `backend/routes/api.php`. Sans token, la réponse est 401. Elle est 403 si le compte ou l'entreprise est désactivé, ou si l'entreprise impose une double authentification que l'utilisateur n'a pas encore configurée.
 
 Ajoute ensuite le droit nécessaire :
 
@@ -33,6 +33,20 @@ public function index(#[CurrentUser] User $user): AnonymousResourceCollection
 
 **Filtre toujours par `organization_id`.** Un élément d'une autre entreprise doit renvoyer 404, comme s'il n'existait pas. L'admin de plateforme n'a pas d'entreprise : son `organization_id` est `null`.
 
+## Enregistrer une action dans le journal
+
+L'énoncé impose de tracer, entre autres, le dépôt et la suppression d'un document, la requête à l'IA et l'achat de crédits. Ajoute ton action dans `App\Enums\ActivityAction`, puis une ligne là où elle a lieu, par exemple dans ton Action :
+
+```php
+public function __construct(private readonly ActivityLogger $activity) {}
+
+$this->activity->record(ActivityAction::DocumentDeleted, $user, $document);
+```
+
+L'entreprise, l'adresse IP et la date sont remplies toutes seules. Le journal ne garde que des identifiants : jamais de nom, d'e-mail, de contenu de document, ni de question posée à l'IA.
+
+Si ton élément se supprime avec `SoftDeletes`, le journal continue de le retrouver.
+
 ## Tester
 
 ```php
@@ -54,3 +68,17 @@ curl -s localhost:8000/api/me -H 'Accept: application/json' -H 'Authorization: B
 ```
 
 Les erreurs que le frontend doit reconnaître portent un `code`, par exemple `account_disabled` (voir `App\Enums\ErrorCode`).
+
+## Dans le frontend
+
+Les hooks générés envoient le token tout seuls. Une page connectée lit l'utilisateur ainsi :
+
+```tsx
+const user = useCurrentUser()
+```
+
+Place sa route sous `<AppLayout>` dans `frontend/src/App.tsx` : elle reçoit le menu et la barre du haut. Le droit nécessaire se déclare dans `frontend/src/navigation.ts`, où les pages prévues ont déjà leur entrée. Sans ce droit, l'entrée disparaît du menu et la page affiche « Accès refusé ».
+
+Si le token expire ou si le compte est désactivé, l'utilisateur revient à la connexion.
+
+Une erreur de l'API est une `ApiError` : `code` donne le motif, `fieldErrors` les messages par champ.

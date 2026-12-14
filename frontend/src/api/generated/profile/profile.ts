@@ -5,16 +5,20 @@
  * OpenAPI spec version: 0.0.1
  */
 import {
+  useMutation,
   useQuery
 } from '@tanstack/react-query';
 import type {
   DataTag,
   DefinedInitialDataOptions,
   DefinedUseQueryResult,
+  MutationFunction,
   QueryClient,
   QueryFunction,
   QueryKey,
   UndefinedInitialDataOptions,
+  UseMutationOptions,
+  UseMutationResult,
   UseQueryOptions,
   UseQueryResult
 } from '@tanstack/react-query';
@@ -24,11 +28,36 @@ import {
 } from '../schemas';
 import type {
   AuthenticationExceptionResponse,
-  UserResourceOutput
+  UpdateProfileRequest,
+  ValidationExceptionResponse
 } from '../schemas';
 
+import { apiFetch } from '../../client';
+import type { ErrorType } from '../../client';
 
 
+type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
+
+
+const getHeaders = (...sources: (RequestInit['headers'] | Record<string, string | number | boolean | bigint | readonly string[] | undefined>)[]) => {
+  const seen = new Set<string>();
+  const layers: [string, string | readonly string[]][][] = [];
+  for (const source of sources.reverse()) {
+    if (!source) continue;
+    const entries = source instanceof Headers
+      ? source.entries()
+      : Symbol.iterator in source
+        ? Array.from(source as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string])
+        : Object.entries<string | number | boolean | bigint | readonly string[] | undefined>(source);
+    const layer: [string, string | readonly string[]][] = [];
+    for (const [name, value] of entries) {
+      if (value !== undefined && !seen.has(name.toLowerCase())) layer.push([name, typeof value === 'object' ? value : String(value)]);
+    }
+    for (const [name] of layer) seen.add(name.toLowerCase());
+    layers.push(layer);
+  }
+  return Object.fromEntries(layers.reverse().flat()) as Extract<RequestInit['headers'], Record<string, unknown>>;
+};
 
 
 const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKey: K } => {
@@ -57,34 +86,17 @@ export const getMeShowUrl = () => {
 /**
  * @summary Who am I
  */
-export const meShow = async ( options?: RequestInit): Promise<UserResourceOutput> => {
+export const meShow = async ( options?: Parameters<typeof apiFetch>[1]): Promise<UserResource> => {
 
-  const res = await fetch(getMeShowUrl(),
+  return apiFetch<UserResource>(getMeShowUrl(),
   {
     ...options,
     method: 'GET'
 
-
+    ,
+    schema: UserResource
   }
-)
-
-  const contentType = (res.headers.get('content-type') ?? '').toLowerCase();
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-  if (!res.ok) {
-
-    const err: globalThis.Error & {info?: UserResource, status?: number} = new globalThis.Error();
-    err.status = res.status;
-    try {
-      err.info = body ? JSON.parse(body) : {};
-    } catch (cause) {
-      Object.defineProperty(err, 'cause', { value: cause, configurable: true, writable: true });
-    }
-    throw err;
-  }
-  const parsedBody = body ? (contentType.includes('json') ? JSON.parse(body) : body) : {}
-  const data = res.ok && contentType.includes('json') ? UserResource.parse(parsedBody) : parsedBody
-  return data
-}
+);}
 
 
 
@@ -94,20 +106,20 @@ export const getMeShowQueryKey = () => {
     const queryKey = [
     `${import.meta.env.VITE_API_URL}/me`
     ] as const;
-    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof meShow>>, globalThis.Error & { info?: AuthenticationExceptionResponse; status?: number }>;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof meShow>>, ErrorType<AuthenticationExceptionResponse>>;
     }
 
 
-export const getMeShowQueryOptions = <TData = Awaited<ReturnType<typeof meShow>>, TError = globalThis.Error & { info?: AuthenticationExceptionResponse; status?: number }>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof meShow>>, TError, TData>>, fetch?: RequestInit}
+export const getMeShowQueryOptions = <TData = Awaited<ReturnType<typeof meShow>>, TError = ErrorType<AuthenticationExceptionResponse>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof meShow>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
 ) => {
 
-const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
   const queryKey =  queryOptions?.queryKey ?? getMeShowQueryKey();
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof meShow>>> = ({ signal }) => meShow({ signal, ...fetchOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof meShow>>> = ({ signal }) => meShow({ signal, ...requestOptions });
 
 
 
@@ -117,39 +129,39 @@ const {query: queryOptions, fetch: fetchOptions} = options ?? {};
 }
 
 export type MeShowQueryResult = NonNullable<Awaited<ReturnType<typeof meShow>>>
-export type MeShowQueryError = globalThis.Error & { info?: AuthenticationExceptionResponse; status?: number }
+export type MeShowQueryError = ErrorType<AuthenticationExceptionResponse>
 
 
 /** @summary Who am I */
-export function useMeShow<TData = Awaited<ReturnType<typeof meShow>>, TError = globalThis.Error & { info?: AuthenticationExceptionResponse; status?: number }>(
+export function useMeShow<TData = Awaited<ReturnType<typeof meShow>>, TError = ErrorType<AuthenticationExceptionResponse>>(
   options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof meShow>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof meShow>>,
           TError,
           Awaited<ReturnType<typeof meShow>>
         > , 'initialData'
-      >, fetch?: RequestInit}
+      >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof meShow>>, TError> }
 /** @summary Who am I */
-export function useMeShow<TData = Awaited<ReturnType<typeof meShow>>, TError = globalThis.Error & { info?: AuthenticationExceptionResponse; status?: number }>(
+export function useMeShow<TData = Awaited<ReturnType<typeof meShow>>, TError = ErrorType<AuthenticationExceptionResponse>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof meShow>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof meShow>>,
           TError,
           Awaited<ReturnType<typeof meShow>>
         > , 'initialData'
-      >, fetch?: RequestInit}
+      >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof meShow>>, TError> }
 /** @summary Who am I */
-export function useMeShow<TData = Awaited<ReturnType<typeof meShow>>, TError = globalThis.Error & { info?: AuthenticationExceptionResponse; status?: number }>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof meShow>>, TError, TData>>, fetch?: RequestInit}
+export function useMeShow<TData = Awaited<ReturnType<typeof meShow>>, TError = ErrorType<AuthenticationExceptionResponse>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof meShow>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof meShow>>, TError> }
 /** @summary Who am I */
-export function useMeShow<TData = Awaited<ReturnType<typeof meShow>>, TError = globalThis.Error & { info?: AuthenticationExceptionResponse; status?: number }>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof meShow>>, TError, TData>>, fetch?: RequestInit}
+export function useMeShow<TData = Awaited<ReturnType<typeof meShow>>, TError = ErrorType<AuthenticationExceptionResponse>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof meShow>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof meShow>>, TError> } {
 
@@ -165,3 +177,75 @@ export function useMeShow<TData = Awaited<ReturnType<typeof meShow>>, TError = g
 
 
 
+export const getMeUpdateUrl = () => {
+
+
+
+
+  return `${import.meta.env.VITE_API_URL}/me`
+}
+
+/**
+ * @summary Change my name
+ */
+export const meUpdate = async (updateProfileRequest: UpdateProfileRequest, options?: Parameters<typeof apiFetch>[1]): Promise<UserResource> => {
+
+  return apiFetch<UserResource>(getMeUpdateUrl(),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(updateProfileRequest),
+    schema: UserResource
+  }
+);}
+
+
+
+
+
+export const getMeUpdateMutationKey = () => ['meUpdate'] as const;
+
+export const getMeUpdateMutationOptions = <TError = ErrorType<AuthenticationExceptionResponse | ValidationExceptionResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof meUpdate>>, TError,MeUpdateMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof meUpdate>>, TError,MeUpdateMutationVariables, TContext> => {
+
+const mutationKey = getMeUpdateMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof meUpdate>>, MeUpdateMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  meUpdate(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type MeUpdateMutationResult = NonNullable<Awaited<ReturnType<typeof meUpdate>>>
+    export type MeUpdateMutationBody = UpdateProfileRequest
+    export type MeUpdateMutationError = ErrorType<AuthenticationExceptionResponse | ValidationExceptionResponse>
+    export type MeUpdateMutationVariables = {data: UpdateProfileRequest}
+
+    /** @summary Change my name */
+export const useMeUpdate = <TError = ErrorType<AuthenticationExceptionResponse | ValidationExceptionResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof meUpdate>>, TError,MeUpdateMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof meUpdate>>,
+        TError,
+        MeUpdateMutationVariables,
+        TContext
+      > => {
+      return useMutation(getMeUpdateMutationOptions(options), queryClient);
+    }

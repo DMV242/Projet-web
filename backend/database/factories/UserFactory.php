@@ -70,6 +70,18 @@ class UserFactory extends Factory
         return $this->state(['role' => Role::PlatformAdmin, 'organization_id' => null]);
     }
 
+    /**
+     * @param  list<string>  $recoveryCodes
+     */
+    public function withTwoFactor(string $secret = 'JBSWY3DPEHPK3PXP', array $recoveryCodes = []): static
+    {
+        return $this->state([
+            'two_factor_secret' => $secret,
+            'two_factor_recovery_codes' => $recoveryCodes,
+            'two_factor_confirmed_at' => now(),
+        ]);
+    }
+
     public function disabled(): static
     {
         return $this->state(['is_active' => false]);

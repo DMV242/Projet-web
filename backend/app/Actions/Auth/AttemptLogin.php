@@ -2,16 +2,21 @@
 
 namespace App\Actions\Auth;
 
+use App\Enums\ActivityAction;
 use App\Enums\ErrorCode;
 use App\Exceptions\ApiException;
 use App\Models\User;
 use App\Services\AccountAccess;
+use App\Services\ActivityLogger;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Hash;
 
 class AttemptLogin
 {
-    public function __construct(private readonly AccountAccess $access) {}
+    public function __construct(
+        private readonly AccountAccess $access,
+        private readonly ActivityLogger $activity,
+    ) {}
 
     /**
      * Check the password first, so the other refusals never reveal that an account exists.
@@ -28,10 +33,12 @@ class AttemptLogin
         }
 
         if (! Hash::check($password, $user->password)) {
+            $this->activity->record(ActivityAction::LoginFailed, $user);
+
             throw $this->invalidCredentials();
         }
 
-        $this->access->ensureActive($user);
+        $this->access->ensureCanLogIn($user);
 
         return $user;
     }
