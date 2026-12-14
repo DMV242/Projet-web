@@ -24,6 +24,8 @@ class UserResource extends JsonResource
             'email' => $this->email,
             'role' => $this->role,
             'permissions' => $this->effectivePermissions(),
+            // Null while the second factor is off.
+            'two_factor_enabled_at' => $this->two_factor_confirmed_at,
             'organization' => $this->organization === null ? null : [
                 'id' => $this->organization->id,
                 'name' => $this->organization->name,

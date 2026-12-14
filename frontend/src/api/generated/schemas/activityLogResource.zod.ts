@@ -8,7 +8,7 @@ import * as zod from 'zod';
 
 export const ActivityLogResource = zod.object({
   "id": zod.int(),
-  "action": zod.enum(['logged_in', 'login_failed', 'logged_out', 'account_created', 'email_verified', 'email_changed', 'name_changed', 'password_changed', 'password_reset']).describe('Actions kept in the activity log. Add yours here, then call ActivityLogger::record().\n'),
+  "action": zod.enum(['logged_in', 'login_failed', 'logged_out', 'account_created', 'email_verified', 'email_changed', 'name_changed', 'password_changed', 'password_reset', 'two_factor_enabled', 'two_factor_disabled', 'recovery_codes_regenerated']).describe('Actions kept in the activity log. Add yours here, then call ActivityLogger::record().\n'),
   "author": zod.string(),
   "subject": zod.object({
   "type": zod.string().describe('For example "user" or "document".'),

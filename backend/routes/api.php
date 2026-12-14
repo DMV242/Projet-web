@@ -9,7 +9,9 @@ use App\Http\Controllers\Api\Auth\LoginController;
 use App\Http\Controllers\Api\Auth\LogoutController;
 use App\Http\Controllers\Api\Auth\PasswordResetController;
 use App\Http\Controllers\Api\Auth\RegisterController;
+use App\Http\Controllers\Api\Auth\TwoFactorLoginController;
 use App\Http\Controllers\Api\HealthController;
+use App\Http\Controllers\Api\TwoFactor\TwoFactorController;
 use App\Http\Middleware\EnsureAccountIsActive;
 use Illuminate\Support\Facades\Route;
 
@@ -22,6 +24,7 @@ Route::post('/email/resend', [EmailVerificationController::class, 'resend'])->mi
 Route::post('/forgot-password', [PasswordResetController::class, 'forgot'])->middleware('throttle:email')->name('password.forgot');
 Route::post('/reset-password', [PasswordResetController::class, 'reset'])->middleware('throttle:link')->name('password.reset');
 Route::post('/login', LoginController::class)->middleware('throttle:login')->name('login');
+Route::post('/login/two-factor', TwoFactorLoginController::class)->middleware('throttle:link')->name('login.two-factor');
 
 // Everything else needs a token and an active account.
 Route::middleware(['auth:sanctum', EnsureAccountIsActive::class])->group(function (): void {
@@ -29,6 +32,13 @@ Route::middleware(['auth:sanctum', EnsureAccountIsActive::class])->group(functio
     Route::patch('/me', [ProfileController::class, 'update'])->name('me.update');
     Route::post('/me/email', [EmailController::class, 'update'])->middleware('throttle:password-check')->name('me.email');
     Route::put('/me/password', [PasswordController::class, 'update'])->middleware('throttle:password-check')->name('me.password');
+    Route::post('/two-factor', [TwoFactorController::class, 'store'])->name('two-factor.store');
+    Route::post('/two-factor/confirm', [TwoFactorController::class, 'confirm'])->name('two-factor.confirm');
+    Route::middleware('throttle:password-check')->group(function (): void {
+        Route::post('/two-factor/recovery-codes', [TwoFactorController::class, 'regenerate'])->name('two-factor.recovery-codes');
+        // Not a DELETE: its password would end up in the URL, and in the logs of the server.
+        Route::post('/two-factor/disable', [TwoFactorController::class, 'disable'])->name('two-factor.disable');
+    });
     Route::get('/activity-logs', ActivityLogController::class)->middleware('can:logs.read')->name('activity-logs.index');
     Route::post('/logout', LogoutController::class)->name('logout');
 });

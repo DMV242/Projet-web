@@ -47,8 +47,11 @@ export function LoginPage() {
       { data },
       {
         onSuccess: (login) => {
-          session.open(login, remember)
-          navigate(getReturnTo(location.state), { replace: true })
+          // The screen of the second factor comes next.
+          if ('token' in login) {
+            session.open(login, remember)
+            navigate(getReturnTo(location.state), { replace: true })
+          }
         },
         onError: (refusal) => {
           if (

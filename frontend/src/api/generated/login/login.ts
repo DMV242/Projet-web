@@ -60,7 +60,8 @@ export const getLoginUrl = () => {
 }
 
 /**
- * The token works for 7 days (config/sanctum.php).
+ * Returns a token that works for 7 days (config/sanctum.php).
+ * With a second factor, returns a challenge to send to /login/two-factor instead.
  * @summary Log in
  */
 export const login = async (loginRequest: LoginRequest, options?: Parameters<typeof apiFetch>[1]): Promise<Login200> => {
@@ -114,7 +115,8 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type LoginMutationVariables = {data: LoginRequest}
 
     /**
- * The token works for 7 days (config/sanctum.php).
+ * Returns a token that works for 7 days (config/sanctum.php).
+ * With a second factor, returns a challenge to send to /login/two-factor instead.
  * @summary Log in
  */
 export const useLogin = <TError = ErrorType<ValidationExceptionResponse | Login429>,

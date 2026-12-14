@@ -417,7 +417,7 @@
         "/login": {
             "post": {
                 "operationId": "login",
-                "description": "The token works for 7 days (config/sanctum.php).",
+                "description": "Returns a token that works for 7 days (config/sanctum.php).\nWith a second factor, returns a challenge to send to /login/two-factor instead.",
                 "summary": "Log in",
                 "tags": [
                     "Login"
@@ -438,18 +438,33 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "token": {
-                                            "type": "string"
+                                    "anyOf": [
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "token": {
+                                                    "type": "string"
+                                                },
+                                                "user": {
+                                                    "$ref": "#/components/schemas/UserResource"
+                                                }
+                                            },
+                                            "required": [
+                                                "token",
+                                                "user"
+                                            ]
                                         },
-                                        "user": {
-                                            "$ref": "#/components/schemas/UserResource"
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "two_factor_challenge": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            "required": [
+                                                "two_factor_challenge"
+                                            ]
                                         }
-                                    },
-                                    "required": [
-                                        "token",
-                                        "user"
                                     ]
                                 }
                             }
@@ -767,6 +782,273 @@
                     }
                 }
             }
+        },
+        "/two-factor": {
+            "post": {
+                "operationId": "two-factor.store",
+                "description": "Each call replaces the previous secret, until one is confirmed.",
+                "summary": "Ask for a secret to scan",
+                "tags": [
+                    "TwoFactor"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "secret": {
+                                            "type": "string"
+                                        },
+                                        "uri": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "secret",
+                                        "uri"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/two-factor/confirm": {
+            "post": {
+                "operationId": "two-factor.confirm",
+                "description": "The recovery codes are shown only this time.",
+                "summary": "Turn the second factor on with a first code",
+                "tags": [
+                    "TwoFactor"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ConfirmTwoFactorRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "recovery_codes": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "string"
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "recovery_codes"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/two-factor/recovery-codes": {
+            "post": {
+                "operationId": "two-factor.recovery-codes",
+                "summary": "Replace my recovery codes",
+                "tags": [
+                    "TwoFactor"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CurrentPasswordRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "recovery_codes": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "string"
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "recovery_codes"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/two-factor/disable": {
+            "post": {
+                "operationId": "two-factor.disable",
+                "summary": "Turn the second factor off",
+                "tags": [
+                    "TwoFactor"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CurrentPasswordRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "204": {
+                        "description": "No content"
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/login/two-factor": {
+            "post": {
+                "operationId": "login.two-factor",
+                "summary": "Finish the login with a code or a recovery code",
+                "tags": [
+                    "TwoFactorLogin"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/TwoFactorLoginRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "token": {
+                                            "type": "string"
+                                        },
+                                        "user": {
+                                            "$ref": "#/components/schemas/UserResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "token",
+                                        "user"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
         }
     },
     "components": {
@@ -783,7 +1065,10 @@
                     "email_changed",
                     "name_changed",
                     "password_changed",
-                    "password_reset"
+                    "password_reset",
+                    "two_factor_enabled",
+                    "two_factor_disabled",
+                    "recovery_codes_regenerated"
                 ],
                 "title": "ActivityAction"
             },
@@ -887,6 +1172,31 @@
                     "password_confirmation"
                 ],
                 "title": "ChangePasswordRequest"
+            },
+            "ConfirmTwoFactorRequest": {
+                "type": "object",
+                "properties": {
+                    "code": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "code"
+                ],
+                "title": "ConfirmTwoFactorRequest"
+            },
+            "CurrentPasswordRequest": {
+                "type": "object",
+                "description": "A stolen token is not enough to weaken the account.",
+                "properties": {
+                    "current_password": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "current_password"
+                ],
+                "title": "CurrentPasswordRequest"
             },
             "EmailRequest": {
                 "type": "object",
@@ -1010,6 +1320,24 @@
                 ],
                 "title": "TokenRequest"
             },
+            "TwoFactorLoginRequest": {
+                "type": "object",
+                "properties": {
+                    "challenge": {
+                        "type": "string"
+                    },
+                    "code": {
+                        "type": "string"
+                    },
+                    "recovery_code": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "challenge"
+                ],
+                "title": "TwoFactorLoginRequest"
+            },
             "UpdateProfileRequest": {
                 "type": "object",
                 "properties": {
@@ -1044,6 +1372,14 @@
                             "$ref": "#/components/schemas/Permission"
                         }
                     },
+                    "two_factor_enabled_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time",
+                        "description": "Null while the second factor is off."
+                    },
                     "organization": {
                         "type": [
                             "object",
@@ -1069,6 +1405,7 @@
                     "email",
                     "role",
                     "permissions",
+                    "two_factor_enabled_at",
                     "organization"
                 ],
                 "title": "UserResource"
