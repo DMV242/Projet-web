@@ -77,6 +77,14 @@ class User extends Authenticatable
         return $this->two_factor_confirmed_at !== null;
     }
 
+    /**
+     * True when the organization imposes a second factor that is not set up yet.
+     */
+    public function mustSetUpTwoFactor(): bool
+    {
+        return $this->organization?->require_two_factor && ! $this->hasTwoFactor();
+    }
+
     public function hasPermission(Permission $permission): bool
     {
         return in_array($permission, $this->effectivePermissions(), true);

@@ -4,7 +4,7 @@ Pour l'équipe : comment rattacher des documents, des conversations ou des créd
 
 ## Protéger une route
 
-Place la route dans le groupe `auth:sanctum` de `backend/routes/api.php`. Sans token, la réponse est 401. Si le compte ou l'entreprise est désactivé, elle est 403.
+Place la route dans le groupe `EnsureTwoFactorIsSetUp` de `backend/routes/api.php`. Sans token, la réponse est 401. Elle est 403 si le compte ou l'entreprise est désactivé, ou si l'entreprise impose une double authentification que l'utilisateur n'a pas encore configurée.
 
 Ajoute ensuite le droit nécessaire :
 

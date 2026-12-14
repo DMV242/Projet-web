@@ -512,6 +512,50 @@
                 }
             }
         },
+        "/organization": {
+            "patch": {
+                "operationId": "organization.update",
+                "description": "It applies at once, to the admin too.",
+                "summary": "Impose the second factor on everyone, or stop",
+                "tags": [
+                    "Organization"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpdateOrganizationRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`OrganizationResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OrganizationResource"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
         "/me/password": {
             "put": {
                 "operationId": "me.password",
@@ -1068,7 +1112,9 @@
                     "password_reset",
                     "two_factor_enabled",
                     "two_factor_disabled",
-                    "recovery_codes_regenerated"
+                    "recovery_codes_regenerated",
+                    "two_factor_imposed",
+                    "two_factor_no_longer_imposed"
                 ],
                 "title": "ActivityAction"
             },
@@ -1228,6 +1274,26 @@
                 ],
                 "title": "LoginRequest"
             },
+            "OrganizationResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "require_two_factor": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "id",
+                    "name",
+                    "require_two_factor"
+                ],
+                "title": "OrganizationResource"
+            },
             "Permission": {
                 "type": "string",
                 "enum": [
@@ -1338,6 +1404,18 @@
                 ],
                 "title": "TwoFactorLoginRequest"
             },
+            "UpdateOrganizationRequest": {
+                "type": "object",
+                "properties": {
+                    "require_two_factor": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "require_two_factor"
+                ],
+                "title": "UpdateOrganizationRequest"
+            },
             "UpdateProfileRequest": {
                 "type": "object",
                 "properties": {
@@ -1391,11 +1469,15 @@
                             },
                             "name": {
                                 "type": "string"
+                            },
+                            "require_two_factor": {
+                                "type": "boolean"
                             }
                         },
                         "required": [
                             "id",
-                            "name"
+                            "name",
+                            "require_two_factor"
                         ]
                     }
                 },
@@ -1463,6 +1545,25 @@
             },
             "AuthorizationException": {
                 "description": "Authorization error",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "type": "object",
+                            "properties": {
+                                "message": {
+                                    "type": "string",
+                                    "description": "Error overview."
+                                }
+                            },
+                            "required": [
+                                "message"
+                            ]
+                        }
+                    }
+                }
+            },
+            "ModelNotFoundException": {
+                "description": "Not found",
                 "content": {
                     "application/json": {
                         "schema": {

@@ -5,6 +5,7 @@ import { ConfirmStep } from '@/components/two-factor/ConfirmStep'
 import { RecoveryCodesStep } from '@/components/two-factor/RecoveryCodesStep'
 import { ScanStep } from '@/components/two-factor/ScanStep'
 import { SetupProgress } from '@/components/two-factor/SetupProgress'
+import { getToken } from '@/session/token'
 import { useRefreshCurrentUser } from '@/session/useRefreshCurrentUser'
 
 const steps = { scan: 1, confirm: 2, recoveryCodes: 3 } as const
@@ -23,6 +24,8 @@ export function TwoFactorSetup({ cancel, onFinish }: TwoFactorSetupProps) {
   const { data: setup, error } = useQuery({
     queryKey: ['two-factor-setup'],
     queryFn: () => twoFactorStore(),
+    // The logout empties the cache while this screen is still there.
+    enabled: () => getToken() !== undefined,
     staleTime: Infinity,
     gcTime: 0,
     refetchOnWindowFocus: false,

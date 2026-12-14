@@ -17,6 +17,7 @@ import { HomePage } from '@/pages/HomePage'
 import { paths } from '@/paths'
 import { GuestOnly } from '@/session/GuestOnly'
 import { RequireSession } from '@/session/RequireSession'
+import { RequireTwoFactor } from '@/session/RequireTwoFactor'
 
 export function App() {
   return (
@@ -33,19 +34,21 @@ export function App() {
 
       {/* Connected pages. Their rights are in navigation.ts. */}
       <Route element={<RequireSession />}>
-        <Route element={<AppLayout />}>
-          <Route path={paths.home} element={<HomePage />} />
-          <Route element={<AccountLayout />}>
-            <Route element={<AccountTabs />}>
-              <Route path={paths.profile} element={<ProfilePage />} />
-              <Route path={paths.security} element={<SecurityPage />} />
+        <Route element={<RequireTwoFactor />}>
+          <Route element={<AppLayout />}>
+            <Route path={paths.home} element={<HomePage />} />
+            <Route element={<AccountLayout />}>
+              <Route element={<AccountTabs />}>
+                <Route path={paths.profile} element={<ProfilePage />} />
+                <Route path={paths.security} element={<SecurityPage />} />
+              </Route>
+              <Route
+                path={paths.twoFactorSetup}
+                element={<TwoFactorSetupPage />}
+              />
             </Route>
-            <Route
-              path={paths.twoFactorSetup}
-              element={<TwoFactorSetupPage />}
-            />
+            <Route path="*" element={<NotFoundPage />} />
           </Route>
-          <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Route>
     </Routes>

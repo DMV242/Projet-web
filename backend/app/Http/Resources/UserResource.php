@@ -29,6 +29,7 @@ class UserResource extends JsonResource
             'organization' => $this->organization === null ? null : [
                 'id' => $this->organization->id,
                 'name' => $this->organization->name,
+                'require_two_factor' => $this->organization->require_two_factor,
             ],
         ];
     }
