@@ -11,6 +11,9 @@ use App\Http\Controllers\Api\Auth\PasswordResetController;
 use App\Http\Controllers\Api\Auth\RegisterController;
 use App\Http\Controllers\Api\Auth\TwoFactorLoginController;
 use App\Http\Controllers\Api\HealthController;
+use App\Http\Controllers\Api\Members\MemberController;
+use App\Http\Controllers\Api\Members\MemberPermissionController;
+use App\Http\Controllers\Api\Members\MemberTwoFactorController;
 use App\Http\Controllers\Api\Organization\OrganizationController;
 use App\Http\Controllers\Api\TwoFactor\TwoFactorController;
 use App\Http\Middleware\EnsureAccountIsActive;
@@ -39,7 +42,16 @@ Route::middleware(['auth:sanctum', EnsureAccountIsActive::class])->group(functio
     Route::middleware(EnsureTwoFactorIsSetUp::class)->group(function (): void {
         Route::patch('/me', [ProfileController::class, 'update'])->name('me.update');
         Route::get('/activity-logs', ActivityLogController::class)->middleware('can:logs.read')->name('activity-logs.index');
-        Route::patch('/organization', [OrganizationController::class, 'update'])->middleware('can:administer-organization')->name('organization.update');
+
+        Route::get('/members', [MemberController::class, 'index'])->middleware('can:members.read')->name('members.index');
+        Route::patch('/members/{member}', [MemberController::class, 'update'])->middleware('can:members.write')->name('members.update');
+        Route::delete('/members/{member}', [MemberController::class, 'destroy'])->middleware('can:members.write')->name('members.destroy');
+
+        Route::middleware('can:administer-organization')->group(function (): void {
+            Route::patch('/organization', [OrganizationController::class, 'update'])->name('organization.update');
+            Route::put('/members/{member}/permissions', MemberPermissionController::class)->name('members.permissions');
+            Route::delete('/members/{member}/two-factor', MemberTwoFactorController::class)->name('members.two-factor.destroy');
+        });
 
         Route::middleware('throttle:password-check')->group(function (): void {
             Route::post('/me/email', [EmailController::class, 'update'])->name('me.email');

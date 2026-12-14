@@ -14,6 +14,8 @@ import { RegisterPage } from '@/pages/auth/register/RegisterPage'
 import { TwoFactorPage } from '@/pages/auth/two-factor/TwoFactorPage'
 import { NotFoundPage } from '@/pages/errors/NotFoundPage'
 import { HomePage } from '@/pages/HomePage'
+import { MemberPage } from '@/pages/members/MemberPage'
+import { MembersPage } from '@/pages/members/MembersPage'
 import { paths } from '@/paths'
 import { GuestOnly } from '@/session/GuestOnly'
 import { RequireSession } from '@/session/RequireSession'
@@ -47,6 +49,8 @@ export function App() {
                 element={<TwoFactorSetupPage />}
               />
             </Route>
+            <Route path={paths.members} element={<MembersPage />} />
+            <Route path={paths.member} element={<MemberPage />} />
             <Route path="*" element={<NotFoundPage />} />
           </Route>
         </Route>

@@ -18,7 +18,13 @@ enum ActivityAction: string
     case PasswordReset = 'password_reset';
     case TwoFactorEnabled = 'two_factor_enabled';
     case TwoFactorDisabled = 'two_factor_disabled';
+    case TwoFactorReset = 'two_factor_reset';
     case RecoveryCodesRegenerated = 'recovery_codes_regenerated';
     case TwoFactorImposed = 'two_factor_imposed';
     case TwoFactorNoLongerImposed = 'two_factor_no_longer_imposed';
+    case AccountDisabled = 'account_disabled';
+    case AccountEnabled = 'account_enabled';
+    case AccountDeleted = 'account_deleted';
+    case RoleChanged = 'role_changed';
+    case PermissionsChanged = 'permissions_changed';
 }
