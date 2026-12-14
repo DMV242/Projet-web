@@ -43,7 +43,12 @@ const navigation: NavigationGroup[] = [
   {
     label: 'Espace',
     items: [
-      { label: 'Chat', to: paths.chat, icon: MessageCircle },
+      {
+        label: 'Chat',
+        to: paths.chat,
+        icon: MessageCircle,
+        permission: 'documents.read',
+      },
       {
         label: 'Documents',
         to: paths.documents,

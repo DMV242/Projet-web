@@ -10,6 +10,8 @@ Les règles communes au dépôt sont dans `../AGENTS.md`. `src/App.tsx` montre l
 
 Chaque endpoint a son hook React Query dans `@/api/generated` : `useHealth()` pour `GET /health`. La réponse y est déjà validée par Zod et typée. Un endpoint absent se crée côté backend, puis `npm run api:generate`.
 
+Exception temporaire : les écrans de la spec #67 attendent leur API avec les données fictives de `src/api/mocks/`. Rien d'autre ne s'y ajoute, et le dossier disparaît avec #79.
+
 Chaque appel montre son chargement, dès que c'est possible :
 
 - une action (envoyer, supprimer, se déconnecter) : `LoadingButton`, ou `Spinner` à la place de l'icône dans un menu ;

@@ -39,3 +39,13 @@ _À éviter_ : compte désactivé, compte archivé
 **Fiche d'un document** :
 Ce qu'un admin voit d'un document sans pouvoir l'ouvrir : titre, propriétaire, date et taille.
 _À éviter_ : document, métadonnées
+
+## Assistant
+
+**Conversation** :
+Suite de questions posées à l'assistant par une seule personne, avec ses réponses. Personne d'autre ne la voit, même un admin d'entreprise.
+_À éviter_ : chat (c'est la page), historique, discussion
+
+**Source** :
+Passage d'un document qui a servi à une réponse : le document, la page et l'extrait.
+_À éviter_ : référence, citation, chunk
