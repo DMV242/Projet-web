@@ -1,26 +1,49 @@
 import { map } from 'lodash-es'
-import { type ComponentProps, useId } from 'react'
+import { useId } from 'react'
 import { Field, FieldLabel } from '@/components/ui/field'
-import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 
-interface FormSelectProps extends ComponentProps<typeof NativeSelect> {
+interface FormSelectProps {
   label: string
   options: { value: string; label: string }[]
+  value: string
+  onChange: (value: string) => void
+  disabled?: boolean
 }
 
-export function FormSelect({ label, options, ...props }: FormSelectProps) {
+export function FormSelect({
+  label,
+  options,
+  value,
+  onChange,
+  disabled,
+}: FormSelectProps) {
   const id = useId()
 
   return (
     <Field className="gap-1.5">
       <FieldLabel htmlFor={id}>{label}</FieldLabel>
-      <NativeSelect id={id} {...props}>
-        {map(options, (option) => (
-          <NativeSelectOption key={option.value} value={option.value}>
-            {option.label}
-          </NativeSelectOption>
-        ))}
-      </NativeSelect>
+      <Select value={value} onValueChange={onChange} disabled={disabled}>
+        <SelectTrigger id={id} className="w-full">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent position="popper">
+          <SelectGroup>
+            {map(options, (option) => (
+              <SelectItem key={option.value} value={option.value}>
+                {option.label}
+              </SelectItem>
+            ))}
+          </SelectGroup>
+        </SelectContent>
+      </Select>
     </Field>
   )
 }

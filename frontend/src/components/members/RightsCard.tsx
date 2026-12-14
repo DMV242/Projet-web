@@ -1,11 +1,12 @@
 import { Check } from 'lucide-react'
-import { useId, useState } from 'react'
+import { useState } from 'react'
 import {
   type MemberResource,
   Permission,
   UpdateMemberRequest,
 } from '@/api/generated/schemas'
 import { FormAlert } from '@/components/FormAlert'
+import { FormSelect } from '@/components/FormSelect'
 import { LoadingButton } from '@/components/LoadingButton'
 import { RightsTable } from '@/components/members/RightsTable'
 import {
@@ -13,10 +14,8 @@ import {
   useSaveRights,
 } from '@/components/members/useSaveRights'
 import { RefusalAlert } from '@/components/RefusalAlert'
-import { Label } from '@/components/ui/label'
-import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
 import { DEFAULT_RIGHTS } from '@/lib/rights'
-import { roleLabels } from '@/navigation'
+import { roleOptions } from '@/lib/roleOptions'
 
 const roleSchema = UpdateMemberRequest.shape.role.unwrap()
 
@@ -26,7 +25,6 @@ interface RightsCardProps {
 }
 
 export function RightsCard({ member, isEditable }: RightsCardProps) {
-  const roleId = useId()
   const { mutate, error, isPending, isSuccess } = useSaveRights(member)
   // Only what is being changed: the rest comes from the API.
   const [draft, setDraft] = useState<RightsValues>()
@@ -57,21 +55,14 @@ export function RightsCard({ member, isEditable }: RightsCardProps) {
               : 'Les droits définissent les entrées du menu et les actions possibles.'}
           </p>
         </div>
-        <div className="flex w-full flex-col gap-1.5 sm:w-[200px]">
-          <Label htmlFor={roleId}>Rôle</Label>
-          <NativeSelect
-            id={roleId}
+        <div className="w-full sm:w-[200px]">
+          <FormSelect
+            label="Rôle"
+            options={roleOptions}
             value={role}
             disabled={!isEditable || isPending}
-            onChange={(event) => changeRole(event.target.value)}
-          >
-            <NativeSelectOption value="member">
-              {roleLabels.member}
-            </NativeSelectOption>
-            <NativeSelectOption value="org_admin">
-              {roleLabels.org_admin}
-            </NativeSelectOption>
-          </NativeSelect>
+            onChange={changeRole}
+          />
         </div>
       </div>
       <RightsTable
