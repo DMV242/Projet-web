@@ -1,5 +1,5 @@
-import { Link } from 'react-router'
 import type { MemberResource } from '@/api/generated/schemas'
+import { Breadcrumb } from '@/components/Breadcrumb'
 import { InitialsAvatar } from '@/components/InitialsAvatar'
 import { DeleteMemberDialog } from '@/components/members/DeleteMemberDialog'
 import { MemberStatusButton } from '@/components/members/MemberStatusButton'
@@ -27,18 +27,7 @@ export function MemberHeader({ member, canManage }: MemberHeaderProps) {
 
   return (
     <div className="flex flex-col gap-3">
-      <nav
-        aria-label="Fil d’Ariane"
-        className="text-[13px] text-muted-foreground"
-      >
-        <Link to={paths.members} className="hover:underline">
-          Membres
-        </Link>
-        <span aria-hidden="true"> › </span>
-        <span aria-current="page" className="text-foreground">
-          {member.name}
-        </span>
-      </nav>
+      <Breadcrumb parent="Membres" to={paths.members} current={member.name} />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3.5">
           <InitialsAvatar

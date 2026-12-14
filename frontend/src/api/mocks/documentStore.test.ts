@@ -6,6 +6,7 @@ import {
   readCompanyDocuments,
   readDocuments,
   restartAnalysis,
+  saveDetails,
 } from './documentStore.ts'
 import { fakeTabStorage } from './fakeTabStorage.ts'
 
@@ -74,8 +75,21 @@ test('a failed analysis starts again', () => {
   assert.equal(getFailed()?.analysis.status, 'running')
 })
 
-test('a share in reading does not start an analysis again', () => {
+test('the new title is in the list, and an empty description is none', () => {
+  const [{ id }] = readDocuments(alice)
+
+  saveDetails(alice, id, { title: 'Stock', description: '' })
+
+  const saved = find(readDocuments(alice), { id })
+  assert.equal(saved?.title, 'Stock')
+  assert.equal(saved?.description, null)
+})
+
+test('a share in reading changes nothing', () => {
   const { id } = find(readDocuments(alice), { access: 'read' }) ?? { id: 0 }
 
   assert.throws(() => restartAnalysis(alice, id), { status: 404 })
+  assert.throws(() => saveDetails(alice, id, { title: 'A', description: '' }), {
+    status: 404,
+  })
 })

@@ -1,6 +1,5 @@
 import {
   compact,
-  filter,
   find,
   includes,
   last,
@@ -12,6 +11,7 @@ import {
   toLower,
 } from 'lodash-es'
 import { z } from 'zod'
+import type { DocumentDetailsValues } from '../../schemas/documentDetails.ts'
 import { ApiError } from '../error.ts'
 import { httpStatus } from '../httpStatus.ts'
 import {
@@ -116,8 +116,12 @@ export function addDocument(
   ])
 }
 
-/** Starts the analysis of a document again. This time it works. */
-export function restartAnalysis(user: Person, documentId: number) {
+/** Changes a document that the user can write. */
+function updateDocument(
+  user: Person,
+  documentId: number,
+  change: Partial<StoredDocument>,
+) {
   const documents = readAll(user)
   const document = find(documents, { id: documentId })
 
@@ -128,14 +132,26 @@ export function restartAnalysis(user: Person, documentId: number) {
     throw new ApiError(httpStatus.notFound, undefined)
   }
 
-  saveAll(user, [
-    ...filter(documents, ({ id }) => id !== documentId),
-    {
-      ...document,
-      analysis: {
-        started_at: new Date().toISOString(),
-        result: { status: 'done' },
-      },
-    },
-  ])
+  saveAll(
+    user,
+    map(documents, (item) =>
+      item === document ? { ...item, ...change } : item,
+    ),
+  )
 }
+
+/** Starts the analysis of a document again. This time it works. */
+export const restartAnalysis = (user: Person, documentId: number) =>
+  updateDocument(user, documentId, {
+    analysis: {
+      started_at: new Date().toISOString(),
+      result: { status: 'done' },
+    },
+  })
+
+export const saveDetails = (
+  user: Person,
+  documentId: number,
+  { title, description }: DocumentDetailsValues,
+) =>
+  updateDocument(user, documentId, { title, description: description || null })
