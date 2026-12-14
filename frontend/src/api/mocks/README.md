@@ -18,6 +18,13 @@ Les trois questions proposées ont une vraie réponse. Les autres reçoivent une
 
 ## Voir chaque cas des documents
 
+Un mot dans le nom du fichier déposé suffit :
+
+| Mot | Cas |
+|-----|-----|
+| `panne` | L'envoi échoue |
+| `scan` | L'analyse échoue, puis réussit avec « Relancer l'analyse » |
+
 Chaque utilisateur a son entreprise d'exemple, jusqu'à la fermeture de l'onglet. Dans la console du navigateur, avec l'identifiant de l'utilisateur à la place de `1` :
 
 | Commande | Cas |

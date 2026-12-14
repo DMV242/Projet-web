@@ -4,14 +4,7 @@ export const documentFormatSchema = z.enum(['txt', 'pdf', 'docx'])
 
 const personSchema = z.object({ id: z.int(), name: z.string() })
 
-const MAX_PROGRESS = 100
-
-/** Reading of the file, before the assistant can use it. */
-const analysisSchema = z.discriminatedUnion('status', [
-  z.object({
-    status: z.literal('running'),
-    progress: z.int().min(0).max(MAX_PROGRESS),
-  }),
+const analysisResultSchema = z.discriminatedUnion('status', [
   z.object({ status: z.literal('done') }),
   z.object({ status: z.literal('failed'), reason: z.enum(['no_text']) }),
 ])
@@ -32,12 +25,23 @@ export const storedDocumentSchema = z.object({
   created_at: z.iso.datetime(),
   owner: personSchema,
   shares: z.array(shareSchema),
-  analysis: analysisSchema,
+  // The result is known from the start: only the time hides it.
+  analysis: z.object({
+    started_at: z.iso.datetime(),
+    result: analysisResultSchema,
+  }),
 })
 
 export type DocumentFormat = z.infer<typeof documentFormatSchema>
 export type Person = z.infer<typeof personSchema>
-export type Analysis = z.infer<typeof analysisSchema>
+export type AnalysisResult = z.infer<typeof analysisResultSchema>
+
+/** Reading of the file, before the assistant can use it. */
+export type Analysis =
+  | AnalysisResult
+  // From 0 to 100.
+  | { status: 'running'; progress: number }
+
 export type Share = z.infer<typeof shareSchema>
 export type StoredDocument = z.infer<typeof storedDocumentSchema>
 
@@ -45,8 +49,10 @@ export type StoredDocument = z.infer<typeof storedDocumentSchema>
 export type DocumentAccess = 'owner' | Share['right']
 
 /** A document the user can read. */
-export interface DocumentResource extends Omit<StoredDocument, 'shares'> {
+export interface DocumentResource
+  extends Omit<StoredDocument, 'shares' | 'analysis'> {
   access: DocumentAccess
+  analysis: Analysis
 }
 
 /** What an organization admin sees of a document they cannot read. */

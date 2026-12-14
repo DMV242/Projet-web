@@ -1,7 +1,12 @@
 import assert from 'node:assert/strict'
 import { beforeEach, test } from 'node:test'
 import { filter, find, keys, map, orderBy, sortBy } from 'lodash-es'
-import { readCompanyDocuments, readDocuments } from './documentStore.ts'
+import {
+  addDocument,
+  readCompanyDocuments,
+  readDocuments,
+  restartAnalysis,
+} from './documentStore.ts'
 import { fakeTabStorage } from './fakeTabStorage.ts'
 
 const alice = { id: 1, name: 'Alice Martin' }
@@ -46,4 +51,31 @@ test('the newest document comes first', () => {
   const dates = map(readDocuments(alice), 'created_at')
 
   assert.deepEqual(dates, orderBy(dates, [], 'desc'))
+})
+
+test('an added file comes first, and its analysis runs', () => {
+  addDocument(alice, { name: 'Tarifs.PDF', size: 1 })
+
+  const [added] = readDocuments(alice)
+
+  assert.equal(added.title, 'Tarifs.PDF')
+  assert.equal(added.format, 'pdf')
+  assert.equal(added.access, 'owner')
+  assert.equal(added.analysis.status, 'running')
+})
+
+test('a failed analysis starts again', () => {
+  const getFailed = () =>
+    find(readDocuments(alice), { title: 'Scan_facture_four.pdf' })
+  const failed = getFailed()
+
+  assert.equal(failed?.analysis.status, 'failed')
+  restartAnalysis(alice, failed.id)
+  assert.equal(getFailed()?.analysis.status, 'running')
+})
+
+test('a share in reading does not start an analysis again', () => {
+  const { id } = find(readDocuments(alice), { access: 'read' }) ?? { id: 0 }
+
+  assert.throws(() => restartAnalysis(alice, id), { status: 404 })
 })

@@ -1,13 +1,29 @@
-import { compact, find, map, orderBy, pick } from 'lodash-es'
+import {
+  compact,
+  filter,
+  find,
+  includes,
+  last,
+  map,
+  maxBy,
+  orderBy,
+  pick,
+  split,
+  toLower,
+} from 'lodash-es'
 import { z } from 'zod'
+import { ApiError } from '../error.ts'
+import { httpStatus } from '../httpStatus.ts'
 import {
   type DocumentAccess,
   type DocumentResource,
   type DocumentSummary,
+  documentFormatSchema,
   type Person,
   type StoredDocument,
   storedDocumentSchema,
 } from './document.ts'
+import { getAnalysis, getExpectedResult } from './documentAnalysis.ts'
 import { getExampleDocuments } from './exampleDocuments.ts'
 
 // Lasts as long as the tab. Each user has their own example company.
@@ -18,15 +34,24 @@ const storedSchema = z
   .transform((text) => JSON.parse(text))
   .pipe(z.array(storedDocumentSchema))
 
+const saveAll = (user: Person, documents: StoredDocument[]) =>
+  sessionStorage.setItem(getKey(user.id), JSON.stringify(documents))
+
 function readAll(user: Person): StoredDocument[] {
   const stored = sessionStorage.getItem(getKey(user.id))
-  const documents =
-    stored === null
-      ? getExampleDocuments(user, new Date())
-      : storedSchema.parse(stored)
 
-  return orderBy(documents, 'created_at', 'desc')
+  if (stored !== null) {
+    return storedSchema.parse(stored)
+  }
+
+  const examples = getExampleDocuments(pick(user, ['id', 'name']), new Date())
+  saveAll(user, examples)
+  return examples
 }
+
+// Files added together can have the same date: the last one comes first.
+const sortByDate = <Item extends DocumentSummary>(documents: Item[]) =>
+  orderBy(documents, ['created_at', 'id'], ['desc', 'desc'])
 
 /** Nothing when the user cannot read the document. */
 function getAccess(
@@ -39,17 +64,78 @@ function getAccess(
 }
 
 /** The documents of the user and the ones shared with them, newest first. */
-export const readDocuments = (user: Person): DocumentResource[] =>
-  compact(
-    map(readAll(user), ({ shares, ...document }) => {
-      const access = getAccess({ shares, ...document }, user.id)
+export function readDocuments(user: Person): DocumentResource[] {
+  const documents = map(readAll(user), (document) => {
+    const { shares, analysis, ...rest } = document
+    const access = getAccess(document, user.id)
 
-      return access && { ...document, access }
-    }),
-  )
+    return (
+      access && {
+        ...rest,
+        access,
+        analysis: getAnalysis(analysis, new Date()),
+      }
+    )
+  })
+
+  return sortByDate(compact(documents))
+}
 
 /** Every document of the company, without what it contains. */
 export const readCompanyDocuments = (user: Person): DocumentSummary[] =>
-  map(readAll(user), (document) =>
+  map(sortByDate(readAll(user)), (document) =>
     pick(document, ['id', 'title', 'owner', 'created_at', 'size']),
   )
+
+/** Adds a file, whose analysis starts at once. */
+export function addDocument(
+  { id, name }: Person,
+  file: Pick<File, 'name' | 'size'>,
+) {
+  if (includes(file.name, 'panne')) {
+    throw new ApiError(httpStatus.badGateway, undefined)
+  }
+
+  const owner = { id, name }
+  const documents = readAll(owner)
+  const now = new Date().toISOString()
+
+  saveAll(owner, [
+    ...documents,
+    {
+      id: (maxBy(documents, 'id')?.id ?? 0) + 1,
+      title: file.name,
+      description: null,
+      format: documentFormatSchema.parse(toLower(last(split(file.name, '.')))),
+      size: file.size,
+      created_at: now,
+      owner,
+      shares: [],
+      analysis: { started_at: now, result: getExpectedResult(file.name) },
+    },
+  ])
+}
+
+/** Starts the analysis of a document again. This time it works. */
+export function restartAnalysis(user: Person, documentId: number) {
+  const documents = readAll(user)
+  const document = find(documents, { id: documentId })
+
+  if (
+    !document ||
+    includes([undefined, 'read'], getAccess(document, user.id))
+  ) {
+    throw new ApiError(httpStatus.notFound, undefined)
+  }
+
+  saveAll(user, [
+    ...filter(documents, ({ id }) => id !== documentId),
+    {
+      ...document,
+      analysis: {
+        started_at: new Date().toISOString(),
+        result: { status: 'done' },
+      },
+    },
+  ])
+}

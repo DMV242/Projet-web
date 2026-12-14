@@ -15,6 +15,8 @@ interface DocumentsFrameProps {
   // Text searched in the titles.
   text: string
   onTextChange: (text: string) => void
+  // Between the title and the lists.
+  banner?: ReactNode
   children: ReactNode
 }
 
@@ -22,6 +24,7 @@ interface DocumentsFrameProps {
 export function DocumentsFrame({
   text,
   onTextChange,
+  banner,
   children,
 }: DocumentsFrameProps) {
   const isAdmin = useCurrentUser().role === 'org_admin'
@@ -44,6 +47,7 @@ export function DocumentsFrame({
       >
         <DemoBadge />
       </PageHeader>
+      {banner}
       <section className="rounded-[14px] border bg-card px-4 pt-3.5 pb-1.5 shadow-xs">
         <div className="flex flex-wrap items-center justify-between gap-2.5 pb-2">
           <nav
