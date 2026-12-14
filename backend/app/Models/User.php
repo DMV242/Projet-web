@@ -2,24 +2,97 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Enums\Permission;
+use App\Enums\Role;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Carbon;
 
+/**
+ * @property int $id
+ * @property int|null $organization_id
+ * @property string $name
+ * @property string $email
+ * @property Carbon|null $email_verified_at
+ * @property string $password
+ * @property Role $role
+ * @property bool $is_active
+ * @property string|null $two_factor_secret
+ * @property list<string>|null $two_factor_recovery_codes
+ * @property Carbon|null $two_factor_confirmed_at
+ */
+// Role, status and organization are never fillable: they must not come from user input.
 #[Fillable(['name', 'email', 'password'])]
-#[Hidden(['password', 'remember_token'])]
+#[Hidden(['password', 'remember_token', 'two_factor_secret', 'two_factor_recovery_codes'])]
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable;
+    use HasFactory, Notifiable, SoftDeletes;
+
+    /** @var array<string, mixed> */
+    protected $attributes = [
+        'role' => 'member',
+        'is_active' => true,
+    ];
 
     /**
-     * Get the attributes that should be cast.
+     * @return BelongsTo<Organization, $this>
+     */
+    public function organization(): BelongsTo
+    {
+        return $this->belongsTo(Organization::class);
+    }
+
+    /**
+     * Rights granted one by one. Use hasPermission() to check a right.
      *
+     * @return HasMany<UserPermission, $this>
+     */
+    public function permissions(): HasMany
+    {
+        return $this->hasMany(UserPermission::class);
+    }
+
+    public function hasPermission(Permission $permission): bool
+    {
+        return in_array($permission, $this->effectivePermissions(), true);
+    }
+
+    /**
+     * @return list<Permission>
+     */
+    public function effectivePermissions(): array
+    {
+        return match ($this->role) {
+            Role::OrgAdmin => Permission::cases(),
+            Role::PlatformAdmin => [],
+            Role::Member => array_values($this->permissions->map(fn (UserPermission $right) => $right->permission)->all()),
+        };
+    }
+
+    /**
+     * Replace every granted right.
+     *
+     * @param  list<Permission>  $permissions
+     */
+    public function syncPermissions(array $permissions, ?self $grantedBy = null): void
+    {
+        $this->permissions()->delete();
+        $this->permissions()->createMany(array_map(
+            fn (Permission $permission) => ['permission' => $permission, 'granted_by' => $grantedBy?->id],
+            $permissions,
+        ));
+        $this->load('permissions');
+    }
+
+    /**
      * @return array<string, string>
      */
     protected function casts(): array
@@ -27,6 +100,11 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'role' => Role::class,
+            'is_active' => 'boolean',
+            'two_factor_secret' => 'encrypted',
+            'two_factor_recovery_codes' => 'encrypted:array',
+            'two_factor_confirmed_at' => 'datetime',
         ];
     }
 }

@@ -2,6 +2,9 @@
 
 namespace Database\Factories;
 
+use App\Enums\Permission;
+use App\Enums\Role;
+use App\Models\Organization;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
@@ -25,6 +28,7 @@ class UserFactory extends Factory
     public function definition(): array
     {
         return [
+            'organization_id' => Organization::factory(),
             'name' => fake()->name(),
             'email' => fake()->unique()->safeEmail(),
             'email_verified_at' => now(),
@@ -41,5 +45,33 @@ class UserFactory extends Factory
         return $this->state(fn (array $attributes) => [
             'email_verified_at' => null,
         ]);
+    }
+
+    /**
+     * Members get the default rights, as in the application.
+     */
+    public function configure(): static
+    {
+        return $this->afterCreating(function (User $user): void {
+            if ($user->role === Role::Member) {
+                $user->syncPermissions(Permission::defaults());
+                $user->unsetRelation('permissions');
+            }
+        });
+    }
+
+    public function orgAdmin(): static
+    {
+        return $this->state(['role' => Role::OrgAdmin]);
+    }
+
+    public function platformAdmin(): static
+    {
+        return $this->state(['role' => Role::PlatformAdmin, 'organization_id' => null]);
+    }
+
+    public function disabled(): static
+    {
+        return $this->state(['is_active' => false]);
     }
 }
