@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { some } from 'lodash-es'
 import { readCompanyDocuments, readDocuments } from '@/api/mocks/documentStore'
+import { readTrash } from '@/api/mocks/documentTrash'
 import { wait } from '@/api/mocks/wait'
 import { useCurrentUser } from '@/session/useCurrentUser'
 
@@ -36,5 +37,18 @@ export function useCompanyDocuments() {
       return readCompanyDocuments(user)
     },
     enabled: user.role === 'org_admin',
+  })
+}
+
+/** The deleted documents that the user can restore. */
+export function useTrash() {
+  const user = useCurrentUser()
+
+  return useQuery({
+    queryKey: [...documentsKey, 'trash'],
+    queryFn: async ({ signal }) => {
+      await wait(DELAY, signal)
+      return readTrash(user)
+    },
   })
 }

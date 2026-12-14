@@ -1,6 +1,6 @@
 import { RefreshCw } from 'lucide-react'
 import type { DocumentResource } from '@/api/mocks/document'
-import { useRestartAnalysis } from '@/api/mocks/useRestartAnalysis'
+import { useRestartAnalysis } from '@/api/mocks/useDocumentActions'
 import { IconAction } from '@/components/IconAction'
 
 interface RestartAnalysisButtonProps {
@@ -15,9 +15,10 @@ export function RestartAnalysisButton({
   return (
     <IconAction
       icon={RefreshCw}
-      label={isError ? 'Échec : relancer encore' : 'Relancer l’analyse'}
+      label="Relancer l’analyse"
       target={title}
       isPending={isPending}
+      hasFailed={isError}
       onClick={() => mutate(id)}
     />
   )

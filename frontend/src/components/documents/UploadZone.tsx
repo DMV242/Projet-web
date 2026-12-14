@@ -1,16 +1,14 @@
 import { cn } from 'cn'
 import { Upload } from 'lucide-react'
-import { type DragEvent, useRef, useState } from 'react'
-import { useUploadDocuments } from '@/api/mocks/useUploadDocuments'
+import { type DragEvent, useState } from 'react'
+import { useUploadDocuments } from '@/api/mocks/useDocumentActions'
+import { FilePickerButton } from '@/components/documents/FilePickerButton'
 import { FileRefusals } from '@/components/documents/FileRefusals'
-import { LoadingButton } from '@/components/LoadingButton'
-import { Input } from '@/components/ui/input'
 import { checkFiles, type FileRefusal } from '@/lib/checkFiles'
 import { pluralize } from '@/lib/pluralize'
 
 /** Adds documents, dropped here or chosen in the computer. */
 export function UploadZone() {
-  const picker = useRef<HTMLInputElement>(null)
   const [isOver, setIsOver] = useState(false)
   const [refusals, setRefusals] = useState<FileRefusal[]>([])
   const { mutate, isPending, variables } = useUploadDocuments()
@@ -64,28 +62,9 @@ export function UploadZone() {
             TXT, PDF ou DOCX · 10 Mo maximum par fichier
           </p>
         </div>
-        <LoadingButton
-          type="button"
-          variant="outline"
-          isPending={isPending}
-          onClick={() => picker.current?.click()}
-        >
+        <FilePickerButton isPending={isPending} multiple onPick={upload}>
           Parcourir
-        </LoadingButton>
-        {/* Opened by the button: a file input has no style of its own. */}
-        <Input
-          ref={picker}
-          type="file"
-          multiple
-          accept=".txt,.pdf,.docx"
-          aria-label="Fichiers à ajouter"
-          className="hidden"
-          onChange={({ target }) => {
-            upload(target.files ?? [])
-            // The same file can be chosen again.
-            target.value = ''
-          }}
-        />
+        </FilePickerButton>
       </section>
       <FileRefusals refusals={refusals} />
     </div>
