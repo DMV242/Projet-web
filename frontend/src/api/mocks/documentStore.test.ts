@@ -5,12 +5,19 @@ import {
   addDocument,
   readCompanyDocuments,
   readDocuments,
+  readSharing,
+  removeShare,
   restartAnalysis,
   saveDetails,
+  saveShare,
 } from './documentStore.ts'
 import { fakeTabStorage } from './fakeTabStorage.ts'
 
-const alice = { id: 1, name: 'Alice Martin' }
+const alice = { id: 1, name: 'Alice Martin', email: 'alice@exemple.fr' }
+
+const getOwn = () =>
+  find(readDocuments(alice), { title: 'Contrat_fournisseur_farine.docx' })
+    ?.id ?? 0
 
 beforeEach(fakeTabStorage)
 
@@ -92,4 +99,33 @@ test('a share in reading changes nothing', () => {
   assert.throws(() => saveDetails(alice, id, { title: 'A', description: '' }), {
     status: 404,
   })
+})
+
+test('a colleague gets access, another right, then loses it', () => {
+  const id = getOwn()
+  const [karim] = readSharing(alice, id).candidates
+
+  saveShare(alice, id, karim.id, 'read')
+  saveShare(alice, id, karim.id, 'write')
+  const { shares, candidates } = readSharing(alice, id)
+  assert.deepEqual(filter(shares, { person: karim }), [
+    { person: karim, right: 'write' },
+  ])
+  assert.equal(find(candidates, karim), undefined)
+
+  removeShare(alice, id, karim.id)
+  assert.ok(find(readSharing(alice, id).candidates, karim))
+})
+
+test('only the owner sees and changes the sharing', () => {
+  const { id } = find(readDocuments(alice), { access: 'write' }) ?? { id: 0 }
+
+  assert.throws(() => readSharing(alice, id), { status: 404 })
+  assert.throws(() => removeShare(alice, id, alice.id), { status: 404 })
+})
+
+test('what an older version wrote is replaced by the examples', () => {
+  sessionStorage.setItem('nexora.mocks.documents.1', '[{"id":1}]')
+
+  assert.ok(getOwn() > 0)
 })

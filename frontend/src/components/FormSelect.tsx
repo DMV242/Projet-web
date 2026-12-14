@@ -1,3 +1,4 @@
+import { cn } from 'cn'
 import { map } from 'lodash-es'
 import { useId } from 'react'
 import { Field, FieldLabel } from '@/components/ui/field'
@@ -16,6 +17,9 @@ interface FormSelectProps {
   value: string
   onChange: (value: string) => void
   disabled?: boolean
+  placeholder?: string
+  // Hidden when the line already says what it is.
+  isLabelHidden?: boolean
 }
 
 export function FormSelect({
@@ -24,15 +28,19 @@ export function FormSelect({
   value,
   onChange,
   disabled,
+  placeholder,
+  isLabelHidden = false,
 }: FormSelectProps) {
   const id = useId()
 
   return (
     <Field className="gap-1.5">
-      <FieldLabel htmlFor={id}>{label}</FieldLabel>
+      <FieldLabel htmlFor={id} className={cn(isLabelHidden && 'sr-only')}>
+        {label}
+      </FieldLabel>
       <Select value={value} onValueChange={onChange} disabled={disabled}>
         <SelectTrigger id={id} className="w-full">
-          <SelectValue />
+          <SelectValue placeholder={placeholder} />
         </SelectTrigger>
         <SelectContent position="popper">
           <SelectGroup>

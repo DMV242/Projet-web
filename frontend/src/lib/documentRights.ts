@@ -1,5 +1,11 @@
 import type { Permission } from '../api/generated/schemas/permission.zod.ts'
-import type { DocumentResource } from '../api/mocks/document.ts'
+import type { DocumentAccess, DocumentResource } from '../api/mocks/document.ts'
+
+export const accessLabels: Record<DocumentAccess, string> = {
+  owner: 'Propriétaire',
+  write: 'Écriture',
+  read: 'Lecture',
+}
 
 interface Account {
   permissions: Permission[]
@@ -13,3 +19,8 @@ export const canEdit = (
   user: Account,
   { access }: Pick<DocumentResource, 'access'>,
 ) => canWriteDocuments(user) && access !== 'read'
+
+export const canShare = (
+  user: Account,
+  { access }: Pick<DocumentResource, 'access'>,
+) => canWriteDocuments(user) && access === 'owner'
