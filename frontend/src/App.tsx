@@ -16,6 +16,7 @@ import { ForgotPasswordPage } from '@/pages/auth/password/ForgotPasswordPage'
 import { ResetPasswordPage } from '@/pages/auth/password/ResetPasswordPage'
 import { RegisterPage } from '@/pages/auth/register/RegisterPage'
 import { TwoFactorPage } from '@/pages/auth/two-factor/TwoFactorPage'
+import { ChatPage } from '@/pages/chat/ChatPage'
 import { NotFoundPage } from '@/pages/errors/NotFoundPage'
 import { HomePage } from '@/pages/HomePage'
 import { InvitationsPage } from '@/pages/members/InvitationsPage'
@@ -46,6 +47,7 @@ export function App() {
         <Route element={<RequireTwoFactor />}>
           <Route element={<AppLayout />}>
             <Route path={paths.home} element={<HomePage />} />
+            <Route path={paths.chat} element={<ChatPage />} />
             <Route element={<AccountLayout />}>
               <Route element={<AccountTabs />}>
                 <Route path={paths.profile} element={<ProfilePage />} />

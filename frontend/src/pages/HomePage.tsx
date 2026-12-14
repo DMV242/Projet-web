@@ -1,8 +1,15 @@
+import { Navigate } from 'react-router'
+import { canOpen } from '@/navigation'
+import { paths } from '@/paths'
 import { useCurrentUser } from '@/session/useCurrentUser'
 
-// Placeholder until the chat and the documents arrive.
+/** Opens the chat. Accounts without it start from the menu. */
 export function HomePage() {
   const user = useCurrentUser()
+
+  if (canOpen(user, paths.chat)) {
+    return <Navigate to={paths.chat} replace />
+  }
 
   return (
     <>
