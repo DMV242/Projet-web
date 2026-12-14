@@ -35,6 +35,11 @@ Deux garde-fous existent : PHPStan voit `Model::find()` ou `DB::table()` dans un
 
 MariaDB partout, tests compris, à cause du type `VECTOR`. Les tests utilisent `assistant_doc_test`. `RefreshDatabase` est donc sans risque pour la base de développement.
 
+- **Schéma** : les migrations sont la seule source. `database/schema.sql` est généré : change une migration, puis régénère-le (voir `../database/README.md`).
+- **Tables fournies** : celles de Laravel et de Sanctum gardent leur migration d'origine. Une colonne en plus passe par une nouvelle migration.
+- **Recherche vectorielle** : la requête passe par `documents` pour appliquer la règle « Lire ou interroger un document » de `../docs/schema-comptes.md`, partages et corbeille compris.
+- **Index vectoriel** : déclare dans l'index la même distance que dans la requête. Sinon, MariaDB ignore l'index et parcourt toute la table.
+
 ## Modifier ce fichier
 
 `AGENTS.md`, `CLAUDE.md` et les skills du backend sont générés par Laravel Boost. La source de cette section est `.ai/guidelines/team.md` ; lance `docker compose exec backend composer agents` après l'avoir modifiée.

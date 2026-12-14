@@ -1,7 +1,9 @@
 # Schéma de base de données : entreprises, comptes et droits
 
-> **Statut : proposition, à valider par Darius (B) et Christina (C).** Rien n'est encore codé.
-> Auteur : David (A). Les points qui vous concernent sont dans [Ce que cela change pour vous](#ce-que-cela-change-pour-vous).
+> **Statut** : les comptes sont codés (`organizations`, `users`, `invitations`, `user_permissions`, `activity_logs`). Les documents et leur partage (`documents`, `document_shares`) restent à faire.
+> Auteur : David (A). Les points qui concernent Darius et Christina sont dans [Ce que cela change pour vous](#ce-que-cela-change-pour-vous).
+
+Le vocabulaire est dans [`GLOSSARY.md`](../GLOSSARY.md). Les règles fonctionnelles et l'ordre de réalisation sont dans la spec [#3](https://github.com/DMV242/Projet-web/issues/3).
 
 ## En bref
 
@@ -13,21 +15,9 @@
 - Un **journal d'activité** garde la trace des actions sensibles. L'`org_admin` le consulte et peut en ouvrir l'accès à un membre.
 - La **MFA** (bonus) est facultative, sauf si l'entreprise l'impose.
 
-## Vocabulaire
-
-| Terme | Définition |
-|-------|------------|
-| Entreprise (`organization`) | Le client, une PME. C'est le *tenant* : la frontière que les données ne franchissent jamais. |
-| Membre (`member`) | Utilisateur d'une entreprise, limité aux droits qu'on lui a donnés. |
-| Admin d'entreprise (`org_admin`) | Gère les comptes, les droits et la MFA de son entreprise. |
-| Admin de plateforme (`platform_admin`) | L'équipe du projet. Gère toutes les entreprises et n'appartient à aucune. |
-| Droit (`permission`) | Ce qu'un membre peut **faire**, par exemple déposer des documents. |
-| Partage (`share`) | **Quel document** d'un collègue un membre peut utiliser. |
-| Journal d'activité (`activity_logs`) | Qui a fait quoi, et quand, dans une entreprise. À distinguer des journaux d'appels IA de Christina, qui suivent tokens et coûts. |
-
 ## Diagramme
 
-Les colonnes `created_at` et `updated_at` ne sont pas représentées. La table `documents` appartient à Darius : seules les colonnes utiles ici sont indiquées.
+Les colonnes `created_at` et `updated_at` ne sont pas représentées. Les tables `documents` et `document_shares` n'existent pas encore. `documents` appartient à Darius : seules les colonnes utiles ici sont indiquées.
 
 ```mermaid
 erDiagram
@@ -48,6 +38,7 @@ erDiagram
         varchar name
         boolean is_active
         boolean require_two_factor
+        int credit_balance
     }
     users {
         bigint id PK
@@ -57,10 +48,12 @@ erDiagram
         timestamp email_verified_at
         varchar password
         varchar role
+        int monthly_usage_cap
         boolean is_active
         text two_factor_secret
         text two_factor_recovery_codes
         timestamp two_factor_confirmed_at
+        timestamp deleted_at
     }
     invitations {
         bigint id PK
@@ -103,6 +96,7 @@ erDiagram
         varchar action
         varchar subject_type
         bigint subject_id
+        varbinary ip_address
         json details
         timestamp created_at
     }
@@ -110,7 +104,7 @@ erDiagram
 
 ## Tables
 
-### `organizations` (nouvelle)
+### `organizations`
 
 | Colonne | Type | Contraintes | Rôle |
 |---------|------|-------------|------|
@@ -118,43 +112,48 @@ erDiagram
 | `name` | varchar(255) | non nul | Nom de l'entreprise |
 | `is_active` | boolean | vrai par défaut | À faux, plus aucun membre ne peut se connecter |
 | `require_two_factor` | boolean | faux par défaut | À vrai, la MFA est obligatoire pour tous les membres |
+| `credit_balance` | integer | 0 par défaut | Solde de crédits de l'entreprise |
 | `created_at`, `updated_at` | timestamp | | |
 
-### `users` (fournie par Laravel, à compléter)
+### `users` (fournie par Laravel, complétée)
 
-`id`, `name`, `email` (unique), `email_verified_at`, `password`, `remember_token` et les dates existent déjà. On ajoute :
+`id`, `name`, `email` (unique), `email_verified_at`, `password`, `remember_token` et les dates viennent de Laravel. S'y ajoutent :
 
 | Colonne | Type | Contraintes | Rôle |
 |---------|------|-------------|------|
 | `organization_id` | bigint | FK, nullable, indexée | Vide **uniquement** pour un `platform_admin` |
-| `role` | varchar(255) | `member` par défaut | `member`, `org_admin` ou `platform_admin` |
+| `role` | enum | `member` par défaut | `member`, `org_admin` ou `platform_admin` |
+| `monthly_usage_cap` | integer | nullable | Plafond de consommation du membre. Aucun code ne l'utilise encore |
 | `is_active` | boolean | vrai par défaut | À faux, connexion refusée (403) et tokens existants bloqués |
 | `two_factor_secret` | text | nullable, **chiffré** | Clé partagée avec l'application d'authentification |
 | `two_factor_recovery_codes` | text | nullable, **chiffré** | Codes de secours à usage unique |
 | `two_factor_confirmed_at` | timestamp | nullable | Vide tant que la MFA n'est pas activée |
+| `deleted_at` | timestamp | nullable | Rempli quand le compte est supprimé : la ligne est alors anonymisée |
+
+La base refuse un `member` ou un `org_admin` sans entreprise, et un `platform_admin` qui en a une : `CHECK ((role = 'platform_admin') = (organization_id IS NULL))`.
 
 L'e-mail est unique sur toute la plateforme. Une personne qui a déjà un compte ne peut donc pas rejoindre une deuxième entreprise avec la même adresse.
 
-### `invitations` (nouvelle)
+### `invitations`
 
 | Colonne | Type | Contraintes | Rôle |
 |---------|------|-------------|------|
 | `id` | bigint | PK | |
 | `organization_id` | bigint | FK | Entreprise à rejoindre |
 | `invited_by` | bigint | FK vers `users` | Auteur de l'invitation |
-| `email` | varchar(255) | indexée | Adresse invitée |
-| `role` | varchar(255) | `member` par défaut | `member` ou `org_admin`, jamais `platform_admin` |
-| `token_hash` | varchar(64) | unique | Empreinte du token envoyé par e-mail, jamais le token lui-même |
-| `expires_at` | timestamp | non nul | |
+| `email` | varchar(190) | indexée avec `organization_id` | Adresse invitée |
+| `role` | enum | `member` par défaut | `member` ou `org_admin`, jamais `platform_admin` |
+| `token_hash` | char(64) | unique | Empreinte du token envoyé par e-mail, jamais le token lui-même |
+| `expires_at` | datetime | non nul | 7 jours après l'envoi |
 | `accepted_at` | timestamp | nullable | Vide tant que l'invitation est en attente |
 | `created_at`, `updated_at` | timestamp | | |
 
-### `user_permissions` (nouvelle)
+### `user_permissions`
 
 | Colonne | Type | Contraintes | Rôle |
 |---------|------|-------------|------|
 | `user_id` | bigint | PK avec `permission`, FK | Membre concerné |
-| `permission` | varchar(255) | PK avec `user_id` | Voir la liste ci-dessous |
+| `permission` | varchar(100) | PK avec `user_id` | Voir la liste ci-dessous |
 | `granted_by` | bigint | FK vers `users`, nullable | Vide pour les droits donnés par défaut |
 | `created_at` | timestamp | | |
 
@@ -165,14 +164,14 @@ La liste des droits est fixée dans le code :
 | `documents.read` | Consulter et interroger ses documents et ceux partagés avec soi | oui |
 | `documents.write` | Déposer, remplacer, supprimer et partager ses documents ; agir sur ceux partagés avec soi en `write` | oui |
 | `members.read` | Voir la liste des membres | non |
-| `members.write` | Inviter et désactiver des membres | non |
+| `members.write` | Inviter, désactiver et supprimer des membres, sauf les admins | non |
 | `billing.read` | Voir les crédits et les factures | non |
 | `billing.write` | Acheter des crédits | non |
 | `logs.read` | Consulter le journal d'activité de l'entreprise | non |
 
 Un `org_admin` a tous ces droits d'office, sans ligne dans la table. Lui seul peut modifier les rôles et les droits : sinon, un membre ayant `members.write` pourrait se donner tous les autres.
 
-### `document_shares` (nouvelle)
+### `document_shares` (à créer)
 
 | Colonne | Type | Contraintes | Rôle |
 |---------|------|-------------|------|
@@ -184,35 +183,37 @@ Un `org_admin` a tous ces droits d'office, sans ligne dans la table. Lui seul pe
 
 La base ne peut pas garantir seule que le bénéficiaire est de la même entreprise : c'est le code qui le vérifie, avec un test dédié.
 
-### `activity_logs` (nouvelle)
+### `activity_logs`
 
 | Colonne | Type | Contraintes | Rôle |
 |---------|------|-------------|------|
 | `id` | bigint | PK | |
-| `organization_id` | bigint | FK, indexée avec `created_at` | Entreprise concernée |
+| `organization_id` | bigint | FK, nullable, indexée avec `created_at` | Entreprise concernée. Vide pour les connexions d'un `platform_admin` |
 | `user_id` | bigint | FK vers `users` | Auteur de l'action |
-| `action` | varchar(255) | non nul | Ex. `document.shared`, `member.disabled` |
-| `subject_type`, `subject_id` | varchar(255), bigint | nullable | Élément visé : un document, un membre, etc. |
-| `details` | json | nullable | Complément utile, ex. ancien et nouveau rôle |
+| `action` | varchar(100) | non nul | Ex. `logged_in`, `role_changed` (voir `App\Enums\ActivityAction`) |
+| `subject_type`, `subject_id` | varchar(100), bigint | nullable | Élément visé : un document, un membre, etc. |
+| `ip_address` | varbinary(16) | nullable | Adresse IP de l'auteur, en IPv4 ou IPv6 |
+| `details` | json | nullable | Codes avant et après un changement de rôle ou de droits |
 | `created_at` | timestamp | non nul | Pas de `updated_at` : une ligne n'est jamais modifiée |
 
-Actions enregistrées :
+Actions à enregistrer, chacune par le responsable du module :
 
-- **Accès** : connexion réussie, mot de passe refusé pour un compte existant, MFA activée, désactivée ou réinitialisée.
-- **Membres** : invitation, arrivée, désactivation, réactivation, changement de rôle ou de droits.
+- **Accès** : connexion, mot de passe refusé pour un compte existant, déconnexion, changement de mot de passe ou d'adresse, MFA activée, désactivée ou réinitialisée.
+- **Membres** : création d'un compte, invitation, arrivée, désactivation, réactivation, suppression, changement de rôle ou de droits.
 - **Documents** : dépôt, remplacement, corbeille, restauration, suppression définitive, partage et retrait.
-- **Entreprise** : MFA imposée ou non, désactivation, réactivation, achat de crédits.
+- **Entreprise** : nouveau nom, MFA imposée ou non, désactivation, réactivation, achat de crédits.
+- **IA** : requête envoyée, sans la question.
 
-Le journal ne contient **jamais** de mot de passe, de token, de contenu de document, ni de question posée à l'IA. Sinon, il donnerait accès à ce que l'`org_admin` n'a pas le droit de lire.
+Le journal stocke des identifiants, **jamais** de nom, d'e-mail, de mot de passe, de token, de contenu de document, ni de question posée à l'IA. Sinon, il donnerait accès à ce que l'`org_admin` n'a pas le droit de lire. Les noms affichés sont lus au moment de la consultation.
 
 ### Tables fournies, sans modification
 
-- `personal_access_tokens` (Sanctum) : tokens Bearer de l'API, stockés hachés. Durée de vie prévue : 7 jours.
+- `personal_access_tokens` (Sanctum) : tokens Bearer de l'API, stockés hachés, valables 7 jours.
 - `password_reset_tokens` (Laravel) : mot de passe oublié.
 
 ## Règles d'accès
 
-**Lire ou interroger un document** : il faut être de la même entreprise **et** avoir `documents.read` **et** être propriétaire du document ou bénéficiaire d'un partage. L'`org_admin` et le `platform_admin` ne font pas exception. L'`org_admin` voit seulement le nom, le propriétaire, la date et la taille de chaque document.
+**Lire ou interroger un document** : il faut être de la même entreprise **et** avoir `documents.read` **et** être propriétaire du document ou bénéficiaire d'un partage. L'`org_admin` et le `platform_admin` ne font pas exception. L'`org_admin` voit seulement la fiche de chaque document de son entreprise : nom, propriétaire, date et taille. Le `platform_admin` voit la fiche des documents de toutes les entreprises et peut les supprimer, sans lire leur contenu.
 
 **Modifier ou supprimer un document** : ce qui est réversible est ouvert au partage en `write`, ce qui est définitif ne l'est pas.
 
@@ -243,7 +244,7 @@ Exemple : Alice et Bruno travaillent chez Acme, Chloé chez Globex.
 
 Le journal affiche le nom des documents, même privés : donner `logs.read` à un membre lui permet donc de voir ces noms.
 
-**Créer un compte** : l'inscription crée l'entreprise et son premier `org_admin`. Les collègues arrivent ensuite par invitation.
+**Créer un compte** : l'inscription crée l'entreprise et son premier `org_admin`. Les collègues arrivent ensuite par invitation. Un compte dont l'adresse n'est pas validée ne peut pas se connecter ; celui créé par invitation est validé d'office.
 
 **Utiliser la MFA** : un code à 6 chiffres est généré par une application (TOTP, type Google Authenticator).
 
@@ -251,7 +252,11 @@ Le journal affiche le nom des documents, même privés : donner `logs.read` à u
 - Sinon, chacun l'active s'il le souhaite.
 - Si un membre perd son téléphone et ses codes de secours, l'`org_admin` peut réinitialiser sa MFA.
 
-**Désactiver plutôt que supprimer** : les comptes et les entreprises sont désactivés, pour que les factures restent rattachées. Une entreprise garde toujours au moins un `org_admin` actif.
+**Désactiver** un compte ou une entreprise est réversible et ne perd aucune donnée. L'accès est coupé tout de suite, même avec un token valable.
+
+**Supprimer** un compte est définitif. La ligne `users` est anonymisée et `deleted_at` est rempli. L'adresse e-mail redevient utilisable. Les factures et le journal restent rattachés à « Utilisateur supprimé ».
+
+**Dernier admin** : une entreprise garde un `org_admin` actif. S'il est le seul compte de l'entreprise, le `platform_admin` peut le supprimer, ce qui désactive l'entreprise. Sans admin actif, elle ne peut pas être réactivée.
 
 ## Choix et alternatives
 
@@ -281,24 +286,7 @@ Le journal affiche le nom des documents, même privés : donner `logs.read` à u
 - Les journaux d'appels IA ont besoin de `organization_id` et de `user_id`, pour des statistiques par entreprise et par personne.
 - Ces journaux restent séparés d'`activity_logs`. Un achat de crédits ajoute une ligne dans `activity_logs`.
 
-À décider :
+À confirmer, les colonnes existent déjà :
 
-1. Les crédits et les factures sont-ils rattachés à l'entreprise ou à l'utilisateur ? Je propose l'entreprise, avec achat réservé à `billing.write`.
-2. Faut-il un plafond de consommation par membre ?
-
-### Toute l'équipe
-
-- Le README parle de réponses tirées des « seuls documents » de l'utilisateur. Vérifions que le sujet autorise le partage. Sinon, on retire `document_shares`, et le reste du schéma ne change pas.
-
-## Ordre de réalisation
-
-| Lot | Contenu | Tables |
-|-----|---------|--------|
-| 1 | Entreprises, utilisateurs, rôles, connexion | `organizations`, `users`, `personal_access_tokens` |
-| 2 | MFA | colonnes `two_factor_*`, `require_two_factor` |
-| 3 | Invitations, droits et journal d'activité | `invitations`, `user_permissions`, `activity_logs` |
-| 4 | Partage de documents | `document_shares` |
-
-Le lot 1 suffit pour que vous puissiez brancher vos tables. Le lot 4 est le premier à abandonner si le temps manque. On y commence par le partage en `read` ; `write` attend que la corbeille existe.
-
-Comptes de test prévus : Alice et Bruno chez Acme, Chloé chez Globex pour vérifier l'isolation, et un `platform_admin`.
+1. Les crédits sont rattachés à l'entreprise (`organizations.credit_balance`), avec achat réservé à `billing.write`. Les factures le seraient aussi.
+2. Un membre peut avoir un plafond de consommation (`users.monthly_usage_cap`).
