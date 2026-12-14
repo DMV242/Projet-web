@@ -117,6 +117,8 @@ Pour créer les comptes de test, lancez `docker compose exec backend php artisan
 | `chloe@globex.test` | membre | Globex |
 | `admin@nexora.test` | admin de plateforme | aucune |
 
+En développement, aucun e-mail ne part : ils s'écrivent dans `backend/storage/logs/laravel.log`, avec leur lien de validation.
+
 Commandes courantes :
 
 ```bash

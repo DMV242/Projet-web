@@ -42,6 +42,8 @@ services:
       DB_DATABASE: ${DB_DATABASE:-assistant_doc}
       DB_USERNAME: ${DB_USERNAME:-assistant_doc}
       DB_PASSWORD: ${DB_PASSWORD:-assistant_doc}
+      # Links sent by email open the frontend.
+      FRONTEND_URL: http://localhost:5173
     volumes:
       - ./backend:/app
       # Holds the generated API contract, shared with the frontend.
