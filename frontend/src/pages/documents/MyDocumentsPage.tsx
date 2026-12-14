@@ -5,14 +5,22 @@ import { useDocuments } from '@/api/mocks/useDocuments'
 import { DocumentsFrame } from '@/components/documents/DocumentsFrame'
 import { DocumentsTable } from '@/components/documents/DocumentsTable'
 import { ListContent } from '@/components/documents/ListContent'
+import { UploadZone } from '@/components/documents/UploadZone'
 import { EmptyState } from '@/components/EmptyState'
+import { canWriteDocuments } from '@/lib/documentRights'
+import { useCurrentUser } from '@/session/useCurrentUser'
 
 export function MyDocumentsPage() {
+  const user = useCurrentUser()
   const query = useDocuments()
   const [text, setText] = useState('')
 
   return (
-    <DocumentsFrame text={text} onTextChange={setText}>
+    <DocumentsFrame
+      text={text}
+      onTextChange={setText}
+      banner={canWriteDocuments(user) && <UploadZone />}
+    >
       <title>Documents · Nexora</title>
       <ListContent
         query={query}

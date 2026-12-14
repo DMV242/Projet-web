@@ -1,9 +1,11 @@
 import { useQuery } from '@tanstack/react-query'
+import { some } from 'lodash-es'
 import { readCompanyDocuments, readDocuments } from '@/api/mocks/documentStore'
 import { wait } from '@/api/mocks/wait'
 import { useCurrentUser } from '@/session/useCurrentUser'
 
 const DELAY = 500
+const ANALYSIS_REFRESH = 1000
 
 export const documentsKey = ['mocks', 'documents']
 
@@ -17,6 +19,9 @@ export function useDocuments() {
       await wait(DELAY, signal)
       return readDocuments(user)
     },
+    // Follows the analyses until the last one ends.
+    refetchInterval: ({ state }) =>
+      some(state.data, { analysis: { status: 'running' } }) && ANALYSIS_REFRESH,
   })
 }
 

@@ -2,6 +2,7 @@ import { map } from 'lodash-es'
 import type { DocumentResource } from '@/api/mocks/document'
 import { AccessBadge } from '@/components/documents/AccessBadge'
 import { AnalysisStatus } from '@/components/documents/AnalysisStatus'
+import { RestartAnalysisButton } from '@/components/documents/RestartAnalysisButton'
 import { FormatTile } from '@/components/FormatTile'
 import {
   Table,
@@ -11,8 +12,10 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
+import { canEdit, canWriteDocuments } from '@/lib/documentRights'
 import { formatDate } from '@/lib/formatDate'
 import { formatSize } from '@/lib/formatSize'
+import { useCurrentUser } from '@/session/useCurrentUser'
 
 interface DocumentsTableProps {
   documents: DocumentResource[]
@@ -24,6 +27,9 @@ export function DocumentsTable({
   documents,
   isShared = false,
 }: DocumentsTableProps) {
+  const user = useCurrentUser()
+  const hasActions = canWriteDocuments(user)
+
   return (
     <Table className="min-w-[720px]">
       <TableHeader>
@@ -38,6 +44,7 @@ export function DocumentsTable({
           <TableHead>Ajouté le</TableHead>
           <TableHead>Taille</TableHead>
           <TableHead>Analyse</TableHead>
+          {hasActions && <TableHead className="text-right">Actions</TableHead>}
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -66,6 +73,16 @@ export function DocumentsTable({
             <TableCell>
               <AnalysisStatus analysis={document.analysis} />
             </TableCell>
+            {hasActions && (
+              <TableCell>
+                <div className="flex justify-end gap-1">
+                  {canEdit(user, document) &&
+                    document.analysis.status === 'failed' && (
+                      <RestartAnalysisButton document={document} />
+                    )}
+                </div>
+              </TableCell>
+            )}
           </TableRow>
         ))}
       </TableBody>
