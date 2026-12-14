@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\Account\EmailController;
 use App\Http\Controllers\Api\Account\PasswordController;
 use App\Http\Controllers\Api\Account\ProfileController;
 use App\Http\Controllers\Api\Auth\EmailVerificationController;
@@ -24,6 +25,8 @@ Route::post('/login', LoginController::class)->middleware('throttle:login')->nam
 // Everything else needs a token and an active account.
 Route::middleware(['auth:sanctum', EnsureAccountIsActive::class])->group(function (): void {
     Route::get('/me', [ProfileController::class, 'show'])->name('me.show');
+    Route::patch('/me', [ProfileController::class, 'update'])->name('me.update');
+    Route::post('/me/email', [EmailController::class, 'update'])->middleware('throttle:password-check')->name('me.email');
     Route::put('/me/password', [PasswordController::class, 'update'])->middleware('throttle:password-check')->name('me.password');
     Route::post('/logout', LogoutController::class)->name('logout');
 });

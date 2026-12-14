@@ -18,7 +18,7 @@ export const registerBodyEmailRegExp = new RegExp('@.+\\..+$');
 export const RegisterBody = zod.object({
   "organization_name": zod.string().max(registerBodyOrganizationNameMax),
   "name": zod.string().max(registerBodyNameMax),
-  "email": zod.email().max(registerBodyEmailMax).regex(registerBodyEmailRegExp).describe('Same limits as the users table, which also wants a dot in the domain.'),
+  "email": zod.email().max(registerBodyEmailMax).regex(registerBodyEmailRegExp),
   "password": zod.string(),
   "password_confirmation": zod.string()
 })
