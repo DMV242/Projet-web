@@ -7,18 +7,18 @@ import { Textarea } from '@/components/ui/textarea'
 import { type QuestionValues, questionSchema } from '@/schemas/question'
 
 interface QuestionFormProps {
-  // One question at a time.
-  isAnswering: boolean
+  // One question at a time, once the conversation is open.
+  isBlocked: boolean
   onAsk: (question: string) => void
 }
 
-export function QuestionForm({ isAnswering, onAsk }: QuestionFormProps) {
+export function QuestionForm({ isBlocked, onAsk }: QuestionFormProps) {
   const { formState, handleSubmit, register, reset } = useForm<QuestionValues>({
     resolver: zodResolver(questionSchema),
     defaultValues: { question: '' },
     mode: 'onChange',
   })
-  const isBlocked = isAnswering || !formState.isValid
+  const canSend = !isBlocked && formState.isValid
 
   const submit = handleSubmit(({ question }) => {
     onAsk(question)
@@ -37,7 +37,7 @@ export function QuestionForm({ isAnswering, onAsk }: QuestionFormProps) {
 
     event.preventDefault()
 
-    if (!isBlocked) {
+    if (canSend) {
       submit()
     }
   }
@@ -59,7 +59,7 @@ export function QuestionForm({ isAnswering, onAsk }: QuestionFormProps) {
         type="submit"
         size="icon"
         aria-label="Envoyer"
-        disabled={isBlocked}
+        disabled={!canSend}
       >
         <ArrowRight aria-hidden />
       </Button>

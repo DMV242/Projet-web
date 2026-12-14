@@ -22,3 +22,5 @@ export const paths = {
   organizations: '/entreprises',
   statistics: '/statistiques',
 } as const
+
+export const getConversationPath = (id: string) => `${paths.chat}/${id}`

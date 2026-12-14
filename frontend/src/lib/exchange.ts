@@ -1,17 +1,10 @@
 import { uniqueId } from 'lodash-es'
-import type { AnswerEvent, Source } from '../api/mocks/answerEvent.ts'
-
-/** One question and its answer. */
-export interface Exchange {
-  id: string
-  question: string
-  answer: string
-  sources: Source[]
-  status: 'searching' | 'writing' | 'done' | 'stopped' | 'failed'
-}
+import type { AnswerEvent } from '../api/mocks/answerEvent.ts'
+import type { Exchange } from '../api/mocks/conversation.ts'
 
 export const startExchange = (question: string): Exchange => ({
-  id: uniqueId('exchange-'),
+  // The counter starts again after a reload, not the date.
+  id: uniqueId(`exchange-${Date.now()}-`),
   question,
   answer: '',
   sources: [],
@@ -26,5 +19,5 @@ export const receiveEvent = (
     ? { ...exchange, answer: exchange.answer + event.text, status: 'writing' }
     : { ...exchange, sources: event.sources, status: 'done' }
 
-export const isRunning = ({ status }: Exchange) =>
+export const isRunning = ({ status }: Pick<Exchange, 'status'>) =>
   status === 'searching' || status === 'writing'

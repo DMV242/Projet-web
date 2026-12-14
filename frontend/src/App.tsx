@@ -38,7 +38,11 @@ export function App() {
         <Route element={<RequireTwoFactor />}>
           <Route element={<AppLayout />}>
             <Route path={paths.home} element={<HomePage />} />
-            <Route path={paths.chat} element={<ChatPage />} />
+            {/* One route: the page stays in place when a question opens it. */}
+            <Route
+              path={`${paths.chat}/:conversationId?`}
+              element={<ChatPage />}
+            />
             <Route element={<AccountLayout />}>
               <Route element={<AccountTabs />}>
                 <Route path={paths.profile} element={<ProfilePage />} />

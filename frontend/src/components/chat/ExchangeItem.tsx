@@ -1,20 +1,21 @@
 import { CircleAlert, Sparkle } from 'lucide-react'
+import type { Exchange } from '@/api/mocks/conversation'
 import { AnswerSearching } from '@/components/chat/AnswerSearching'
 import { AnswerSources } from '@/components/chat/AnswerSources'
 import { AnswerText } from '@/components/chat/AnswerText'
 import { CopyAnswerButton } from '@/components/chat/CopyAnswerButton'
+import { stopAnswer } from '@/components/chat/useAsk'
 import { FormAlert } from '@/components/FormAlert'
 import { Button } from '@/components/ui/button'
 import { toPlainText } from '@/lib/answerText'
-import { type Exchange, isRunning } from '@/lib/exchange'
+import { isRunning } from '@/lib/exchange'
 
 interface ExchangeItemProps {
   exchange: Exchange
-  onStop: () => void
 }
 
 /** A question on the right, then the answer of the assistant. */
-export function ExchangeItem({ exchange, onStop }: ExchangeItemProps) {
+export function ExchangeItem({ exchange }: ExchangeItemProps) {
   const { id, question, answer, sources, status } = exchange
 
   return (
@@ -55,7 +56,7 @@ export function ExchangeItem({ exchange, onStop }: ExchangeItemProps) {
               type="button"
               variant="outline"
               size="sm"
-              onClick={onStop}
+              onClick={() => stopAnswer(id)}
               className="self-start"
             >
               Arrêter

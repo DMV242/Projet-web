@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-const sourceSchema = z.object({
+export const sourceSchema = z.object({
   number: z.int().positive(),
   title: z.string(),
   format: z.enum(['txt', 'pdf', 'docx']),
