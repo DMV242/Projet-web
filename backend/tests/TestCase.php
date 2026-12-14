@@ -2,6 +2,7 @@
 
 namespace Tests;
 
+use App\Models\User;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use RuntimeException;
@@ -25,5 +26,21 @@ abstract class TestCase extends BaseTestCase
         }
 
         return $app;
+    }
+
+    /**
+     * Next requests use a real token of this user, as the frontend does.
+     */
+    protected function asUser(User $user): static
+    {
+        return $this->withBearer($user->createToken('test')->plainTextToken);
+    }
+
+    protected function withBearer(string $token): static
+    {
+        // The guard remembers its user between two requests of the same test.
+        $this->app->make('auth')->forgetGuards();
+
+        return $this->withToken($token);
     }
 }
