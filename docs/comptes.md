@@ -1,0 +1,56 @@
+# Utiliser les comptes dans une autre fonctionnalité
+
+Pour l'équipe : comment rattacher des documents, des conversations ou des crédits à un compte. Le vocabulaire est dans [`GLOSSARY.md`](../GLOSSARY.md).
+
+## Protéger une route
+
+Place la route dans le groupe `auth:sanctum` de `backend/routes/api.php`. Sans token, la réponse est 401. Si le compte ou l'entreprise est désactivé, elle est 403.
+
+Ajoute ensuite le droit nécessaire :
+
+```php
+Route::get('/documents', [DocumentController::class, 'index'])->middleware('can:documents.read');
+```
+
+| Contrôle | Qui passe |
+|----------|-----------|
+| `can:documents.read`, `can:billing.write`… (voir `App\Enums\Permission`) | l'admin d'entreprise, et les membres qui ont ce droit |
+| `can:administer-organization` | l'admin d'entreprise |
+| `can:administer-platform` | l'admin de plateforme |
+
+Un nouveau membre reçoit `documents.read` et `documents.write`.
+
+## Récupérer l'utilisateur connecté
+
+```php
+public function index(#[CurrentUser] User $user): AnonymousResourceCollection
+{
+    return DocumentResource::collection(
+        Document::query()->where('organization_id', $user->organization_id)->paginate(),
+    );
+}
+```
+
+**Filtre toujours par `organization_id`.** Un élément d'une autre entreprise doit renvoyer 404, comme s'il n'existait pas. L'admin de plateforme n'a pas d'entreprise : son `organization_id` est `null`.
+
+## Tester
+
+```php
+$user = User::factory()->create();              // membre, dans sa propre entreprise
+$admin = User::factory()->orgAdmin()->create(); // admin d'entreprise
+
+$this->asUser($user)->getJson('/api/documents')->assertOk();
+```
+
+Teste aussi l'accès depuis une autre entreprise : deux `User::factory()->create()` donnent deux entreprises différentes.
+
+## Se connecter à la main
+
+Crée les comptes de test avec `docker compose exec backend php artisan db:seed`, puis :
+
+```bash
+curl -s localhost:8000/api/login -H 'Accept: application/json' -d email=alice@acme.test -d password=password
+curl -s localhost:8000/api/me -H 'Accept: application/json' -H 'Authorization: Bearer <token>'
+```
+
+Les erreurs que le frontend doit reconnaître portent un `code`, par exemple `account_disabled` (voir `App\Enums\ErrorCode`).

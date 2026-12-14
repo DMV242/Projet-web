@@ -93,6 +93,16 @@ sudo -u deploy nano /var/www/assistant-doc/shared/.env
 sudo -u deploy sh -c 'cd /var/www/assistant-doc/current/backend && php artisan optimize'
 ```
 
+### Créer les comptes de démonstration
+
+Ajouter `DEMO_PASSWORD` et `DEMO_PLATFORM_ADMIN_PASSWORD` au `.env` du serveur (voir ci-dessus), puis :
+
+```bash
+sudo -u deploy sh -c 'cd /var/www/assistant-doc/current/backend && php artisan db:seed --force'
+```
+
+Sans ces deux mots de passe, la commande refuse de s'exécuter en production.
+
 ### Où trouver quoi
 
 | Chemin | Contenu |
