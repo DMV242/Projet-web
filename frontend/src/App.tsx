@@ -3,6 +3,8 @@ import { AppLayout } from '@/components/layout/AppLayout'
 import { EmailSentPage } from '@/pages/auth/email/EmailSentPage'
 import { VerifyEmailPage } from '@/pages/auth/email/VerifyEmailPage'
 import { LoginPage } from '@/pages/auth/login/LoginPage'
+import { ForgotPasswordPage } from '@/pages/auth/password/ForgotPasswordPage'
+import { ResetPasswordPage } from '@/pages/auth/password/ResetPasswordPage'
 import { RegisterPage } from '@/pages/auth/register/RegisterPage'
 import { NotFoundPage } from '@/pages/errors/NotFoundPage'
 import { HomePage } from '@/pages/HomePage'
@@ -17,8 +19,10 @@ export function App() {
         <Route path={paths.login} element={<LoginPage />} />
         <Route path={paths.register} element={<RegisterPage />} />
         <Route path={paths.emailSent} element={<EmailSentPage />} />
+        <Route path={paths.forgotPassword} element={<ForgotPasswordPage />} />
       </Route>
       <Route path={paths.verifyEmail} element={<VerifyEmailPage />} />
+      <Route path={paths.resetPassword} element={<ResetPasswordPage />} />
 
       {/* Connected pages. Their rights are in navigation.ts. */}
       <Route element={<RequireSession />}>

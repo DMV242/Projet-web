@@ -3,8 +3,10 @@ export const paths = {
   login: '/connexion',
   register: '/inscription',
   emailSent: '/inscription/confirmation',
-  // Sent by email: the backend builds the same address.
+  forgotPassword: '/mot-de-passe-oublie',
+  // Sent by email: the backend builds the same addresses.
   verifyEmail: '/valider-email',
+  resetPassword: '/nouveau-mot-de-passe',
   profile: '/compte',
   security: '/compte/securite',
   chat: '/chat',

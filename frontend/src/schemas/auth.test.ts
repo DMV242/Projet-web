@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { map } from 'lodash-es'
 import type { z } from 'zod'
-import { loginSchema, registerSchema } from './auth.ts'
+import { loginSchema, registerSchema, resetPasswordSchema } from './auth.ts'
 
 const registration = {
   organization_name: 'Boulangerie Martin',
@@ -46,5 +46,21 @@ test('registration reports a wrong confirmation along with the other errors', ()
       password_confirmation: 'other',
     }),
     ['organization_name', 'password_confirmation'],
+  )
+})
+
+test('a reset needs the same password twice', () => {
+  const values = {
+    password: 'motdepasse12',
+    password_confirmation: 'motdepasse12',
+  }
+
+  assert.deepEqual(invalidFields(resetPasswordSchema, values), [])
+  assert.deepEqual(
+    invalidFields(resetPasswordSchema, {
+      ...values,
+      password_confirmation: 'motdepasse13',
+    }),
+    ['password_confirmation'],
   )
 })
