@@ -6,7 +6,7 @@ API REST de l'assistant documentaire : comptes, documents, recherche vectorielle
 
 - PHP ≥ 8.3 avec l'extension `pdo_mysql`
 - Composer 2
-- MariaDB ≥ 11.7 (type `VECTOR`), avec une base et un utilisateur dédiés
+- MariaDB 11.8 (type `VECTOR`), avec une base et un utilisateur dédiés
 
 ## Lancer en local
 

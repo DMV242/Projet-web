@@ -43,7 +43,7 @@ public function __construct(private readonly ActivityLogger $activity) {}
 $this->activity->record(ActivityAction::DocumentDeleted, $user, $document);
 ```
 
-L'entreprise, l'adresse IP et la date sont remplies toutes seules. Le journal ne garde que des identifiants : jamais de nom, d'e-mail, de contenu de document, ni de question posée à l'IA.
+L'entreprise, l'adresse IP et la date sont remplies toutes seules. L'entreprise est celle de l'auteur ; pour un admin de plateforme, qui n'en a pas, c'est celle du compte ou de l'entreprise visé. Le journal ne garde que des identifiants : jamais de nom, d'e-mail, de contenu de document, ni de question posée à l'IA.
 
 Si ton élément se supprime avec `SoftDeletes`, le journal continue de le retrouver.
 

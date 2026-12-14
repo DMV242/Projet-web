@@ -9,7 +9,7 @@ Prérequis :
 - PHP ≥ 8.3 avec l'extension `pdo_mysql` (sur certaines distributions, décommenter `extension=pdo_mysql` dans `php.ini`)
 - Composer 2
 - Node.js 22.18+
-- MariaDB ≥ 11.7, nécessaire pour le type `VECTOR`
+- MariaDB 11.8, nécessaire pour le type `VECTOR`
 
 ### 1. Base de données
 
