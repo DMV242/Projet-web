@@ -9,6 +9,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
+import { Spinner } from '@/components/ui/spinner'
 import { getInitials } from '@/lib/initials'
 import { paths } from '@/paths'
 import { useCurrentUser } from '@/session/useCurrentUser'
@@ -16,7 +17,7 @@ import { useLogoutAndLeave } from '@/session/useLogoutAndLeave'
 
 export function AccountMenu() {
   const user = useCurrentUser()
-  const logout = useLogoutAndLeave()
+  const { logout, isPending } = useLogoutAndLeave()
   const [firstName] = user.name.split(' ')
 
   return (
@@ -60,9 +61,15 @@ export function AccountMenu() {
         <DropdownMenuItem
           variant="destructive"
           className="h-[34px] gap-2.5 px-2.5"
-          onSelect={logout}
+          disabled={isPending}
+          aria-busy={isPending}
+          onSelect={(event) => {
+            // The menu stays open to show that the logout is running.
+            event.preventDefault()
+            logout()
+          }}
         >
-          <LogOut aria-hidden />
+          {isPending ? <Spinner /> : <LogOut aria-hidden />}
           Se déconnecter
         </DropdownMenuItem>
       </DropdownMenuContent>

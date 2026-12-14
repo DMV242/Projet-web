@@ -1,5 +1,6 @@
 import { Navigate, Outlet, useLocation } from 'react-router'
 import { useMeShow } from '@/api/generated'
+import { AppSkeleton } from '@/components/layout/AppSkeleton'
 import { UnavailableAlert } from '@/components/UnavailableAlert'
 import { Button } from '@/components/ui/button'
 import { paths } from '@/paths'
@@ -26,6 +27,6 @@ export function RequireSession() {
       <Button onClick={() => refetch()}>Réessayer</Button>
     </main>
   ) : (
-    <p className="p-8 text-muted-foreground text-sm">Chargement…</p>
+    <AppSkeleton />
   )
 }
