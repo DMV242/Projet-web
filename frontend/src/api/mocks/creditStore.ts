@@ -145,6 +145,10 @@ export function readUsage(user: CreditUser, now = new Date()): CreditUsage {
   })
 }
 
+/** Every purchase has its invoice. The newest comes first. */
+export const readInvoices = (user: CreditUser): Purchase[] =>
+  orderBy(readAccount(user).purchases, 'created_at', 'desc')
+
 // "FAC-2026-014", after "FAC-2026-013".
 function getNextNumber(purchases: Purchase[], now: Date) {
   const numbers = map(purchases, ({ invoice_number }) =>

@@ -1,5 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { buyPack, readBalance, readUsage } from '@/api/mocks/creditStore'
+import {
+  buyPack,
+  readBalance,
+  readInvoices,
+  readUsage,
+} from '@/api/mocks/creditStore'
 import type { Pack } from '@/api/mocks/packs'
 import { wait } from '@/api/mocks/wait'
 import { useCurrentUser } from '@/session/useCurrentUser'
@@ -33,6 +38,19 @@ export function useCreditUsage() {
     queryFn: async ({ signal }) => {
       await wait(DELAY, signal)
       return readUsage(user)
+    },
+  })
+}
+
+/** Needs `billing.read`. */
+export function useInvoices() {
+  const user = useCurrentUser()
+
+  return useQuery({
+    queryKey: [...creditsKey, 'invoices'],
+    queryFn: async ({ signal }) => {
+      await wait(DELAY, signal)
+      return readInvoices(user)
     },
   })
 }
