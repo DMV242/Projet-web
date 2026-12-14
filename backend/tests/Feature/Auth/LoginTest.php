@@ -83,6 +83,14 @@ class LoginTest extends TestCase
         $this->login('bruno@acme.test', 'wrong')->assertUnauthorized();
     }
 
+    public function test_unverified_email_returns_403_only_with_the_right_password(): void
+    {
+        User::factory()->unverified()->create(['email' => 'bruno@acme.test']);
+
+        $this->login('bruno@acme.test')->assertForbidden()->assertJsonPath('code', 'email_unverified');
+        $this->login('bruno@acme.test', 'wrong')->assertUnauthorized();
+    }
+
     public function test_platform_admin_logs_in_without_organization(): void
     {
         User::factory()->platformAdmin()->create(['email' => 'admin@nexora.test']);

@@ -93,6 +93,25 @@ sudo -u deploy nano /var/www/assistant-doc/shared/.env
 sudo -u deploy sh -c 'cd /var/www/assistant-doc/current/backend && php artisan optimize'
 ```
 
+### Envoyer de vrais e-mails
+
+Les e-mails de validation partent avec [Resend](https://resend.com). Sans cette configuration, ils restent dans `laravel.log` et personne ne peut valider son compte.
+
+1. Dans Resend, ajouter un domaine dont l'équipe contrôle le DNS, puis y créer les enregistrements demandés. Sans domaine vérifié, seul le propriétaire du compte Resend reçoit les e-mails.
+2. Créer une clé d'API avec le droit « Sending access » seulement.
+3. Ajouter ces lignes au `.env` de chaque serveur (voir ci-dessus), jamais au dépôt :
+
+```ini
+MAIL_MAILER=resend
+RESEND_API_KEY=re_...
+MAIL_FROM_ADDRESS=ne-pas-repondre@le-domaine-verifie.fr
+MAIL_FROM_NAME=Nexora
+```
+
+Les liens des e-mails ouvrent `APP_URL`, l'adresse du site.
+
+Pour vérifier l'envoi, s'inscrire sur le site avec une adresse extérieure à l'équipe.
+
 ### Créer les comptes de démonstration
 
 Ajouter `DEMO_PASSWORD` et `DEMO_PLATFORM_ADMIN_PASSWORD` au `.env` du serveur (voir ci-dessus), puis :

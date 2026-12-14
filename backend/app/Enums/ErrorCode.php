@@ -9,5 +9,6 @@ enum ErrorCode: string
 {
     case InvalidCredentials = 'invalid_credentials';
     case AccountDisabled = 'account_disabled';
+    case EmailUnverified = 'email_unverified';
     case TooManyAttempts = 'too_many_attempts';
 }

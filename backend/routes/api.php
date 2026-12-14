@@ -1,8 +1,12 @@
 <?php
 
+use App\Http\Controllers\Api\Account\PasswordController;
 use App\Http\Controllers\Api\Account\ProfileController;
+use App\Http\Controllers\Api\Auth\EmailVerificationController;
 use App\Http\Controllers\Api\Auth\LoginController;
 use App\Http\Controllers\Api\Auth\LogoutController;
+use App\Http\Controllers\Api\Auth\PasswordResetController;
+use App\Http\Controllers\Api\Auth\RegisterController;
 use App\Http\Controllers\Api\HealthController;
 use App\Http\Middleware\EnsureAccountIsActive;
 use Illuminate\Support\Facades\Route;
@@ -10,10 +14,16 @@ use Illuminate\Support\Facades\Route;
 Route::get('/health', HealthController::class)->name('health');
 
 // Public: no token yet.
+Route::post('/register', RegisterController::class)->middleware('throttle:link')->name('register');
+Route::post('/email/verify', [EmailVerificationController::class, 'verify'])->middleware('throttle:link')->name('email.verify');
+Route::post('/email/resend', [EmailVerificationController::class, 'resend'])->middleware('throttle:email')->name('email.resend');
+Route::post('/forgot-password', [PasswordResetController::class, 'forgot'])->middleware('throttle:email')->name('password.forgot');
+Route::post('/reset-password', [PasswordResetController::class, 'reset'])->middleware('throttle:link')->name('password.reset');
 Route::post('/login', LoginController::class)->middleware('throttle:login')->name('login');
 
 // Everything else needs a token and an active account.
 Route::middleware(['auth:sanctum', EnsureAccountIsActive::class])->group(function (): void {
     Route::get('/me', [ProfileController::class, 'show'])->name('me.show');
+    Route::put('/me/password', [PasswordController::class, 'update'])->middleware('throttle:password-check')->name('me.password');
     Route::post('/logout', LogoutController::class)->name('logout');
 });
