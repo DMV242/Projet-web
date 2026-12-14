@@ -20,7 +20,7 @@ class ResetPasswordTest extends TestCase
         $user->createToken('pc');
         $user->createToken('phone');
 
-        (new ResetPassword)->handle($user->email, Password::createToken($user), 'nouveaupasse');
+        app(ResetPassword::class)->handle($user->email, Password::createToken($user), 'nouveaupasse');
 
         $this->assertTrue(Hash::check('nouveaupasse', $user->refresh()->password));
         $this->assertSame(0, $user->tokens()->count());
@@ -32,7 +32,7 @@ class ResetPasswordTest extends TestCase
         $bruno = User::factory()->create();
 
         try {
-            (new ResetPassword)->handle($alice->email, Password::createToken($bruno), 'nouveaupasse');
+            app(ResetPassword::class)->handle($alice->email, Password::createToken($bruno), 'nouveaupasse');
             $this->fail('The token should be refused.');
         } catch (ValidationException $exception) {
             $this->assertArrayHasKey('token', $exception->errors());

@@ -33,6 +33,20 @@ public function index(#[CurrentUser] User $user): AnonymousResourceCollection
 
 **Filtre toujours par `organization_id`.** Un élément d'une autre entreprise doit renvoyer 404, comme s'il n'existait pas. L'admin de plateforme n'a pas d'entreprise : son `organization_id` est `null`.
 
+## Enregistrer une action dans le journal
+
+L'énoncé impose de tracer, entre autres, le dépôt et la suppression d'un document, la requête à l'IA et l'achat de crédits. Ajoute ton action dans `App\Enums\ActivityAction`, puis une ligne là où elle a lieu, par exemple dans ton Action :
+
+```php
+public function __construct(private readonly ActivityLogger $activity) {}
+
+$this->activity->record(ActivityAction::DocumentDeleted, $user, $document);
+```
+
+L'entreprise, l'adresse IP et la date sont remplies toutes seules. Le journal ne garde que des identifiants : jamais de nom, d'e-mail, de contenu de document, ni de question posée à l'IA.
+
+Si ton élément se supprime avec `SoftDeletes`, le journal continue de le retrouver.
+
 ## Tester
 
 ```php

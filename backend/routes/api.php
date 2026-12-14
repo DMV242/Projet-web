@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\Account\EmailController;
 use App\Http\Controllers\Api\Account\PasswordController;
 use App\Http\Controllers\Api\Account\ProfileController;
+use App\Http\Controllers\Api\Activity\ActivityLogController;
 use App\Http\Controllers\Api\Auth\EmailVerificationController;
 use App\Http\Controllers\Api\Auth\LoginController;
 use App\Http\Controllers\Api\Auth\LogoutController;
@@ -28,5 +29,6 @@ Route::middleware(['auth:sanctum', EnsureAccountIsActive::class])->group(functio
     Route::patch('/me', [ProfileController::class, 'update'])->name('me.update');
     Route::post('/me/email', [EmailController::class, 'update'])->middleware('throttle:password-check')->name('me.email');
     Route::put('/me/password', [PasswordController::class, 'update'])->middleware('throttle:password-check')->name('me.password');
+    Route::get('/activity-logs', ActivityLogController::class)->middleware('can:logs.read')->name('activity-logs.index');
     Route::post('/logout', LogoutController::class)->name('logout');
 });

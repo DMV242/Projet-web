@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\Auth;
 
 use App\Actions\Auth\AttemptLogin;
+use App\Actions\Auth\IssueToken;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
 use App\Http\Resources\UserResource;
@@ -15,12 +16,12 @@ class LoginController extends Controller
      *
      * The token works for 7 days (config/sanctum.php).
      */
-    public function __invoke(LoginRequest $request, AttemptLogin $attemptLogin): JsonResponse
+    public function __invoke(LoginRequest $request, AttemptLogin $attemptLogin, IssueToken $issueToken): JsonResponse
     {
         $user = $attemptLogin->handle($request->string('email'), $request->string('password'));
 
         return response()->json([
-            'token' => $user->createToken('api')->plainTextToken,
+            'token' => $issueToken->handle($user),
             'user' => UserResource::make($user),
         ]);
     }
