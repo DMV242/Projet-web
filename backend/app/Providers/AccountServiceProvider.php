@@ -28,6 +28,8 @@ class AccountServiceProvider extends ServiceProvider
 
     private const LINKS_PER_MINUTE = 20;
 
+    private const PASSWORD_CHECKS_PER_MINUTE = 5;
+
     public function boot(): void
     {
         JsonResource::withoutWrapping();
@@ -59,6 +61,11 @@ class AccountServiceProvider extends ServiceProvider
         RateLimiter::for('email', fn (Request $request) => $this->limit(
             self::EMAILS_PER_MINUTE,
             $request->path().'|'.$this->email($request).'|'.$request->ip(),
+        ));
+        // A stolen token must not help to guess the password.
+        RateLimiter::for('password-check', fn (Request $request) => $this->limit(
+            self::PASSWORD_CHECKS_PER_MINUTE,
+            (string) $request->user()?->getAuthIdentifier(),
         ));
         RateLimiter::for('link', fn (Request $request) => $this->limit(self::LINKS_PER_MINUTE, (string) $request->ip()));
     }
