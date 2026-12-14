@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Auth;
 
+use App\Support\EmailRules;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rules\Password;
 
@@ -15,8 +16,7 @@ class RegisterRequest extends FormRequest
         return [
             'organization_name' => ['required', 'string', 'max:255'],
             'name' => ['required', 'string', 'max:255'],
-            // Same limits as the users table, which also wants a dot in the domain.
-            'email' => ['required', 'string', 'email', 'regex:/@.+\..+$/', 'max:190', 'unique:users'],
+            'email' => EmailRules::forNewAddress(),
             'password' => ['required', 'string', 'confirmed', Password::defaults()],
         ];
     }

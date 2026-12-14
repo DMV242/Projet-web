@@ -16,11 +16,16 @@ class EmailLink
 {
     private const LIFETIME_MINUTES = 60;
 
-    public function create(User $user): string
+    /**
+     * @param  string|null  $newAddress  Set when the user wants to change address.
+     */
+    public function create(User $user, ?string $newAddress = null): string
     {
         $token = Crypt::encryptString(json_encode([
             'user' => $user->id,
-            'email' => $user->email,
+            'from' => $user->email,
+            'to' => $newAddress ?? $user->email,
+            'verified_at' => $user->email_verified_at?->getTimestamp(),
             'expires' => now()->addMinutes(self::LIFETIME_MINUTES)->getTimestamp(),
         ], JSON_THROW_ON_ERROR));
 
@@ -28,11 +33,13 @@ class EmailLink
     }
 
     /**
-     * Once the address is verified, no user matches anymore: the link works only once.
+     * Opening a link changes the date of the verification: the link, and any older one, stops working.
+     *
+     * @return array{User, string} The user and the proven address.
      *
      * @throws ValidationException
      */
-    public function open(string $token): User
+    public function open(string $token): array
     {
         $payload = $this->decode($token);
 
@@ -40,13 +47,16 @@ class EmailLink
             throw $this->invalid();
         }
 
-        return User::query()
-            ->whereNull('email_verified_at')
-            ->where('email', $payload['email'] ?? null)
-            ->firstWhere('id', $payload['user'] ?? null) ?? throw $this->invalid();
+        $user = User::query()->where('email', $payload['from'] ?? null)->firstWhere('id', $payload['user'] ?? null);
+
+        if ($user === null || $user->email_verified_at?->getTimestamp() !== $payload['verified_at']) {
+            throw $this->invalid();
+        }
+
+        return [$user, $payload['to']];
     }
 
-    private function invalid(): ValidationException
+    public function invalid(): ValidationException
     {
         return ValidationException::withMessages(['token' => 'Ce lien n’est plus valable. Demandez-en un nouveau.']);
     }

@@ -21,7 +21,9 @@ class EmailLinkTest extends TestCase
         $token = $this->tokenFor($user);
 
         $this->travel(59)->minutes();
-        $this->assertTrue($user->is((new EmailLink)->open($token)));
+        [$found, $address] = (new EmailLink)->open($token);
+        $this->assertTrue($user->is($found));
+        $this->assertSame($user->email, $address);
 
         $this->travel(2)->minutes();
         $this->expectException(ValidationException::class);
@@ -33,6 +35,18 @@ class EmailLinkTest extends TestCase
         $user = User::factory()->unverified()->create(['email' => 'old@acme.test']);
         $token = $this->tokenFor($user);
         $user->update(['email' => 'new@acme.test']);
+
+        $this->expectException(ValidationException::class);
+
+        (new EmailLink)->open($token);
+    }
+
+    public function test_a_used_link_stays_refused_when_the_user_comes_back_to_the_first_address(): void
+    {
+        $user = User::factory()->create(['email' => 'old@acme.test']);
+        $token = $this->tokenFor($user, 'new@acme.test');
+        $this->travel(1)->minutes();
+        $user->forceFill(['email' => 'old@acme.test', 'email_verified_at' => now()])->save();
 
         $this->expectException(ValidationException::class);
 
@@ -55,8 +69,8 @@ class EmailLinkTest extends TestCase
         (new EmailLink)->open(Crypt::encryptString($content));
     }
 
-    private function tokenFor(User $user): string
+    private function tokenFor(User $user, ?string $newAddress = null): string
     {
-        return rawurldecode(Str::after((new EmailLink)->create($user), '#token='));
+        return rawurldecode(Str::after((new EmailLink)->create($user, $newAddress), '#token='));
     }
 }

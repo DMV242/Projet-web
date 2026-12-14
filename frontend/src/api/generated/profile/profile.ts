@@ -5,16 +5,20 @@
  * OpenAPI spec version: 0.0.1
  */
 import {
+  useMutation,
   useQuery
 } from '@tanstack/react-query';
 import type {
   DataTag,
   DefinedInitialDataOptions,
   DefinedUseQueryResult,
+  MutationFunction,
   QueryClient,
   QueryFunction,
   QueryKey,
   UndefinedInitialDataOptions,
+  UseMutationOptions,
+  UseMutationResult,
   UseQueryOptions,
   UseQueryResult
 } from '@tanstack/react-query';
@@ -23,7 +27,9 @@ import {
   UserResource
 } from '../schemas';
 import type {
-  AuthenticationExceptionResponse
+  AuthenticationExceptionResponse,
+  UpdateProfileRequest,
+  ValidationExceptionResponse
 } from '../schemas';
 
 import { apiFetch } from '../../client';
@@ -32,6 +38,26 @@ import type { ErrorType } from '../../client';
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
+
+const getHeaders = (...sources: (RequestInit['headers'] | Record<string, string | number | boolean | bigint | readonly string[] | undefined>)[]) => {
+  const seen = new Set<string>();
+  const layers: [string, string | readonly string[]][][] = [];
+  for (const source of sources.reverse()) {
+    if (!source) continue;
+    const entries = source instanceof Headers
+      ? source.entries()
+      : Symbol.iterator in source
+        ? Array.from(source as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string])
+        : Object.entries<string | number | boolean | bigint | readonly string[] | undefined>(source);
+    const layer: [string, string | readonly string[]][] = [];
+    for (const [name, value] of entries) {
+      if (value !== undefined && !seen.has(name.toLowerCase())) layer.push([name, typeof value === 'object' ? value : String(value)]);
+    }
+    for (const [name] of layer) seen.add(name.toLowerCase());
+    layers.push(layer);
+  }
+  return Object.fromEntries(layers.reverse().flat()) as Extract<RequestInit['headers'], Record<string, unknown>>;
+};
 
 
 const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKey: K } => {
@@ -151,3 +177,75 @@ export function useMeShow<TData = Awaited<ReturnType<typeof meShow>>, TError = E
 
 
 
+export const getMeUpdateUrl = () => {
+
+
+
+
+  return `${import.meta.env.VITE_API_URL}/me`
+}
+
+/**
+ * @summary Change my name
+ */
+export const meUpdate = async (updateProfileRequest: UpdateProfileRequest, options?: Parameters<typeof apiFetch>[1]): Promise<UserResource> => {
+
+  return apiFetch<UserResource>(getMeUpdateUrl(),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(updateProfileRequest),
+    schema: UserResource
+  }
+);}
+
+
+
+
+
+export const getMeUpdateMutationKey = () => ['meUpdate'] as const;
+
+export const getMeUpdateMutationOptions = <TError = ErrorType<AuthenticationExceptionResponse | ValidationExceptionResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof meUpdate>>, TError,MeUpdateMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof meUpdate>>, TError,MeUpdateMutationVariables, TContext> => {
+
+const mutationKey = getMeUpdateMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof meUpdate>>, MeUpdateMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  meUpdate(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type MeUpdateMutationResult = NonNullable<Awaited<ReturnType<typeof meUpdate>>>
+    export type MeUpdateMutationBody = UpdateProfileRequest
+    export type MeUpdateMutationError = ErrorType<AuthenticationExceptionResponse | ValidationExceptionResponse>
+    export type MeUpdateMutationVariables = {data: UpdateProfileRequest}
+
+    /** @summary Change my name */
+export const useMeUpdate = <TError = ErrorType<AuthenticationExceptionResponse | ValidationExceptionResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof meUpdate>>, TError,MeUpdateMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof meUpdate>>,
+        TError,
+        MeUpdateMutationVariables,
+        TContext
+      > => {
+      return useMutation(getMeUpdateMutationOptions(options), queryClient);
+    }
