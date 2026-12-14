@@ -95,18 +95,22 @@ sudo -u deploy sh -c 'cd /var/www/assistant-doc/current/backend && php artisan o
 
 ### Envoyer de vrais e-mails
 
-Les e-mails de validation partent avec [Resend](https://resend.com). Sans cette configuration, ils restent dans `laravel.log` et personne ne peut valider son compte.
+Les e-mails partent par un compte Gmail créé pour le projet, jamais un compte personnel : son mot de passe d'application donne accès à toute la boîte. Sans cette configuration, ils restent dans `laravel.log` et personne ne peut valider son compte.
 
-1. Dans Resend, ajouter un domaine dont l'équipe contrôle le DNS, puis y créer les enregistrements demandés. Sans domaine vérifié, seul le propriétaire du compte Resend reçoit les e-mails.
-2. Créer une clé d'API avec le droit « Sending access » seulement.
-3. Ajouter ces lignes au `.env` de chaque serveur (voir ci-dessus), jamais au dépôt :
+1. Sur le compte Gmail, activer la validation en deux étapes, puis créer un [mot de passe d'application](https://myaccount.google.com/apppasswords) par serveur.
+2. Dans le `.env` de chaque serveur (voir ci-dessus), jamais dans le dépôt, ajouter ces lignes. Le mot de passe s'écrit sans espaces :
 
 ```ini
-MAIL_MAILER=resend
-RESEND_API_KEY=re_...
-MAIL_FROM_ADDRESS=ne-pas-repondre@le-domaine-verifie.fr
+MAIL_MAILER=smtp
+MAIL_HOST=smtp.gmail.com
+MAIL_PORT=587
+MAIL_USERNAME=compte-du-projet@gmail.com
+MAIL_PASSWORD=...
+MAIL_FROM_ADDRESS=compte-du-projet@gmail.com
 MAIL_FROM_NAME=Nexora
 ```
+
+Gmail limite l'envoi à environ 500 e-mails par jour.
 
 Les liens des e-mails ouvrent `APP_URL`, l'adresse du site.
 
