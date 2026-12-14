@@ -15,3 +15,13 @@ Un mot dans la question suffit :
 | `épuiser` | Crédits épuisés, jusqu'à la fermeture de l'onglet |
 
 Les trois questions proposées ont une vraie réponse. Les autres reçoivent une réponse d'exemple.
+
+## Voir chaque cas des documents
+
+Chaque utilisateur a son entreprise d'exemple, jusqu'à la fermeture de l'onglet. Dans la console du navigateur, avec l'identifiant de l'utilisateur à la place de `1` :
+
+| Commande | Cas |
+|----------|-----|
+| `sessionStorage.setItem('nexora.mocks.documents.1', '[]')` | Listes vides |
+| `sessionStorage.setItem('nexora.mocks.documents.1', 'panne')` | Erreur de chargement |
+| `sessionStorage.removeItem('nexora.mocks.documents.1')` | Retour aux exemples |

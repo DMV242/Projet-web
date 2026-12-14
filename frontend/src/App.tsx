@@ -17,6 +17,9 @@ import { ResetPasswordPage } from '@/pages/auth/password/ResetPasswordPage'
 import { RegisterPage } from '@/pages/auth/register/RegisterPage'
 import { TwoFactorPage } from '@/pages/auth/two-factor/TwoFactorPage'
 import { ChatPage } from '@/pages/chat/ChatPage'
+import { CompanyDocumentsPage } from '@/pages/documents/CompanyDocumentsPage'
+import { MyDocumentsPage } from '@/pages/documents/MyDocumentsPage'
+import { SharedDocumentsPage } from '@/pages/documents/SharedDocumentsPage'
 import { NotFoundPage } from '@/pages/errors/NotFoundPage'
 import { HomePage } from '@/pages/HomePage'
 import { InvitationsPage } from '@/pages/members/InvitationsPage'
@@ -51,6 +54,15 @@ export function App() {
             <Route
               path={`${paths.chat}/:conversationId?`}
               element={<ChatPage />}
+            />
+            <Route path={paths.documents} element={<MyDocumentsPage />} />
+            <Route
+              path={paths.sharedDocuments}
+              element={<SharedDocumentsPage />}
+            />
+            <Route
+              path={paths.companyDocuments}
+              element={<CompanyDocumentsPage />}
             />
             <Route element={<AccountLayout />}>
               <Route element={<AccountTabs />}>

@@ -1,15 +1,10 @@
-import { useQuery } from '@tanstack/react-query'
-import { wait } from './wait.ts'
+import { filter } from 'lodash-es'
+import { useDocuments } from '@/api/mocks/useDocuments'
 
-const DELAY = 400
-const DOCUMENT_COUNT = 8
+/** Number of documents the assistant can use: the analysed ones. */
+export function useDocumentCount() {
+  const { data: documents, isPending } = useDocuments()
+  const known = filter(documents, { analysis: { status: 'done' } })
 
-/** Number of documents the user can question: theirs and the shared ones. */
-export const useDocumentCount = () =>
-  useQuery({
-    queryKey: ['mocks', 'document-count'],
-    queryFn: async ({ signal }) => {
-      await wait(DELAY, signal)
-      return DOCUMENT_COUNT
-    },
-  })
+  return { data: documents && known.length, isPending }
+}
