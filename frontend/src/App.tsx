@@ -5,6 +5,7 @@ import { AccountTabs } from '@/pages/account/AccountTabs'
 import { ProfilePage } from '@/pages/account/ProfilePage'
 import { SecurityPage } from '@/pages/account/security/SecurityPage'
 import { TwoFactorSetupPage } from '@/pages/account/security/TwoFactorSetupPage'
+import { ActivityPage } from '@/pages/activity/ActivityPage'
 import { EmailSentPage } from '@/pages/auth/email/EmailSentPage'
 import { VerifyEmailPage } from '@/pages/auth/email/VerifyEmailPage'
 import { InvitationPage } from '@/pages/auth/invitation/InvitationPage'
@@ -18,6 +19,7 @@ import { HomePage } from '@/pages/HomePage'
 import { InvitationsPage } from '@/pages/members/InvitationsPage'
 import { MemberPage } from '@/pages/members/MemberPage'
 import { MembersPage } from '@/pages/members/MembersPage'
+import { SettingsPage } from '@/pages/settings/SettingsPage'
 import { paths } from '@/paths'
 import { GuestOnly } from '@/session/GuestOnly'
 import { RequireSession } from '@/session/RequireSession'
@@ -55,6 +57,8 @@ export function App() {
             <Route path={paths.members} element={<MembersPage />} />
             <Route path={paths.invitations} element={<InvitationsPage />} />
             <Route path={paths.member} element={<MemberPage />} />
+            <Route path={paths.activity} element={<ActivityPage />} />
+            <Route path={paths.settings} element={<SettingsPage />} />
             <Route path="*" element={<NotFoundPage />} />
           </Route>
         </Route>

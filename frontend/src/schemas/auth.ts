@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { organizationNameSchema } from './organization.ts'
 import {
   confirmationSchema,
   currentPasswordSchema,
@@ -17,10 +18,7 @@ export const loginSchema = z.object({
 // Same field names as the API, so its messages find their field.
 export const registerSchema = z
   .object({
-    organization_name: z
-      .string()
-      .trim()
-      .min(1, 'Entrez le nom de l’entreprise.'),
+    organization_name: organizationNameSchema,
     name: nameSchema,
     email: emailSchema,
     password: newPasswordSchema,
