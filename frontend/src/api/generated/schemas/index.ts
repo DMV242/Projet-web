@@ -6,6 +6,7 @@
  */
 
 export * from './authenticationExceptionResponse.zod';
+export * from './changePasswordRequest.zod';
 export * from './emailRequest.zod';
 export * from './emailResend202.zod';
 export * from './emailResend429.zod';
@@ -17,10 +18,18 @@ export * from './login200.zod';
 export * from './login429.zod';
 export * from './loginBody.zod';
 export * from './loginRequest.zod';
+export * from './mePassword429.zod';
+export * from './mePasswordBody.zod';
+export * from './passwordForgot202.zod';
+export * from './passwordForgot429.zod';
+export * from './passwordForgotBody.zod';
+export * from './passwordReset429.zod';
+export * from './passwordResetBody.zod';
 export * from './permission.zod';
 export * from './register429.zod';
 export * from './registerBody.zod';
 export * from './registerRequest.zod';
+export * from './resetPasswordRequest.zod';
 export * from './role.zod';
 export * from './tokenRequest.zod';
 export * from './userResource.zod';
