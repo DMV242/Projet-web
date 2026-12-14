@@ -1,0 +1,74 @@
+import { map } from 'lodash-es'
+import type { DocumentResource } from '@/api/mocks/document'
+import { AccessBadge } from '@/components/documents/AccessBadge'
+import { AnalysisStatus } from '@/components/documents/AnalysisStatus'
+import { FormatTile } from '@/components/FormatTile'
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table'
+import { formatDate } from '@/lib/formatDate'
+import { formatSize } from '@/lib/formatSize'
+
+interface DocumentsTableProps {
+  documents: DocumentResource[]
+  // Adds the owner and the right received.
+  isShared?: boolean
+}
+
+export function DocumentsTable({
+  documents,
+  isShared = false,
+}: DocumentsTableProps) {
+  return (
+    <Table className="min-w-[720px]">
+      <TableHeader>
+        <TableRow>
+          <TableHead>Nom</TableHead>
+          {isShared && (
+            <>
+              <TableHead>Propriétaire</TableHead>
+              <TableHead>Droit</TableHead>
+            </>
+          )}
+          <TableHead>Ajouté le</TableHead>
+          <TableHead>Taille</TableHead>
+          <TableHead>Analyse</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {map(documents, (document) => (
+          <TableRow key={document.id}>
+            <TableCell>
+              <div className="flex items-center gap-2.5 font-medium">
+                <FormatTile format={document.format} />
+                <span className="break-all">{document.title}</span>
+              </div>
+            </TableCell>
+            {isShared && (
+              <>
+                <TableCell>{document.owner.name}</TableCell>
+                <TableCell>
+                  <AccessBadge access={document.access} />
+                </TableCell>
+              </>
+            )}
+            <TableCell className="whitespace-nowrap text-muted-foreground">
+              {formatDate(document.created_at)}
+            </TableCell>
+            <TableCell className="whitespace-nowrap text-muted-foreground">
+              {formatSize(document.size)}
+            </TableCell>
+            <TableCell>
+              <AnalysisStatus analysis={document.analysis} />
+            </TableCell>
+          </TableRow>
+        ))}
+      </TableBody>
+    </Table>
+  )
+}

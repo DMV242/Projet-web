@@ -1,9 +1,10 @@
 import { z } from 'zod'
+import { documentFormatSchema } from './document.ts'
 
 export const sourceSchema = z.object({
   number: z.int().positive(),
   title: z.string(),
-  format: z.enum(['txt', 'pdf', 'docx']),
+  format: documentFormatSchema,
   // A text file has no pages.
   page: z.int().positive().nullable(),
   excerpt: z.string(),

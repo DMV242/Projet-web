@@ -14,6 +14,8 @@ export const paths = {
   twoFactorSetup: '/compte/securite/activation',
   chat: '/chat',
   documents: '/documents',
+  sharedDocuments: '/documents/partages',
+  companyDocuments: '/documents/entreprise',
   trash: '/corbeille',
   members: '/membres',
   invitations: '/membres/invitations',

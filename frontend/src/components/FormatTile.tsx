@@ -1,14 +1,14 @@
 import { cn } from 'cn'
-import type { Source } from '@/api/mocks/answerEvent'
+import type { DocumentFormat } from '@/api/mocks/document'
 
-const colors: Record<Source['format'], string> = {
+const colors: Record<DocumentFormat, string> = {
   pdf: 'bg-red-50 text-red-700',
   docx: 'bg-blue-50 text-blue-700',
   txt: 'bg-zinc-100 text-zinc-700',
 }
 
 interface FormatTileProps {
-  format: Source['format']
+  format: DocumentFormat
 }
 
 /** Format of a document. Hidden from screen readers: the file name has it. */
