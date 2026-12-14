@@ -1,10 +1,25 @@
-import { filter, flatMap, map, maxBy, orderBy, sumBy, uniqBy } from 'lodash-es'
+import {
+  filter,
+  flatMap,
+  last,
+  map,
+  max,
+  maxBy,
+  orderBy,
+  padStart,
+  split,
+  sumBy,
+  uniqBy,
+} from 'lodash-es'
 import { z } from 'zod'
 import { getMonthDays } from '../../lib/creditUsage.ts'
 import { getRecentDays, toDay } from '../../lib/days.ts'
+import { ApiError } from '../error.ts'
+import { httpStatus } from '../httpStatus.ts'
 import {
   type CreditUsage,
   creditUsageSchema,
+  type Purchase,
   purchaseSchema,
 } from './credits.ts'
 import {
@@ -13,8 +28,11 @@ import {
   getExampleUsage,
   getPart,
 } from './exampleCredits.ts'
+import type { Pack } from './packs.ts'
 
 const STARTING_BALANCE = 312
+const NUMBER_LENGTH = 3
+const REFUSAL_KEY = 'nexora.mocks.credits.refus'
 
 /** The credits belong to the company, and each user spends them. */
 export interface CreditUser {
@@ -125,4 +143,41 @@ export function readUsage(user: CreditUser, now = new Date()): CreditUsage {
     members: orderBy(filter(members, 'credits'), 'credits', 'desc'),
     last_purchase: maxBy(purchases, 'created_at') ?? null,
   })
+}
+
+// "FAC-2026-014", after "FAC-2026-013".
+function getNextNumber(purchases: Purchase[], now: Date) {
+  const numbers = map(purchases, ({ invoice_number }) =>
+    Number(last(split(invoice_number, '-'))),
+  )
+  const next = padStart(String((max(numbers) ?? 0) + 1), NUMBER_LENGTH, '0')
+
+  return `FAC-${now.getFullYear()}-${next}`
+}
+
+/** Simulates a payment. To see a refusal: README.md. */
+export function buyPack(user: CreditUser, { credits, amount }: Pack): Purchase {
+  if (sessionStorage.getItem(REFUSAL_KEY) !== null) {
+    throw new ApiError(httpStatus.paymentRequired, {
+      message: 'The payment was refused.',
+      code: 'payment_refused',
+    })
+  }
+
+  const account = readAccount(user)
+  const now = new Date()
+  const purchase = {
+    invoice_number: getNextNumber(account.purchases, now),
+    credits,
+    amount,
+    created_at: now.toISOString(),
+  }
+
+  saveAccount(user, {
+    ...account,
+    balance: account.balance + credits,
+    purchases: [...account.purchases, purchase],
+  })
+
+  return purchase
 }

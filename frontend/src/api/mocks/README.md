@@ -42,3 +42,4 @@ Chaque entreprise a son compte d'exemple, jusqu'à la fermeture de l'onglet. Cha
 | `sessionStorage.setItem('nexora.mocks.credits.1', '{"balance":0,"usages":[],"purchases":[]}')` | Compte neuf |
 | `sessionStorage.setItem('nexora.mocks.credits.1', 'panne')` | Erreur de chargement |
 | `sessionStorage.removeItem('nexora.mocks.credits.1')` | Retour à l'exemple |
+| `sessionStorage.setItem('nexora.mocks.credits.refus', '1')` | Paiement refusé, jusqu'au `removeItem` |
