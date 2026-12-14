@@ -108,6 +108,15 @@ Au premier lancement, le conteneur backend installe les dépendances PHP, crée 
 
 Le code de `backend/` et `frontend/` est monté dans les conteneurs : une modification est prise en compte sans rebuild. Les clés d'API (`AI_*`) se renseignent toujours dans `backend/.env`. Les variables `DB_*` sont en revanche imposées par `compose.yaml`. Après une modification de `backend/.env`, relancez le backend : `docker compose restart backend`.
 
+Pour créer les comptes de test, lancez `docker compose exec backend php artisan db:seed`. Relancer la commande ne crée pas de doublon. Leur mot de passe est `password` en développement :
+
+| E-mail | Rôle | Entreprise |
+|--------|------|------------|
+| `alice@acme.test` | admin d'entreprise | Acme |
+| `bruno@acme.test` | membre | Acme |
+| `chloe@globex.test` | membre | Globex |
+| `admin@nexora.test` | admin de plateforme | aucune |
+
 Commandes courantes :
 
 ```bash
