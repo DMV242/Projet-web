@@ -69,6 +69,14 @@ class User extends Authenticatable
         return $this->is_active && ($this->organization === null || $this->organization->is_active);
     }
 
+    /**
+     * True once a first code was confirmed, not while the setup is pending.
+     */
+    public function hasTwoFactor(): bool
+    {
+        return $this->two_factor_confirmed_at !== null;
+    }
+
     public function hasPermission(Permission $permission): bool
     {
         return in_array($permission, $this->effectivePermissions(), true);

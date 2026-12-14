@@ -8,3 +8,5 @@ export * from './password/password';
 export * from './password-reset/password-reset';
 export * from './profile/profile';
 export * from './register/register';
+export * from './two-factor/two-factor';
+export * from './two-factor-login/two-factor-login';
