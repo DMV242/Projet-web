@@ -78,6 +78,14 @@ class ManageTwoFactor
 
     public function disable(User $user): void
     {
+        if ($user->organization?->require_two_factor) {
+            throw new ApiException(
+                ErrorCode::TwoFactorImposed,
+                'Votre entreprise impose la double authentification.',
+                Response::HTTP_FORBIDDEN,
+            );
+        }
+
         $user->forceFill([
             'two_factor_secret' => null,
             'two_factor_recovery_codes' => null,

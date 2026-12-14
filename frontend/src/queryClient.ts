@@ -5,17 +5,22 @@ import { clearToken, getToken } from '@/session/token'
 
 const MAX_RETRIES = 2
 
-// Any refused call ends the session: RequireSession then shows the login page.
-function endRefusedSession(error: Error) {
+// A refused call can close the application: RequireSession then shows the login
+// page, or RequireTwoFactor the setup.
+function handleRefusal(error: Error) {
   if (getToken() && error instanceof ApiError && error.endsSession) {
     clearToken()
     queryClient.resetQueries({ queryKey: getMeShowQueryKey() })
   }
+
+  if (error instanceof ApiError && error.code === 'two_factor_setup_required') {
+    queryClient.invalidateQueries({ queryKey: getMeShowQueryKey() })
+  }
 }
 
 export const queryClient = new QueryClient({
-  queryCache: new QueryCache({ onError: endRefusedSession }),
-  mutationCache: new MutationCache({ onError: endRefusedSession }),
+  queryCache: new QueryCache({ onError: handleRefusal }),
+  mutationCache: new MutationCache({ onError: handleRefusal }),
   defaultOptions: {
     queries: {
       retry: (failures, error) =>

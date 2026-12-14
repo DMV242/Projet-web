@@ -11,7 +11,13 @@ import {
 } from '@/components/ui/dialog'
 import { useRefreshCurrentUser } from '@/session/useRefreshCurrentUser'
 
-export function DisableTwoFactorDialog() {
+interface DisableTwoFactorDialogProps {
+  disabled: boolean
+}
+
+export function DisableTwoFactorDialog({
+  disabled,
+}: DisableTwoFactorDialogProps) {
   const refreshCurrentUser = useRefreshCurrentUser()
   const { mutate, error, isPending, reset } = useTwoFactorDisable({
     mutation: { onSuccess: refreshCurrentUser },
@@ -20,7 +26,9 @@ export function DisableTwoFactorDialog() {
   return (
     <Dialog onOpenChange={reset}>
       <DialogTrigger asChild>
-        <Button variant="outline">Désactiver</Button>
+        <Button variant="outline" disabled={disabled}>
+          Désactiver
+        </Button>
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>

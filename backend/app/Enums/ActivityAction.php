@@ -19,4 +19,6 @@ enum ActivityAction: string
     case TwoFactorEnabled = 'two_factor_enabled';
     case TwoFactorDisabled = 'two_factor_disabled';
     case RecoveryCodesRegenerated = 'recovery_codes_regenerated';
+    case TwoFactorImposed = 'two_factor_imposed';
+    case TwoFactorNoLongerImposed = 'two_factor_no_longer_imposed';
 }

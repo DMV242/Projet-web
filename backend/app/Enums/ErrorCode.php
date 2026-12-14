@@ -15,4 +15,6 @@ enum ErrorCode: string
     case TwoFactorChallengeExpired = 'two_factor_challenge_expired';
     case TwoFactorAlreadyEnabled = 'two_factor_already_enabled';
     case TwoFactorNotEnabled = 'two_factor_not_enabled';
+    case TwoFactorSetupRequired = 'two_factor_setup_required';
+    case TwoFactorImposed = 'two_factor_imposed';
 }

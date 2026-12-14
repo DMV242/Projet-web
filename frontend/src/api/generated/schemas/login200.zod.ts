@@ -17,7 +17,8 @@ export const Login200 = zod.union([zod.object({
   "two_factor_enabled_at": zod.iso.datetime({"offset":true}).nullable().describe('Null while the second factor is off.'),
   "organization": zod.object({
   "id": zod.int(),
-  "name": zod.string()
+  "name": zod.string(),
+  "require_two_factor": zod.boolean()
 }).nullable()
 })
 }),zod.object({
