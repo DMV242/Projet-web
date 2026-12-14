@@ -1,18 +1,19 @@
 import { type QueryClient, useQueryClient } from '@tanstack/react-query'
 import { map, omit, reject } from 'lodash-es'
 import { useNavigate } from 'react-router'
+import { askAssistant } from '@/api/mocks/askAssistant'
 import type {
   Conversation,
   ConversationSummary,
   Exchange,
 } from '@/api/mocks/conversation'
 import { saveConversation } from '@/api/mocks/conversationStore'
-import { streamAnswer } from '@/api/mocks/streamAnswer'
 import {
   conversationsKey,
   getConversationKey,
 } from '@/api/mocks/useConversations'
-import { receiveEvent, startExchange } from '@/lib/exchange'
+import { creditBalanceKey } from '@/api/mocks/useCreditBalance'
+import { getFailure, receiveEvent, startExchange } from '@/lib/exchange'
 import { getConversationPath } from '@/paths'
 import { useCurrentUser } from '@/session/useCurrentUser'
 
@@ -35,13 +36,16 @@ function showConversation(client: QueryClient, conversation: Conversation) {
   )
 }
 
-/** Asks a question in this conversation, or in a new one. */
+/**
+ * Asks a question in this conversation, or in a new one. `retriedId` is the
+ * exchange to replace when the same question is sent again.
+ */
 export function useAsk(conversation: Conversation | undefined) {
   const client = useQueryClient()
   const navigate = useNavigate()
-  const { id: userId } = useCurrentUser()
+  const { id: userId, organization } = useCurrentUser()
 
-  return async (question: string) => {
+  return async (question: string, retriedId?: string) => {
     const exchange = startExchange(question)
     const { id, title, exchanges } = conversation ?? {
       id: exchange.id,
@@ -73,7 +77,7 @@ export function useAsk(conversation: Conversation | undefined) {
       id,
       title,
       updated_at: new Date().toISOString(),
-      exchanges: [...exchanges, exchange],
+      exchanges: [...reject(exchanges, { id: retriedId }), exchange],
     })
     save()
     navigate(getConversationPath(id))
@@ -82,15 +86,22 @@ export function useAsk(conversation: Conversation | undefined) {
     controllers.set(exchange.id, controller)
 
     try {
-      for await (const event of streamAnswer(question, controller.signal)) {
+      const answer = askAssistant(
+        organization?.id ?? 0,
+        question,
+        controller.signal,
+      )
+
+      for await (const event of answer) {
         update((current) => receiveEvent(current, event))
       }
-    } catch {
-      const status = controller.signal.aborted ? 'stopped' : 'failed'
+    } catch (error) {
+      const status = getFailure(error, controller.signal.aborted)
       update((current) => ({ ...current, status }))
     } finally {
       controllers.delete(exchange.id)
       save()
+      client.invalidateQueries({ queryKey: creditBalanceKey })
     }
   }
 }

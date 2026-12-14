@@ -7,6 +7,7 @@ import {
   readConversations,
   saveConversation,
 } from './conversationStore.ts'
+import { fakeTabStorage } from './fakeTabStorage.ts'
 
 const ALICE = 1
 const BRUNO = 2
@@ -18,15 +19,7 @@ const conversation = {
   exchanges: [{ ...startExchange('Qui ouvre ?'), status: 'done' as const }],
 }
 
-// Node has no tab: a map is enough to stand for its storage.
-beforeEach(() => {
-  const values = new Map<string, string>()
-
-  globalThis.sessionStorage = {
-    getItem: (key: string) => values.get(key) ?? null,
-    setItem: (key: string, value: string) => values.set(key, value),
-  } as unknown as Storage
-})
+beforeEach(fakeTabStorage)
 
 test('a saved conversation is found again, once', () => {
   saveConversation(BRUNO, conversation)

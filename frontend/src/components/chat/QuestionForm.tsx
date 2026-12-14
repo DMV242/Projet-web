@@ -7,12 +7,20 @@ import { Textarea } from '@/components/ui/textarea'
 import { type QuestionValues, questionSchema } from '@/schemas/question'
 
 interface QuestionFormProps {
-  // One question at a time, once the conversation is open.
+  // Nothing can be sent yet: the next question can still be written.
   isBlocked: boolean
+  // Nothing can be written either.
+  isDisabled: boolean
+  placeholder: string
   onAsk: (question: string) => void
 }
 
-export function QuestionForm({ isBlocked, onAsk }: QuestionFormProps) {
+export function QuestionForm({
+  isBlocked,
+  isDisabled,
+  placeholder,
+  onAsk,
+}: QuestionFormProps) {
   const { formState, handleSubmit, register, reset } = useForm<QuestionValues>({
     resolver: zodResolver(questionSchema),
     defaultValues: { question: '' },
@@ -49,8 +57,9 @@ export function QuestionForm({ isBlocked, onAsk }: QuestionFormProps) {
     >
       <Textarea
         aria-label="Votre question"
-        placeholder="Posez une question sur vos documents…"
+        placeholder={placeholder}
         rows={1}
+        disabled={isDisabled}
         onKeyDown={sendOnEnter}
         className="max-h-40 min-h-9 resize-none border-0 bg-transparent py-1.5 placeholder:truncate focus-visible:ring-0"
         {...register('question')}

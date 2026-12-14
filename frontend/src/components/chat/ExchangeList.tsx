@@ -5,9 +5,11 @@ import { useFollowScroll } from '@/hooks/useFollowScroll'
 
 interface ExchangeListProps {
   exchanges: Exchange[]
+  // Missing when no question can be sent.
+  onRetry?: (exchange: Exchange) => void
 }
 
-export function ExchangeList({ exchanges }: ExchangeListProps) {
+export function ExchangeList({ exchanges, onRetry }: ExchangeListProps) {
   const { listRef, contentRef, onScroll } = useFollowScroll(exchanges.length)
 
   return (
@@ -22,7 +24,11 @@ export function ExchangeList({ exchanges }: ExchangeListProps) {
       >
         <ol className="flex flex-col gap-7">
           {map(exchanges, (exchange) => (
-            <ExchangeItem key={exchange.id} exchange={exchange} />
+            <ExchangeItem
+              key={exchange.id}
+              exchange={exchange}
+              onRetry={onRetry && (() => onRetry(exchange))}
+            />
           ))}
         </ol>
       </div>

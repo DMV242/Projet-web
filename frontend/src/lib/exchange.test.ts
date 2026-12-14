@@ -1,6 +1,13 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { isRunning, receiveEvent, startExchange } from './exchange.ts'
+import { ApiError } from '../api/error.ts'
+import { httpStatus } from '../api/httpStatus.ts'
+import {
+  getFailure,
+  isRunning,
+  receiveEvent,
+  startExchange,
+} from './exchange.ts'
 
 const source = {
   number: 1,
@@ -30,4 +37,30 @@ test('a new question waits for the end of the answer', () => {
   assert.equal(isRunning({ ...asked, status: 'writing' }), true)
   assert.equal(isRunning({ ...asked, status: 'stopped' }), false)
   assert.equal(isRunning({ ...asked, status: 'failed' }), false)
+})
+
+test('a question without answer in the documents says so', () => {
+  const asked = startExchange('Et le congélateur ?')
+
+  assert.equal(receiveEvent(asked, { type: 'not_found' }).status, 'not_found')
+})
+
+test('technical reasons share one status, missing credits have their own', () => {
+  const noCredits = new ApiError(httpStatus.paymentRequired, {
+    message: 'No credits left.',
+    code: 'credits_exhausted',
+  })
+
+  assert.equal(getFailure(noCredits, false), 'no_credits')
+  assert.equal(
+    getFailure(new ApiError(httpStatus.tooManyRequests, undefined), false),
+    'failed',
+  )
+  assert.equal(
+    getFailure(new ApiError(httpStatus.badGateway, undefined), false),
+    'failed',
+  )
+  assert.equal(getFailure(new TypeError('network'), false), 'failed')
+  assert.equal(getFailure(new SyntaxError('invalid answer'), false), 'failed')
+  assert.equal(getFailure(new Error('aborted'), true), 'stopped')
 })
