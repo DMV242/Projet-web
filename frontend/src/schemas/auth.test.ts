@@ -2,7 +2,12 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { map } from 'lodash-es'
 import type { z } from 'zod'
-import { loginSchema, registerSchema, resetPasswordSchema } from './auth.ts'
+import {
+  acceptInvitationSchema,
+  loginSchema,
+  registerSchema,
+  resetPasswordSchema,
+} from './auth.ts'
 
 const registration = {
   organization_name: 'Boulangerie Martin',
@@ -62,5 +67,23 @@ test('a reset needs the same password twice', () => {
       password_confirmation: 'motdepasse13',
     }),
     ['password_confirmation'],
+  )
+})
+
+test('joining a team needs a name and the same password twice', () => {
+  const values = {
+    name: 'David Moreau',
+    password: 'motdepasse12',
+    password_confirmation: 'motdepasse12',
+  }
+
+  assert.deepEqual(invalidFields(acceptInvitationSchema, values), [])
+  assert.deepEqual(
+    invalidFields(acceptInvitationSchema, {
+      ...values,
+      name: ' ',
+      password_confirmation: 'other',
+    }),
+    ['name', 'password_confirmation'],
   )
 })

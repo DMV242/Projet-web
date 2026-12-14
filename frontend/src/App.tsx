@@ -7,6 +7,7 @@ import { SecurityPage } from '@/pages/account/security/SecurityPage'
 import { TwoFactorSetupPage } from '@/pages/account/security/TwoFactorSetupPage'
 import { EmailSentPage } from '@/pages/auth/email/EmailSentPage'
 import { VerifyEmailPage } from '@/pages/auth/email/VerifyEmailPage'
+import { InvitationPage } from '@/pages/auth/invitation/InvitationPage'
 import { LoginPage } from '@/pages/auth/login/LoginPage'
 import { ForgotPasswordPage } from '@/pages/auth/password/ForgotPasswordPage'
 import { ResetPasswordPage } from '@/pages/auth/password/ResetPasswordPage'
@@ -14,6 +15,7 @@ import { RegisterPage } from '@/pages/auth/register/RegisterPage'
 import { TwoFactorPage } from '@/pages/auth/two-factor/TwoFactorPage'
 import { NotFoundPage } from '@/pages/errors/NotFoundPage'
 import { HomePage } from '@/pages/HomePage'
+import { InvitationsPage } from '@/pages/members/InvitationsPage'
 import { MemberPage } from '@/pages/members/MemberPage'
 import { MembersPage } from '@/pages/members/MembersPage'
 import { paths } from '@/paths'
@@ -33,6 +35,7 @@ export function App() {
       </Route>
       <Route path={paths.verifyEmail} element={<VerifyEmailPage />} />
       <Route path={paths.resetPassword} element={<ResetPasswordPage />} />
+      <Route path={paths.acceptInvitation} element={<InvitationPage />} />
 
       {/* Connected pages. Their rights are in navigation.ts. */}
       <Route element={<RequireSession />}>
@@ -50,6 +53,7 @@ export function App() {
               />
             </Route>
             <Route path={paths.members} element={<MembersPage />} />
+            <Route path={paths.invitations} element={<InvitationsPage />} />
             <Route path={paths.member} element={<MemberPage />} />
             <Route path="*" element={<NotFoundPage />} />
           </Route>
