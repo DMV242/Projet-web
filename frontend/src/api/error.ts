@@ -7,6 +7,8 @@ const bodySchema = z.object({
   code: z.string().optional(),
   // Seconds to wait after too many attempts.
   retry_after: z.number().optional(),
+  // Codes the user can still try during a login.
+  remaining_attempts: z.number().optional(),
   // Messages of each invalid field.
   errors: z.record(z.string(), z.array(z.string())).optional(),
 })
@@ -16,6 +18,7 @@ export class ApiError extends Error {
   readonly status: number
   readonly code?: string
   readonly retryAfter?: number
+  readonly remainingAttempts?: number
   readonly fieldErrors: Record<string, string[]>
 
   constructor(status: number, body: unknown) {
@@ -25,6 +28,7 @@ export class ApiError extends Error {
     this.status = status
     this.code = details?.code
     this.retryAfter = details?.retry_after
+    this.remainingAttempts = details?.remaining_attempts
     this.fieldErrors = details?.errors ?? {}
   }
 

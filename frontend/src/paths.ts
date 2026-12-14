@@ -1,6 +1,7 @@
 export const paths = {
   home: '/',
   login: '/connexion',
+  twoFactor: '/connexion/verification',
   register: '/inscription',
   emailSent: '/inscription/confirmation',
   forgotPassword: '/mot-de-passe-oublie',

@@ -8,6 +8,7 @@ import { LoginPage } from '@/pages/auth/login/LoginPage'
 import { ForgotPasswordPage } from '@/pages/auth/password/ForgotPasswordPage'
 import { ResetPasswordPage } from '@/pages/auth/password/ResetPasswordPage'
 import { RegisterPage } from '@/pages/auth/register/RegisterPage'
+import { TwoFactorPage } from '@/pages/auth/two-factor/TwoFactorPage'
 import { NotFoundPage } from '@/pages/errors/NotFoundPage'
 import { HomePage } from '@/pages/HomePage'
 import { paths } from '@/paths'
@@ -19,6 +20,7 @@ export function App() {
     <Routes>
       <Route element={<GuestOnly />}>
         <Route path={paths.login} element={<LoginPage />} />
+        <Route path={paths.twoFactor} element={<TwoFactorPage />} />
         <Route path={paths.register} element={<RegisterPage />} />
         <Route path={paths.emailSent} element={<EmailSentPage />} />
         <Route path={paths.forgotPassword} element={<ForgotPasswordPage />} />
