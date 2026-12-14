@@ -1,5 +1,7 @@
 import { Route, Routes } from 'react-router'
 import { AppLayout } from '@/components/layout/AppLayout'
+import { AccountLayout } from '@/pages/account/AccountLayout'
+import { ProfilePage } from '@/pages/account/ProfilePage'
 import { EmailSentPage } from '@/pages/auth/email/EmailSentPage'
 import { VerifyEmailPage } from '@/pages/auth/email/VerifyEmailPage'
 import { LoginPage } from '@/pages/auth/login/LoginPage'
@@ -28,6 +30,9 @@ export function App() {
       <Route element={<RequireSession />}>
         <Route element={<AppLayout />}>
           <Route path={paths.home} element={<HomePage />} />
+          <Route element={<AccountLayout />}>
+            <Route path={paths.profile} element={<ProfilePage />} />
+          </Route>
           <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Route>
