@@ -17,6 +17,7 @@ import { ResetPasswordPage } from '@/pages/auth/password/ResetPasswordPage'
 import { RegisterPage } from '@/pages/auth/register/RegisterPage'
 import { TwoFactorPage } from '@/pages/auth/two-factor/TwoFactorPage'
 import { ChatPage } from '@/pages/chat/ChatPage'
+import { CreditsPage } from '@/pages/credits/CreditsPage'
 import { CompanyDocumentsPage } from '@/pages/documents/CompanyDocumentsPage'
 import { DocumentPage } from '@/pages/documents/DocumentPage'
 import { MyDocumentsPage } from '@/pages/documents/MyDocumentsPage'
@@ -81,6 +82,7 @@ export function App() {
             <Route path={paths.members} element={<MembersPage />} />
             <Route path={paths.invitations} element={<InvitationsPage />} />
             <Route path={paths.member} element={<MemberPage />} />
+            <Route path={paths.credits} element={<CreditsPage />} />
             <Route path={paths.activity} element={<ActivityPage />} />
             <Route path={paths.settings} element={<SettingsPage />} />
             <Route path={paths.organizations} element={<OrganizationsPage />} />

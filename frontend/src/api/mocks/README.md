@@ -32,3 +32,13 @@ Chaque utilisateur a son entreprise d'exemple, jusqu'à la fermeture de l'onglet
 | `sessionStorage.setItem('nexora.mocks.documents.1', '[]')` | Listes vides |
 | `sessionStorage.setItem('nexora.mocks.documents.1', 'panne')` | Erreur de chargement |
 | `sessionStorage.removeItem('nexora.mocks.documents.1')` | Retour aux exemples |
+
+## Voir chaque cas des crédits
+
+Chaque entreprise a son compte d'exemple, jusqu'à la fermeture de l'onglet. Chaque réponse du chat s'ajoute à la consommation du jour. Avec l'identifiant de l'entreprise à la place de `1` :
+
+| Commande | Cas |
+|----------|-----|
+| `sessionStorage.setItem('nexora.mocks.credits.1', '{"balance":0,"usages":[],"purchases":[]}')` | Compte neuf |
+| `sessionStorage.setItem('nexora.mocks.credits.1', 'panne')` | Erreur de chargement |
+| `sessionStorage.removeItem('nexora.mocks.credits.1')` | Retour à l'exemple |

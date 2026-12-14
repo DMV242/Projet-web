@@ -1,10 +1,12 @@
 import { map } from 'lodash-es'
 import { Logo } from '@/components/Logo'
+import { CreditCard } from '@/components/layout/CreditCard'
 import { InitialsTile } from '@/components/layout/InitialsTile'
 import { SidebarLink } from '@/components/layout/SidebarLink'
 import {
   Sidebar,
   SidebarContent,
+  SidebarFooter,
   SidebarGroup,
   SidebarGroupLabel,
   SidebarHeader,
@@ -70,6 +72,11 @@ export function AppSidebar() {
           ))}
         </nav>
       </SidebarContent>
+      {user.organization && (
+        <SidebarFooter className="p-3 group-data-[collapsible=icon]:hidden">
+          <CreditCard />
+        </SidebarFooter>
+      )}
     </Sidebar>
   )
 }

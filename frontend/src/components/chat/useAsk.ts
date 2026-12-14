@@ -12,7 +12,7 @@ import {
   conversationsKey,
   getConversationKey,
 } from '@/api/mocks/useConversations'
-import { creditBalanceKey } from '@/api/mocks/useCreditBalance'
+import { creditsKey } from '@/api/mocks/useCredits'
 import { getFailure, receiveEvent, startExchange } from '@/lib/exchange'
 import { getConversationPath } from '@/paths'
 import { useCurrentUser } from '@/session/useCurrentUser'
@@ -43,7 +43,7 @@ function showConversation(client: QueryClient, conversation: Conversation) {
 export function useAsk(conversation: Conversation | undefined) {
   const client = useQueryClient()
   const navigate = useNavigate()
-  const { id: userId, organization } = useCurrentUser()
+  const user = useCurrentUser()
 
   return async (question: string, retriedId?: string) => {
     const exchange = startExchange(question)
@@ -58,7 +58,7 @@ export function useAsk(conversation: Conversation | undefined) {
       // Empty after a logout: the answer is lost, like the rest of the session.
       const current = client.getQueryData<Conversation>(key)
       if (current) {
-        saveConversation(userId, current)
+        saveConversation(user.id, current)
       }
     }
     const update = (change: (current: Exchange) => Exchange) =>
@@ -86,11 +86,7 @@ export function useAsk(conversation: Conversation | undefined) {
     controllers.set(exchange.id, controller)
 
     try {
-      const answer = askAssistant(
-        organization?.id ?? 0,
-        question,
-        controller.signal,
-      )
+      const answer = askAssistant(user, question, controller.signal)
 
       for await (const event of answer) {
         update((current) => receiveEvent(current, event))
@@ -101,7 +97,7 @@ export function useAsk(conversation: Conversation | undefined) {
     } finally {
       controllers.delete(exchange.id)
       save()
-      client.invalidateQueries({ queryKey: creditBalanceKey })
+      client.invalidateQueries({ queryKey: creditsKey })
     }
   }
 }
