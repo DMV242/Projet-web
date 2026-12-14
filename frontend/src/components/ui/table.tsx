@@ -1,5 +1,6 @@
 import * as React from "react"
 import { cn } from "cn"
+import { motion } from "framer-motion"
 
 function Table({ className, ...props }: React.ComponentProps<"table">) {
   return (
@@ -21,11 +22,13 @@ function TableBody({ className, ...props }: React.ComponentProps<"tbody">) {
   return <tbody data-slot="table-body" className={className} {...props} />
 }
 
-function TableRow({ className, ...props }: React.ComponentProps<"tr">) {
+function TableRow({ className, ...props }: React.ComponentProps<typeof motion.tr>) {
   return (
-    <tr
+    <motion.tr
       data-slot="table-row"
-      className={cn("border-b border-zinc-100", className)}
+      // Only inside an AnimatePresence.
+      exit={{ opacity: 0, pointerEvents: "none" }}
+      className={cn("animate-appear border-b border-zinc-100", className)}
       {...props}
     />
   )

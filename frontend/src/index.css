@@ -134,3 +134,71 @@
     @apply font-sans;
     }
 }
+
+/* Every movement of the app. motion.test.ts keeps them short. */
+@theme {
+    /* A page, a message or an alert. */
+    --animate-arrive: arrive 240ms cubic-bezier(0.16, 1, 0.3, 1);
+    /* A line of a table, or a word that changes in place. */
+    --animate-appear: appear 200ms ease-out;
+    /* A number, at its arrival and at each change. */
+    --animate-value: value 300ms cubic-bezier(0.16, 1, 0.3, 1);
+    /* A bar of a chart. */
+    --animate-grow: grow 500ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+    --animate-gauge: gauge 600ms cubic-bezier(0.16, 1, 0.3, 1);
+
+    @keyframes arrive {
+        from {
+            opacity: 0;
+            transform: translateY(6px);
+        }
+    }
+
+    @keyframes appear {
+        from {
+            opacity: 0;
+        }
+    }
+
+    @keyframes value {
+        from {
+            opacity: 0;
+            transform: translateY(40%);
+        }
+    }
+
+    @keyframes grow {
+        from {
+            transform: scaleY(0);
+        }
+    }
+
+    /* Ends at the value, which is the transform of the element. */
+    @keyframes gauge {
+        from {
+            transform: translateX(-100%);
+        }
+    }
+}
+
+/* Spinners and skeletons stay: they fade in place, and say that a wait goes on. */
+@media (prefers-reduced-motion: reduce) {
+    :root {
+        --animate-arrive: none;
+        --animate-appear: none;
+        --animate-value: none;
+        --animate-grow: none;
+        --animate-gauge: none;
+    }
+
+    *,
+    ::before,
+    ::after {
+        transition-duration: 0.01ms !important;
+    }
+
+    /* Dialogs, menus and tooltips. Not "none": they wait for the end to close. */
+    [data-state] {
+        animation-duration: 0.01ms !important;
+    }
+}

@@ -28,7 +28,10 @@ export function StatCard({
         <Icon aria-hidden className="size-4 shrink-0 text-primary" />
       </div>
       <div className="flex flex-wrap items-center gap-2.5">
-        <p className="font-semibold text-[26px] leading-tight tracking-[-0.025em]">
+        <p
+          key={value}
+          className="animate-value font-semibold text-[26px] leading-tight tracking-[-0.025em]"
+        >
           {value}
         </p>
         {badge}

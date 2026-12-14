@@ -1,6 +1,7 @@
 import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
+import { motion } from "framer-motion"
 import { Slot } from "radix-ui"
 
 import { useIsMobile } from "@/hooks/use-mobile"
@@ -154,7 +155,11 @@ function Sidebar({
   children,
   dir,
   ...props
-}: React.ComponentProps<"div"> & {
+}: Omit<
+  React.ComponentProps<"div">,
+  // Framer Motion has its own events with these names.
+  "onAnimationStart" | "onDrag" | "onDragStart" | "onDragEnd"
+> & {
   side?: "left" | "right"
   variant?: "sidebar" | "floating" | "inset"
   collapsible?: "offcanvas" | "icon" | "none"
@@ -223,7 +228,9 @@ function Sidebar({
             : "group-data-[collapsible=icon]:w-(--sidebar-width-icon)"
         )}
       />
-      <div
+      <motion.div
+        // Fixed: what slides inside must ignore the scroll of the page.
+        layoutScroll
         data-slot="sidebar-container"
         data-side={side}
         className={cn(
@@ -243,7 +250,7 @@ function Sidebar({
         >
           {children}
         </div>
-      </div>
+      </motion.div>
     </div>
   )
 }

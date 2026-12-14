@@ -1,3 +1,4 @@
+import { AnimatePresence } from 'framer-motion'
 import { map } from 'lodash-es'
 import { useDocumentSharing } from '@/api/mocks/useDocumentSharing'
 import { AccessBadge } from '@/components/documents/AccessBadge'
@@ -38,13 +39,15 @@ export function SharePanel({ documentId }: SharePanelProps) {
           <PersonRow person={owner} note="(vous)">
             <AccessBadge access="owner" />
           </PersonRow>
-          {map(shares, (share) => (
-            <ShareRow
-              key={share.person.id}
-              documentId={documentId}
-              share={share}
-            />
-          ))}
+          <AnimatePresence initial={false}>
+            {map(shares, (share) => (
+              <ShareRow
+                key={share.person.id}
+                documentId={documentId}
+                share={share}
+              />
+            ))}
+          </AnimatePresence>
         </ul>
       </div>
     </>

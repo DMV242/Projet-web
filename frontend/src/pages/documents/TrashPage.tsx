@@ -1,3 +1,4 @@
+import { AnimatePresence } from 'framer-motion'
 import { map } from 'lodash-es'
 import { Trash2 } from 'lucide-react'
 import { useTrash } from '@/api/mocks/useDocuments'
@@ -56,9 +57,11 @@ export function TrashPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {map(documents, (document) => (
-                <TrashRow key={document.id} document={document} />
-              ))}
+              <AnimatePresence initial={false}>
+                {map(documents, (document) => (
+                  <TrashRow key={document.id} document={document} />
+                ))}
+              </AnimatePresence>
             </TableBody>
           </Table>
         )}

@@ -12,7 +12,11 @@ interface AnalysisStatusProps {
 /** Tells if the assistant can use the document, or why not. */
 export function AnalysisStatus({ analysis }: AnalysisStatusProps) {
   if (analysis.status === 'done') {
-    return <Badge variant="success">Analysé</Badge>
+    return (
+      <Badge variant="success" className="animate-appear">
+        Analysé
+      </Badge>
+    )
   }
 
   const isRunning = analysis.status === 'running'

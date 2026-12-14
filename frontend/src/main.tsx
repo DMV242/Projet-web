@@ -1,4 +1,5 @@
 import { QueryClientProvider } from '@tanstack/react-query'
+import { MotionConfig } from 'framer-motion'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router'
@@ -16,7 +17,13 @@ createRoot(root).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
       <BrowserRouter>
-        <App />
+        {/* The device decides: with "reduce motion", nothing slides. */}
+        <MotionConfig
+          reducedMotion="user"
+          transition={{ duration: 0.2, ease: 'easeOut' }}
+        >
+          <App />
+        </MotionConfig>
       </BrowserRouter>
     </QueryClientProvider>
   </StrictMode>,

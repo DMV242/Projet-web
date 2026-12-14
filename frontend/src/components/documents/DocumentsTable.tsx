@@ -1,3 +1,4 @@
+import { AnimatePresence } from 'framer-motion'
 import { map } from 'lodash-es'
 import { generatePath, Link } from 'react-router'
 import type { DocumentResource } from '@/api/mocks/document'
@@ -50,45 +51,47 @@ export function DocumentsTable({
         </TableRow>
       </TableHeader>
       <TableBody>
-        {map(documents, (document) => (
-          <TableRow key={document.id}>
-            <TableCell>
-              <div className="flex items-center gap-2.5 font-medium">
-                <FormatTile format={document.format} />
-                <Link
-                  to={generatePath(paths.document, {
-                    documentId: String(document.id),
-                  })}
-                  className="break-all rounded-sm outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/25"
-                >
-                  {document.title}
-                </Link>
-              </div>
-            </TableCell>
-            {isShared && (
-              <>
-                <TableCell>{document.owner.name}</TableCell>
-                <TableCell>
-                  <AccessBadge access={document.access} />
-                </TableCell>
-              </>
-            )}
-            <TableCell className="whitespace-nowrap text-muted-foreground">
-              {formatDate(document.created_at)}
-            </TableCell>
-            <TableCell className="whitespace-nowrap text-muted-foreground">
-              {formatSize(document.size)}
-            </TableCell>
-            <TableCell>
-              <AnalysisStatus analysis={document.analysis} />
-            </TableCell>
-            {hasActions && (
+        <AnimatePresence initial={false}>
+          {map(documents, (document) => (
+            <TableRow key={document.id}>
               <TableCell>
-                <DocumentActions document={document} />
+                <div className="flex items-center gap-2.5 font-medium">
+                  <FormatTile format={document.format} />
+                  <Link
+                    to={generatePath(paths.document, {
+                      documentId: String(document.id),
+                    })}
+                    className="break-all rounded-sm outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/25"
+                  >
+                    {document.title}
+                  </Link>
+                </div>
               </TableCell>
-            )}
-          </TableRow>
-        ))}
+              {isShared && (
+                <>
+                  <TableCell>{document.owner.name}</TableCell>
+                  <TableCell>
+                    <AccessBadge access={document.access} />
+                  </TableCell>
+                </>
+              )}
+              <TableCell className="whitespace-nowrap text-muted-foreground">
+                {formatDate(document.created_at)}
+              </TableCell>
+              <TableCell className="whitespace-nowrap text-muted-foreground">
+                {formatSize(document.size)}
+              </TableCell>
+              <TableCell>
+                <AnalysisStatus analysis={document.analysis} />
+              </TableCell>
+              {hasActions && (
+                <TableCell>
+                  <DocumentActions document={document} />
+                </TableCell>
+              )}
+            </TableRow>
+          ))}
+        </AnimatePresence>
       </TableBody>
     </Table>
   )

@@ -48,10 +48,11 @@ export function UsageChart({ days }: UsageChartProps) {
           </p>
         )}
         <div className="relative flex h-full gap-0.5">
-          {map(days, (day) => (
+          {map(days, (day, index) => (
             <UsageBar
               key={day.date}
               day={day}
+              index={index}
               height={(day.credits / top) * PERCENT}
               isToday={day === today}
               hasLabel={day === today || day === highest}

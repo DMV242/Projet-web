@@ -18,7 +18,7 @@ export function PackChoice({
   return (
     <Label
       htmlFor={id}
-      className="flex cursor-pointer items-center gap-3 rounded-xl border p-3.5 font-normal transition-colors hover:border-zinc-300 has-data-[state=checked]:border-brand has-data-[state=checked]:bg-orange-50/40 has-data-[state=checked]:ring-3 has-data-[state=checked]:ring-orange-100"
+      className="flex cursor-pointer items-center gap-3 rounded-xl border p-3.5 font-normal transition-[color,background-color,border-color,box-shadow,scale] hover:border-zinc-300 hover:shadow-xs active:scale-[0.99] has-data-[state=checked]:border-brand has-data-[state=checked]:bg-orange-50/40 has-data-[state=checked]:ring-3 has-data-[state=checked]:ring-orange-100"
     >
       <RadioGroupItem id={id} value={String(credits)} />
       <span className="min-w-0 flex-1">

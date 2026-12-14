@@ -10,6 +10,7 @@ export function AccountTabs() {
   return (
     <>
       <nav
+        data-slot="page-frame"
         aria-label="Mon compte"
         className="inline-flex gap-0.5 self-start rounded-[10px] bg-zinc-200/50 p-[3px]"
       >

@@ -12,7 +12,7 @@ export function CreditsExhausted() {
   return (
     <div
       role="status"
-      className={`mb-3 flex flex-col items-start gap-2 rounded-xl p-[18px] text-white ${DARK_BACKGROUND}`}
+      className={`mb-3 flex animate-arrive flex-col items-start gap-2 rounded-xl p-[18px] text-white ${DARK_BACKGROUND}`}
     >
       <p className="font-semibold text-[15px]">Vos crédits sont épuisés</p>
       <p className="text-[13px] text-zinc-300 leading-normal">

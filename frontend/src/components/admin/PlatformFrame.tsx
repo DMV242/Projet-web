@@ -15,7 +15,10 @@ export function PlatformFrame({ children }: PlatformFrameProps) {
         title="Entreprises"
         description="Accès des entreprises et de leurs utilisateurs. Leurs documents restent privés."
       />
-      <section className="rounded-[14px] border bg-card px-4 pt-3.5 pb-1.5 shadow-xs">
+      <section
+        data-slot="page-frame"
+        className="rounded-[14px] border bg-card px-4 pt-3.5 pb-1.5 shadow-xs"
+      >
         <nav
           aria-label="Entreprises et utilisateurs"
           className="mb-2 inline-flex gap-0.5 rounded-[10px] bg-zinc-100 p-[3px]"

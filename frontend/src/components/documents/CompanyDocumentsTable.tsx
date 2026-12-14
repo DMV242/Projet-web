@@ -1,3 +1,4 @@
+import { AnimatePresence } from 'framer-motion'
 import { map } from 'lodash-es'
 import type { DocumentSummary } from '@/api/mocks/document'
 import { TrashButton } from '@/components/documents/trash/TrashButton'
@@ -31,27 +32,29 @@ export function CompanyDocumentsTable({
         </TableRow>
       </TableHeader>
       <TableBody>
-        {map(documents, (document) => (
-          <TableRow key={document.id}>
-            <TableCell className="break-all font-medium">
-              {document.title}
-            </TableCell>
-            <TableCell className="text-muted-foreground">
-              {document.owner.name}
-            </TableCell>
-            <TableCell className="whitespace-nowrap text-muted-foreground">
-              {formatDate(document.created_at)}
-            </TableCell>
-            <TableCell className="whitespace-nowrap text-muted-foreground">
-              {formatSize(document.size)}
-            </TableCell>
-            <TableCell>
-              <div className="flex justify-end">
-                <TrashButton document={document} />
-              </div>
-            </TableCell>
-          </TableRow>
-        ))}
+        <AnimatePresence initial={false}>
+          {map(documents, (document) => (
+            <TableRow key={document.id}>
+              <TableCell className="break-all font-medium">
+                {document.title}
+              </TableCell>
+              <TableCell className="text-muted-foreground">
+                {document.owner.name}
+              </TableCell>
+              <TableCell className="whitespace-nowrap text-muted-foreground">
+                {formatDate(document.created_at)}
+              </TableCell>
+              <TableCell className="whitespace-nowrap text-muted-foreground">
+                {formatSize(document.size)}
+              </TableCell>
+              <TableCell>
+                <div className="flex justify-end">
+                  <TrashButton document={document} />
+                </div>
+              </TableCell>
+            </TableRow>
+          ))}
+        </AnimatePresence>
       </TableBody>
     </Table>
   )

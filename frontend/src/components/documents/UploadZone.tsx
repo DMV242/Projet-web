@@ -49,7 +49,12 @@ export function UploadZone() {
           isOver && 'border-brand bg-orange-100',
         )}
       >
-        <span className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-orange-200 bg-card text-primary">
+        <span
+          className={cn(
+            'flex size-11 shrink-0 items-center justify-center rounded-xl border border-orange-200 bg-card text-primary transition-transform',
+            isOver && '-translate-y-1',
+          )}
+        >
           <Upload aria-hidden className="size-5" />
         </span>
         <div className="min-w-0 flex-[1_1_180px]">

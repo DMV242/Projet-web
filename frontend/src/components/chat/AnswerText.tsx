@@ -22,7 +22,7 @@ export function AnswerText({ exchangeId, answer }: AnswerTextProps) {
               key={index}
               href={`#${getSourceId(exchangeId, value)}`}
               aria-label={`Source ${value}`}
-              className="inline-flex h-[18px] items-center rounded-md bg-orange-50 px-[5px] font-medium text-primary text-xs hover:bg-orange-100"
+              className="inline-flex h-[18px] items-center rounded-md bg-orange-50 px-[5px] font-medium text-primary text-xs transition-colors hover:bg-orange-100"
             >
               {value}
             </a>

@@ -67,7 +67,12 @@ export function UsageCard({ usage: { days, members } }: UsageCardProps) {
           </ToggleGroup>
         </div>
       </div>
-      {isTable ? <UsageTable days={shown} /> : <UsageChart days={shown} />}
+      {isTable ? (
+        <UsageTable days={shown} />
+      ) : (
+        // Another period is another chart: its bars rise again.
+        <UsageChart key={period} days={shown} />
+      )}
       <div className="border-zinc-100 border-t pt-3">
         <h3 className="font-medium text-[13px] text-muted-foreground">
           Par membre, ce mois
