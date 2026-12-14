@@ -1,0 +1,99 @@
+import { zodResolver } from '@hookform/resolvers/zod'
+import { useEffect } from 'react'
+import { Controller, useForm } from 'react-hook-form'
+import { useLocation, useNavigate } from 'react-router'
+import { useLogin } from '@/api/generated'
+import { AuthLayout } from '@/components/auth/AuthLayout'
+import { LoginAlert } from '@/components/auth/LoginAlert'
+import { FormField } from '@/components/FormField'
+import { Button } from '@/components/ui/button'
+import { Checkbox } from '@/components/ui/checkbox'
+import { Label } from '@/components/ui/label'
+import { getLoginFailure } from '@/pages/auth/login/loginFailure'
+import { type LoginValues, loginSchema } from '@/schemas/auth'
+import { getReturnTo } from '@/session/returnTo'
+import { useSession } from '@/session/useSession'
+
+const ONE_SECOND_MS = 1000
+
+export function LoginPage() {
+  const navigate = useNavigate()
+  const location = useLocation()
+  const session = useSession()
+  const { mutate, error, isPending, reset } = useLogin()
+  const { control, formState, handleSubmit, register } = useForm<LoginValues>({
+    resolver: zodResolver(loginSchema),
+    defaultValues: { email: '', password: '', remember: true },
+  })
+  const failure = error ? getLoginFailure(error) : undefined
+  const waitSeconds =
+    failure?.reason === 'too_many_attempts' ? failure.retryInSeconds : undefined
+
+  // The button works again once the API accepts new attempts.
+  useEffect(() => {
+    if (waitSeconds === undefined) {
+      return
+    }
+    const timer = setTimeout(reset, waitSeconds * ONE_SECOND_MS)
+    return () => clearTimeout(timer)
+  }, [waitSeconds, reset])
+
+  const submit = ({ remember, ...data }: LoginValues) =>
+    mutate(
+      { data },
+      {
+        onSuccess: (login) => {
+          session.open(login, remember)
+          navigate(getReturnTo(location.state), { replace: true })
+        },
+      },
+    )
+
+  return (
+    <AuthLayout
+      title="Connexion"
+      description="Content de vous revoir. Entrez vos identifiants."
+    >
+      <form
+        noValidate
+        onSubmit={handleSubmit(submit)}
+        className="flex flex-col gap-4"
+      >
+        {failure && <LoginAlert failure={failure} />}
+        <FormField
+          label="Adresse e-mail"
+          type="email"
+          autoComplete="username"
+          error={formState.errors.email?.message}
+          {...register('email')}
+        />
+        <FormField
+          label="Mot de passe"
+          type="password"
+          autoComplete="current-password"
+          error={formState.errors.password?.message}
+          invalid={failure?.reason === 'invalid_credentials'}
+          {...register('password')}
+        />
+        <Controller
+          control={control}
+          name="remember"
+          render={({ field: { value, onChange, ...field } }) => (
+            <Label className="font-normal">
+              <Checkbox checked={value} onCheckedChange={onChange} {...field} />
+              Rester connecté
+            </Label>
+          )}
+        />
+        <Button
+          type="submit"
+          size="lg"
+          className="w-full"
+          disabled={isPending || waitSeconds !== undefined}
+        >
+          Se connecter
+        </Button>
+      </form>
+    </AuthLayout>
+  )
+}
