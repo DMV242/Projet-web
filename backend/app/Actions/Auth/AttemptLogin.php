@@ -31,7 +31,7 @@ class AttemptLogin
             throw $this->invalidCredentials();
         }
 
-        $this->access->ensureActive($user);
+        $this->access->ensureCanLogIn($user);
 
         return $user;
     }

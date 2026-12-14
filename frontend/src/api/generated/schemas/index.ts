@@ -6,12 +6,22 @@
  */
 
 export * from './authenticationExceptionResponse.zod';
+export * from './emailRequest.zod';
+export * from './emailResend202.zod';
+export * from './emailResend429.zod';
+export * from './emailResendBody.zod';
+export * from './emailVerify429.zod';
+export * from './emailVerifyBody.zod';
 export * from './health200.zod';
 export * from './login200.zod';
 export * from './login429.zod';
 export * from './loginBody.zod';
 export * from './loginRequest.zod';
 export * from './permission.zod';
+export * from './register429.zod';
+export * from './registerBody.zod';
+export * from './registerRequest.zod';
 export * from './role.zod';
+export * from './tokenRequest.zod';
 export * from './userResource.zod';
 export * from './validationExceptionResponse.zod';
