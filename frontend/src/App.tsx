@@ -1,5 +1,7 @@
-import { Navigate, Route, Routes } from 'react-router'
+import { Route, Routes } from 'react-router'
+import { AppLayout } from '@/components/layout/AppLayout'
 import { LoginPage } from '@/pages/auth/login/LoginPage'
+import { NotFoundPage } from '@/pages/errors/NotFoundPage'
 import { HomePage } from '@/pages/HomePage'
 import { paths } from '@/paths'
 import { GuestOnly } from '@/session/GuestOnly'
@@ -12,11 +14,13 @@ export function App() {
         <Route path={paths.login} element={<LoginPage />} />
       </Route>
 
+      {/* Connected pages. Their rights are in navigation.ts. */}
       <Route element={<RequireSession />}>
-        <Route path={paths.home} element={<HomePage />} />
+        <Route element={<AppLayout />}>
+          <Route path={paths.home} element={<HomePage />} />
+          <Route path="*" element={<NotFoundPage />} />
+        </Route>
       </Route>
-
-      <Route path="*" element={<Navigate to={paths.home} replace />} />
     </Routes>
   )
 }

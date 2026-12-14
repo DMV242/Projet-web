@@ -63,6 +63,8 @@ Les hooks générés envoient le token tout seuls. Une page connectée lit l'uti
 const user = useCurrentUser()
 ```
 
-Place sa route sous `<RequireSession>` dans `frontend/src/App.tsx`. Si le token expire ou si le compte est désactivé, l'utilisateur revient à la connexion.
+Place sa route sous `<AppLayout>` dans `frontend/src/App.tsx` : elle reçoit le menu et la barre du haut. Le droit nécessaire se déclare dans `frontend/src/navigation.ts`, où les pages prévues ont déjà leur entrée. Sans ce droit, l'entrée disparaît du menu et la page affiche « Accès refusé ».
+
+Si le token expire ou si le compte est désactivé, l'utilisateur revient à la connexion.
 
 Une erreur de l'API est une `ApiError` : `code` donne le motif, `fieldErrors` les messages par champ.
