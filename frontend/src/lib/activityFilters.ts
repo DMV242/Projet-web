@@ -2,6 +2,7 @@ import { fromPairs, isUndefined, omitBy } from 'lodash-es'
 import { z } from 'zod'
 import { ActivityAction } from '../api/generated/schemas/activityAction.zod.ts'
 import type { ActivityLogsIndexParams } from '../api/generated/schemas/activityLogsIndexParams.zod.ts'
+import { pageSchema } from './pageParam.ts'
 
 /** Days of each period. The log itself is kept one year. */
 export const periods = { '7': 7, '30': 30, '90': 90 } as const
@@ -11,7 +12,7 @@ const schema = z.object({
   personne: z.coerce.number().int().positive().optional().catch(undefined),
   action: ActivityAction.optional().catch(undefined),
   periode: z.enum(['7', '30', '90']).optional().catch(undefined),
-  page: z.coerce.number().int().positive().catch(1),
+  page: pageSchema,
 })
 
 export type ActivityFilters = z.infer<typeof schema>

@@ -4,26 +4,20 @@ import { useSearchParams } from 'react-router'
 import { useActivityLogsIndex } from '@/api/generated'
 import { ActivityFilterBar } from '@/components/activity/ActivityFilterBar'
 import { ActivityTable } from '@/components/activity/ActivityTable'
-import { LoadError } from '@/components/LoadError'
 import { PageHeader } from '@/components/PageHeader'
-import { Pagination } from '@/components/Pagination'
-import { TableEmpty } from '@/components/TableEmpty'
-import { TableSkeleton } from '@/components/TableSkeleton'
+import { PaginatedList } from '@/components/PaginatedList'
 import {
   type ActivityFilters,
   getActivityParams,
   readActivityFilters,
 } from '@/lib/activityFilters'
-import { cn } from '@/lib/utils'
 
 export function ActivityPage() {
   const [search, setSearch] = useSearchParams()
   const filters = readActivityFilters(search)
-  const { data, isError, isPlaceholderData, refetch } = useActivityLogsIndex(
-    getActivityParams(filters),
-    // The previous page stays until the next one is there.
-    { query: { placeholderData: keepPreviousData } },
-  )
+  const query = useActivityLogsIndex(getActivityParams(filters), {
+    query: { placeholderData: keepPreviousData },
+  })
 
   const change = (name: keyof ActivityFilters, value: string) =>
     setSearch((previous) => {
@@ -57,34 +51,15 @@ export function ActivityPage() {
           onChange={change}
           onReset={() => setSearch({})}
         />
-        {data && (
-          <div
-            aria-busy={isPlaceholderData}
-            className={cn(
-              'transition-opacity',
-              isPlaceholderData && 'opacity-50',
-            )}
-          >
-            <ActivityTable logs={data.data} />
-          </div>
-        )}
-        {data &&
-          (data.data.length > 0 ? (
-            <Pagination
-              meta={data.meta}
-              item="événement"
-              isPending={isPlaceholderData}
-              onChange={(page) => change('page', String(page))}
-            />
-          ) : (
-            <TableEmpty>Aucun événement pour ces filtres.</TableEmpty>
-          ))}
-        {!data &&
-          (isError ? (
-            <LoadError onRetry={refetch} />
-          ) : (
-            <TableSkeleton label="Chargement du journal…" />
-          ))}
+        <PaginatedList
+          query={query}
+          item="événement"
+          loadingLabel="Chargement du journal…"
+          emptyText="Aucun événement pour ces filtres."
+          onPageChange={(page) => change('page', String(page))}
+        >
+          {(logs) => <ActivityTable logs={logs} />}
+        </PaginatedList>
       </section>
     </>
   )
