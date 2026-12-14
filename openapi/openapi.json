@@ -974,13 +974,12 @@
         "/organization": {
             "patch": {
                 "operationId": "organization.update",
-                "description": "It applies at once, to the admin too.",
-                "summary": "Impose the second factor on everyone, or stop",
+                "description": "The second factor applies at once, to the admin too.",
+                "summary": "Rename my organization, impose the second factor on everyone, or stop",
                 "tags": [
                     "Organization"
                 ],
                 "requestBody": {
-                    "required": true,
                     "content": {
                         "application/json": {
                             "schema": {
@@ -999,9 +998,6 @@
                                 }
                             }
                         }
-                    },
-                    "404": {
-                        "$ref": "#/components/responses/ModelNotFoundException"
                     },
                     "403": {
                         "$ref": "#/components/responses/AuthorizationException"
@@ -1598,6 +1594,7 @@
                     "two_factor_disabled",
                     "two_factor_reset",
                     "recovery_codes_regenerated",
+                    "organization_renamed",
                     "two_factor_imposed",
                     "two_factor_no_longer_imposed",
                     "account_disabled",
@@ -2046,13 +2043,14 @@
             "UpdateOrganizationRequest": {
                 "type": "object",
                 "properties": {
+                    "name": {
+                        "type": "string",
+                        "maxLength": 255
+                    },
                     "require_two_factor": {
                         "type": "boolean"
                     }
                 },
-                "required": [
-                    "require_two_factor"
-                ],
                 "title": "UpdateOrganizationRequest"
             },
             "UpdatePermissionsRequest": {

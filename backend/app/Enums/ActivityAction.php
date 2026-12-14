@@ -20,6 +20,7 @@ enum ActivityAction: string
     case TwoFactorDisabled = 'two_factor_disabled';
     case TwoFactorReset = 'two_factor_reset';
     case RecoveryCodesRegenerated = 'recovery_codes_regenerated';
+    case OrganizationRenamed = 'organization_renamed';
     case TwoFactorImposed = 'two_factor_imposed';
     case TwoFactorNoLongerImposed = 'two_factor_no_longer_imposed';
     case AccountDisabled = 'account_disabled';

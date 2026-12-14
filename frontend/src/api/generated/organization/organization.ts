@@ -20,7 +20,6 @@ import {
 import type {
   AuthenticationExceptionResponse,
   AuthorizationExceptionResponse,
-  ModelNotFoundExceptionResponse,
   UpdateOrganizationRequest,
   ValidationExceptionResponse
 } from '../schemas';
@@ -62,10 +61,10 @@ export const getOrganizationUpdateUrl = () => {
 }
 
 /**
- * It applies at once, to the admin too.
- * @summary Impose the second factor on everyone, or stop
+ * The second factor applies at once, to the admin too.
+ * @summary Rename my organization, impose the second factor on everyone, or stop
  */
-export const organizationUpdate = async (updateOrganizationRequest: UpdateOrganizationRequest, options?: Parameters<typeof apiFetch>[1]): Promise<OrganizationResource> => {
+export const organizationUpdate = async (updateOrganizationRequest?: UpdateOrganizationRequest, options?: Parameters<typeof apiFetch>[1]): Promise<OrganizationResource> => {
 
   return apiFetch<OrganizationResource>(getOrganizationUpdateUrl(),
   {
@@ -83,7 +82,7 @@ export const organizationUpdate = async (updateOrganizationRequest: UpdateOrgani
 
 export const getOrganizationUpdateMutationKey = () => ['organizationUpdate'] as const;
 
-export const getOrganizationUpdateMutationOptions = <TError = ErrorType<AuthenticationExceptionResponse | AuthorizationExceptionResponse | ModelNotFoundExceptionResponse | ValidationExceptionResponse>,
+export const getOrganizationUpdateMutationOptions = <TError = ErrorType<AuthenticationExceptionResponse | AuthorizationExceptionResponse | ValidationExceptionResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof organizationUpdate>>, TError,OrganizationUpdateMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof organizationUpdate>>, TError,OrganizationUpdateMutationVariables, TContext> => {
 
@@ -111,15 +110,15 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
   return  { mutationFn, ...mutationOptions }}
 
     export type OrganizationUpdateMutationResult = NonNullable<Awaited<ReturnType<typeof organizationUpdate>>>
-    export type OrganizationUpdateMutationBody = UpdateOrganizationRequest
-    export type OrganizationUpdateMutationError = ErrorType<AuthenticationExceptionResponse | AuthorizationExceptionResponse | ModelNotFoundExceptionResponse | ValidationExceptionResponse>
-    export type OrganizationUpdateMutationVariables = {data: UpdateOrganizationRequest}
+    export type OrganizationUpdateMutationBody = UpdateOrganizationRequest | undefined
+    export type OrganizationUpdateMutationError = ErrorType<AuthenticationExceptionResponse | AuthorizationExceptionResponse | ValidationExceptionResponse>
+    export type OrganizationUpdateMutationVariables = {data?: UpdateOrganizationRequest}
 
     /**
- * It applies at once, to the admin too.
- * @summary Impose the second factor on everyone, or stop
+ * The second factor applies at once, to the admin too.
+ * @summary Rename my organization, impose the second factor on everyone, or stop
  */
-export const useOrganizationUpdate = <TError = ErrorType<AuthenticationExceptionResponse | AuthorizationExceptionResponse | ModelNotFoundExceptionResponse | ValidationExceptionResponse>,
+export const useOrganizationUpdate = <TError = ErrorType<AuthenticationExceptionResponse | AuthorizationExceptionResponse | ValidationExceptionResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof organizationUpdate>>, TError,OrganizationUpdateMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof organizationUpdate>>,

@@ -72,6 +72,8 @@ class ImposedTwoFactorTest extends TestCase
             'password' => ['PUT', '/api/me/password'],
             'activity log' => ['GET', '/api/activity-logs'],
             'organization' => ['PATCH', '/api/organization'],
+            'members' => ['GET', '/api/members'],
+            'invitations' => ['GET', '/api/invitations'],
         ];
     }
 
