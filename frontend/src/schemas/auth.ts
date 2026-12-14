@@ -1,28 +1,16 @@
 import { z } from 'zod'
-import { newPasswordSchema } from './password.ts'
-
-const emailSchema = z.email('Entrez une adresse e-mail valide.')
-
-const confirmationSchema = z.string().min(1, 'Confirmez le mot de passe.')
-
-interface PasswordPair {
-  password: string
-  password_confirmation: string
-}
-
-const passwordsMatch = (values: PasswordPair) =>
-  values.password === values.password_confirmation
-
-const passwordsMatchError = {
-  path: ['password_confirmation'],
-  message: 'Les deux mots de passe ne correspondent pas.',
-  // Report the mismatch even when another field is still invalid.
-  when: () => true,
-}
+import {
+  confirmationSchema,
+  currentPasswordSchema,
+  newPasswordSchema,
+  passwordsMatch,
+  passwordsMatchError,
+} from './password.ts'
+import { emailSchema, nameSchema } from './profile.ts'
 
 export const loginSchema = z.object({
   email: emailSchema,
-  password: z.string().min(1, 'Entrez votre mot de passe.'),
+  password: currentPasswordSchema,
   remember: z.boolean(),
 })
 
@@ -33,7 +21,7 @@ export const registerSchema = z
       .string()
       .trim()
       .min(1, 'Entrez le nom de l’entreprise.'),
-    name: z.string().trim().min(1, 'Entrez votre nom.'),
+    name: nameSchema,
     email: emailSchema,
     password: newPasswordSchema,
     password_confirmation: confirmationSchema,

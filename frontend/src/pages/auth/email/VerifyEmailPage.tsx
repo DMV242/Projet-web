@@ -8,8 +8,9 @@ import { RequestAlert } from '@/components/RequestAlert'
 import { hasFieldErrors } from '@/lib/formErrors'
 import { getLinkValue } from '@/lib/linkValues'
 import { paths } from '@/paths'
+import { getToken } from '@/session/token'
 
-/** Opened by the link of the email. */
+/** Opened by the link of the email, after a registration or an email change. */
 export function VerifyEmailPage() {
   const token = getLinkValue(useLocation().hash, 'token')
   // The link works once. A query runs once per token, even if the page renders twice.
@@ -26,7 +27,11 @@ export function VerifyEmailPage() {
 
   if (isSuccess) {
     return (
-      <Navigate to={paths.login} replace state={{ notice: 'email_verified' }} />
+      <Navigate
+        to={getToken() ? paths.profile : paths.login}
+        replace
+        state={{ notice: 'email_verified' }}
+      />
     )
   }
 
