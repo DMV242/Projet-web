@@ -89,6 +89,11 @@ export function LoginPage() {
           autoComplete="current-password"
           error={formState.errors.password?.message}
           invalid={failure?.reason === 'invalid_credentials'}
+          labelAction={
+            <TextLink to={paths.forgotPassword} className="text-[13px]">
+              Mot de passe oublié ?
+            </TextLink>
+          }
           {...register('password')}
         />
         <Controller

@@ -2,10 +2,13 @@ import { Check } from 'lucide-react'
 import { z } from 'zod'
 import { FormAlert } from '@/components/FormAlert'
 
-const stateSchema = z.object({ notice: z.enum(['email_verified']) })
+const stateSchema = z.object({
+  notice: z.enum(['email_verified', 'password_changed']),
+})
 
 const notices = {
   email_verified: 'Adresse validée.',
+  password_changed: 'Mot de passe enregistré.',
 } as const
 
 interface LoginNoticeProps {

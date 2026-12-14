@@ -32,7 +32,7 @@ export function LoginAlert({ failure }: LoginAlertProps) {
           icon={Clock}
           title="Trop de tentatives."
         >
-          {`Réessayez dans ${failure.retryInSeconds} secondes.`}
+          {`Réessayez dans ${failure.retryInSeconds} secondes ou réinitialisez votre mot de passe.`}
         </FormAlert>
       )
     case 'unavailable':
