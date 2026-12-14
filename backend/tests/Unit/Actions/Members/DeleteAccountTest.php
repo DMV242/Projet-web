@@ -4,6 +4,7 @@ namespace Tests\Unit\Actions\Members;
 
 use App\Actions\Members\DeleteAccount;
 use App\Events\AccountDeleting;
+use App\Models\Invitation;
 use App\Models\User;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Illuminate\Support\Facades\Event;
@@ -50,6 +51,18 @@ class DeleteAccountTest extends TestCase
         $this->assertDatabaseMissing('user_permissions', ['user_id' => $deleted->id]);
         $this->assertDatabaseEmpty('personal_access_tokens');
         $this->assertDatabaseEmpty('password_reset_tokens');
+    }
+
+    public function test_the_pending_invitations_of_the_account_are_cancelled(): void
+    {
+        $organization = $this->admin->organization()->firstOrFail();
+        Invitation::factory()->for($organization)->for($this->account, 'inviter')->create();
+        $accepted = Invitation::factory()->for($organization)->for($this->account, 'inviter')->accepted()->create();
+        $other = Invitation::factory()->for($organization)->for($this->admin, 'inviter')->create();
+
+        app(DeleteAccount::class)->handle($this->admin, $this->account);
+
+        $this->assertEqualsCanonicalizing([$accepted->id, $other->id], Invitation::query()->pluck('id')->all());
     }
 
     public function test_other_modules_still_read_the_account_when_they_erase_their_data(): void

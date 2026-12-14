@@ -2,6 +2,8 @@ export * from './activity-log/activity-log';
 export * from './email/email';
 export * from './email-verification/email-verification';
 export * from './health/health';
+export * from './invitation/invitation';
+export * from './invitation-acceptance/invitation-acceptance';
 export * from './login/login';
 export * from './logout/logout';
 export * from './member/member';

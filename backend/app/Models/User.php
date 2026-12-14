@@ -63,6 +63,14 @@ class User extends Authenticatable
     }
 
     /**
+     * @return HasMany<Invitation, $this>
+     */
+    public function sentInvitations(): HasMany
+    {
+        return $this->hasMany(Invitation::class, 'invited_by');
+    }
+
+    /**
      * True when neither the account nor its organization is disabled.
      */
     public function hasAccess(): bool

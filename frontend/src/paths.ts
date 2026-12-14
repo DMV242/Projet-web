@@ -8,6 +8,7 @@ export const paths = {
   // Sent by email: the backend builds the same addresses.
   verifyEmail: '/valider-email',
   resetPassword: '/nouveau-mot-de-passe',
+  acceptInvitation: '/invitation',
   profile: '/compte',
   security: '/compte/securite',
   twoFactorSetup: '/compte/securite/activation',
@@ -15,6 +16,7 @@ export const paths = {
   documents: '/documents',
   trash: '/corbeille',
   members: '/membres',
+  invitations: '/membres/invitations',
   member: '/membres/:memberId',
   credits: '/credits',
   invoices: '/factures',

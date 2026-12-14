@@ -3,10 +3,11 @@ import { z } from 'zod'
 import { FormAlert } from '@/components/FormAlert'
 
 const stateSchema = z.object({
-  notice: z.enum(['email_verified', 'password_changed']),
+  notice: z.enum(['account_created', 'email_verified', 'password_changed']),
 })
 
 const notices = {
+  account_created: 'Bienvenue dans l’équipe.',
   email_verified: 'Adresse validée.',
   password_changed: 'Mot de passe enregistré.',
 } as const
