@@ -5,9 +5,9 @@ import { useRegister } from '@/api/generated'
 import { AuthLayout } from '@/components/auth/AuthLayout'
 import { PasswordStrength } from '@/components/auth/PasswordStrength'
 import { FormField } from '@/components/FormField'
+import { LoadingButton } from '@/components/LoadingButton'
 import { RequestAlert } from '@/components/RequestAlert'
 import { TextLink } from '@/components/TextLink'
-import { Button } from '@/components/ui/button'
 import { showFieldErrors } from '@/lib/formErrors'
 import { paths } from '@/paths'
 import { type RegisterValues, registerSchema } from '@/schemas/auth'
@@ -90,9 +90,14 @@ export function RegisterPage() {
           error={errors.password_confirmation?.message}
           {...register('password_confirmation')}
         />
-        <Button type="submit" size="lg" className="w-full" disabled={isPending}>
+        <LoadingButton
+          type="submit"
+          size="lg"
+          className="w-full"
+          isPending={isPending}
+        >
           Créer mon compte
-        </Button>
+        </LoadingButton>
       </form>
       <p className="text-center text-muted-foreground text-sm">
         Déjà un compte ? <TextLink to={paths.login}>Se connecter</TextLink>

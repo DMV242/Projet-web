@@ -5,6 +5,7 @@ import { emailVerify } from '@/api/generated'
 import { AuthLayout } from '@/components/auth/AuthLayout'
 import { BackToLogin } from '@/components/auth/BackToLogin'
 import { RequestAlert } from '@/components/RequestAlert'
+import { Spinner } from '@/components/ui/spinner'
 import { hasFieldErrors } from '@/lib/formErrors'
 import { getLinkValue } from '@/lib/linkValues'
 import { paths } from '@/paths'
@@ -36,7 +37,17 @@ export function VerifyEmailPage() {
   }
 
   if (isLoading) {
-    return <AuthLayout title="Validation de votre adresse…">{null}</AuthLayout>
+    return (
+      <AuthLayout title="Validation de votre adresse…">
+        <p
+          role="status"
+          className="flex items-center gap-2 text-muted-foreground text-sm"
+        >
+          <Spinner />
+          Nous vérifions votre lien.
+        </p>
+      </AuthLayout>
+    )
   }
 
   if (error && !hasFieldErrors(error)) {

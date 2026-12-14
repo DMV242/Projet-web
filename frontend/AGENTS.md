@@ -10,6 +10,11 @@ Les règles communes au dépôt sont dans `../AGENTS.md`. `src/App.tsx` montre l
 
 Chaque endpoint a son hook React Query dans `@/api/generated` : `useHealth()` pour `GET /health`. La réponse y est déjà validée par Zod et typée. Un endpoint absent se crée côté backend, puis `npm run api:generate`.
 
+Chaque appel montre son chargement, dès que c'est possible :
+
+- une action (envoyer, supprimer, se déconnecter) : `LoadingButton`, ou `Spinner` à la place de l'icône dans un menu ;
+- une lecture (page, liste, carte) : des `Skeleton` qui ont la forme du contenu attendu.
+
 ## Validation
 
 Un schéma Zod décrit toute donnée qui vient de l'extérieur : formulaire, URL, `localStorage`. Le type en découle avec `z.infer`. Les schémas des corps de requête sont déjà dans `@/api/generated/schemas` : réutilise-les pour les formulaires.

@@ -1,6 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Controller, useForm } from 'react-hook-form'
 import { useTwoFactorConfirm } from '@/api/generated'
+import { LoadingButton } from '@/components/LoadingButton'
 import { OtpInput } from '@/components/OtpInput'
 import { RequestAlert } from '@/components/RequestAlert'
 import { SetupStep } from '@/components/two-factor/SetupStep'
@@ -54,9 +55,9 @@ export function ConfirmStep({ onBack, onConfirmed }: ConfirmStepProps) {
             <Button type="button" variant="outline" onClick={onBack}>
               Retour
             </Button>
-            <Button type="submit" disabled={isPending}>
+            <LoadingButton type="submit" isPending={isPending}>
               Continuer
-            </Button>
+            </LoadingButton>
           </>
         }
       >

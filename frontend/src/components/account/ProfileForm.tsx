@@ -4,8 +4,8 @@ import { AccountCard } from '@/components/account/AccountCard'
 import { ProfileNotice } from '@/components/account/ProfileNotice'
 import { useSaveProfile } from '@/components/account/useSaveProfile'
 import { FormField } from '@/components/FormField'
+import { LoadingButton } from '@/components/LoadingButton'
 import { RequestAlert } from '@/components/RequestAlert'
-import { Button } from '@/components/ui/button'
 import { showFieldErrors } from '@/lib/formErrors'
 import { getInitials } from '@/lib/initials'
 import { roleLabels } from '@/navigation'
@@ -89,9 +89,13 @@ export function ProfileForm() {
         </p>
         <RequestAlert error={error} />
         {!formState.isDirty && <ProfileNotice saved={data} />}
-        <Button type="submit" className="self-start" disabled={isPending}>
+        <LoadingButton
+          type="submit"
+          className="self-start"
+          isPending={isPending}
+        >
           Enregistrer
-        </Button>
+        </LoadingButton>
       </form>
     </AccountCard>
   )

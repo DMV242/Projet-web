@@ -1,8 +1,8 @@
 import { Shield } from 'lucide-react'
 import { FormAlert } from '@/components/FormAlert'
+import { LoadingButton } from '@/components/LoadingButton'
 import { Logo } from '@/components/Logo'
 import { TwoFactorSetup } from '@/components/two-factor/TwoFactorSetup'
-import { Button } from '@/components/ui/button'
 import { useLogoutAndLeave } from '@/session/useLogoutAndLeave'
 
 const BACKGROUND =
@@ -18,7 +18,7 @@ export function ImposedTwoFactorSetup({
   organizationName,
   onFinish,
 }: ImposedTwoFactorSetupProps) {
-  const logout = useLogoutAndLeave()
+  const { logout, isPending } = useLogoutAndLeave()
 
   return (
     <main
@@ -45,9 +45,13 @@ export function ImposedTwoFactorSetup({
         </FormAlert>
         <TwoFactorSetup
           cancel={
-            <Button variant="outline" onClick={logout}>
+            <LoadingButton
+              variant="outline"
+              isPending={isPending}
+              onClick={logout}
+            >
               Se déconnecter
-            </Button>
+            </LoadingButton>
           }
           onFinish={onFinish}
         />

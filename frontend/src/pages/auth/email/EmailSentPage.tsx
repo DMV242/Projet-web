@@ -5,9 +5,9 @@ import { z } from 'zod'
 import { useEmailResend } from '@/api/generated'
 import { AuthLayout } from '@/components/auth/AuthLayout'
 import { FormAlert } from '@/components/FormAlert'
+import { LoadingButton } from '@/components/LoadingButton'
 import { RequestAlert } from '@/components/RequestAlert'
 import { TextLink } from '@/components/TextLink'
-import { Button } from '@/components/ui/button'
 import { paths } from '@/paths'
 
 const RESEND_DELAY_SECONDS = 60
@@ -55,15 +55,16 @@ export function EmailSentPage() {
           Pensez à regarder vos indésirables.
         </FormAlert>
       )}
-      <Button
+      <LoadingButton
         variant="outline"
         size="lg"
         className="w-full"
-        disabled={isWaiting || isPending}
+        isPending={isPending}
+        disabled={isWaiting}
         onClick={resend}
       >
         {isWaiting ? `Renvoyer dans ${secondsLeft} s` : 'Renvoyer l’e-mail'}
-      </Button>
+      </LoadingButton>
       {!isSuccess && (
         <p className="text-muted-foreground text-sm">
           Mauvaise adresse ?{' '}

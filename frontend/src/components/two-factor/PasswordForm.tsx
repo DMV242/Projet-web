@@ -3,6 +3,7 @@ import { useEffect } from 'react'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 import { FormField } from '@/components/FormField'
+import { LoadingButton } from '@/components/LoadingButton'
 import { RequestAlert } from '@/components/RequestAlert'
 import { Button } from '@/components/ui/button'
 import { DialogClose } from '@/components/ui/dialog'
@@ -57,9 +58,9 @@ export function PasswordForm({
         <DialogClose asChild>
           <Button variant="outline">Annuler</Button>
         </DialogClose>
-        <Button type="submit" disabled={isPending}>
+        <LoadingButton type="submit" isPending={isPending}>
           {submitLabel}
-        </Button>
+        </LoadingButton>
       </div>
     </form>
   )

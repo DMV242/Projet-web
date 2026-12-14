@@ -57,7 +57,9 @@ export function ScanStep({ setup, error, cancel, onScanned }: ScanStepProps) {
             Impossible de scanner ? Saisissez cette clé :
           </p>
           <code className="min-h-[38px] rounded-lg bg-zinc-100 px-3 py-[9px] text-sm tracking-[0.08em]">
-            {setup && groupKey(setup.secret)}
+            {setup
+              ? groupKey(setup.secret)
+              : !error && <Skeleton className="h-5" />}
           </code>
         </div>
       </div>
