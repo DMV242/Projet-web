@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { some } from 'lodash-es'
 import { Check, Send } from 'lucide-react'
-import { useForm } from 'react-hook-form'
+import { Controller, useForm } from 'react-hook-form'
 import { useInvitationsIndex, useInvitationsStore } from '@/api/generated'
 import { FormAlert } from '@/components/FormAlert'
 import { FormField } from '@/components/FormField'
@@ -10,14 +10,9 @@ import { useRefreshInvitations } from '@/components/invitations/useRefreshInvita
 import { LoadingButton } from '@/components/LoadingButton'
 import { RequestAlert } from '@/components/RequestAlert'
 import { showFieldErrors } from '@/lib/formErrors'
-import { roleLabels } from '@/navigation'
+import { roleOptions } from '@/lib/roleOptions'
 import { type InvitationValues, invitationSchema } from '@/schemas/invitation'
 import { useCurrentUser } from '@/session/useCurrentUser'
-
-const ROLES = [
-  { value: 'member', label: roleLabels.member },
-  { value: 'org_admin', label: roleLabels.org_admin },
-]
 
 export function InviteForm() {
   const user = useCurrentUser()
@@ -28,7 +23,7 @@ export function InviteForm() {
   const { data: invitations } = useInvitationsIndex()
   // The message leaves with its invitation, once cancelled or sent again.
   const isStillPending = some(invitations, { id: data?.id })
-  const { formState, handleSubmit, register, reset, setError } =
+  const { control, formState, handleSubmit, register, reset, setError } =
     useForm<InvitationValues>({
       resolver: zodResolver(invitationSchema),
       defaultValues: { email: '', role: 'member' },
@@ -62,7 +57,18 @@ export function InviteForm() {
         {/* Only an admin can invite another admin. */}
         {user.role === 'org_admin' && (
           <div className="w-full sm:w-[200px]">
-            <FormSelect label="Rôle" options={ROLES} {...register('role')} />
+            <Controller
+              control={control}
+              name="role"
+              render={({ field: { value, onChange } }) => (
+                <FormSelect
+                  label="Rôle"
+                  options={roleOptions}
+                  value={value}
+                  onChange={onChange}
+                />
+              )}
+            />
           </div>
         )}
         <LoadingButton

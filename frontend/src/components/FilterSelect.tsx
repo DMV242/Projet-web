@@ -1,5 +1,15 @@
 import { map } from 'lodash-es'
-import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+
+// The component refuses an empty value.
+const ALL = 'all'
 
 interface FilterSelectProps {
   label: string
@@ -19,20 +29,26 @@ export function FilterSelect({
   onChange,
 }: FilterSelectProps) {
   return (
-    <div className="w-full sm:w-auto">
-      <NativeSelect
+    <Select
+      value={value || ALL}
+      onValueChange={(choice) => onChange(choice === ALL ? '' : choice)}
+    >
+      <SelectTrigger
         aria-label={label}
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-        className="h-[30px] rounded-[7px] font-medium md:text-[13px]"
+        className="w-full font-medium data-[size=default]:h-[30px] data-[size=default]:rounded-[7px] sm:w-auto md:text-[13px]"
       >
-        <NativeSelectOption value="">{`${label} : ${all}`}</NativeSelectOption>
-        {map(options, (option) => (
-          <NativeSelectOption key={option.value} value={option.value}>
-            {option.label}
-          </NativeSelectOption>
-        ))}
-      </NativeSelect>
-    </div>
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent position="popper" align="start">
+        <SelectGroup>
+          <SelectItem value={ALL}>{`${label} : ${all}`}</SelectItem>
+          {map(options, (option) => (
+            <SelectItem key={option.value} value={option.value}>
+              {option.label}
+            </SelectItem>
+          ))}
+        </SelectGroup>
+      </SelectContent>
+    </Select>
   )
 }
