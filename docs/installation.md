@@ -95,18 +95,18 @@ sudo -u deploy sh -c 'cd /var/www/assistant-doc/current/backend && php artisan o
 
 ### Envoyer de vrais e-mails
 
-Les e-mails partent par un compte Gmail créé pour le projet, jamais un compte personnel : son mot de passe d'application donne accès à toute la boîte. Sans cette configuration, ils restent dans `laravel.log` et personne ne peut valider son compte.
+Les e-mails partent par un compte Gmail de l'équipe. Son mot de passe d'application donne accès à toute la boîte : il reste dans les `.env` des serveurs. Sans cette configuration, ils restent dans `laravel.log` et personne ne peut valider son compte.
 
-1. Sur le compte Gmail, activer la validation en deux étapes, puis créer un [mot de passe d'application](https://myaccount.google.com/apppasswords) par serveur.
+1. Sur le compte Gmail, activer la validation en deux étapes, puis créer un [mot de passe d'application](https://myaccount.google.com/apppasswords).
 2. Dans le `.env` de chaque serveur (voir ci-dessus), jamais dans le dépôt, ajouter ces lignes. Le mot de passe s'écrit sans espaces :
 
 ```ini
 MAIL_MAILER=smtp
 MAIL_HOST=smtp.gmail.com
 MAIL_PORT=587
-MAIL_USERNAME=compte-du-projet@gmail.com
+MAIL_USERNAME=compte@gmail.com
 MAIL_PASSWORD=...
-MAIL_FROM_ADDRESS=compte-du-projet@gmail.com
+MAIL_FROM_ADDRESS=compte@gmail.com
 MAIL_FROM_NAME=Nexora
 ```
 
