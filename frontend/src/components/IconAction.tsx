@@ -27,7 +27,15 @@ export function IconAction({
 }: IconActionProps) {
   return (
     <Tooltip>
-      <TooltipTrigger asChild>
+      <TooltipTrigger
+        asChild
+        // Closed by the mouse, a dialog gives the focus back: no tooltip then.
+        onFocus={(event) => {
+          if (!event.currentTarget.matches(':focus-visible')) {
+            event.preventDefault()
+          }
+        }}
+      >
         <LoadingButton
           type="button"
           variant="ghost"

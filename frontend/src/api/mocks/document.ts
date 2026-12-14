@@ -2,7 +2,13 @@ import { z } from 'zod'
 
 export const documentFormatSchema = z.enum(['txt', 'pdf', 'docx'])
 
-const personSchema = z.object({ id: z.int(), name: z.string() })
+const personSchema = z.object({
+  id: z.int(),
+  name: z.string(),
+  email: z.string(),
+})
+
+export const shareRightSchema = z.enum(['read', 'write'])
 
 const analysisResultSchema = z.discriminatedUnion('status', [
   z.object({ status: z.literal('done') }),
@@ -11,7 +17,7 @@ const analysisResultSchema = z.discriminatedUnion('status', [
 
 const shareSchema = z.object({
   person: personSchema,
-  right: z.enum(['read', 'write']),
+  right: shareRightSchema,
 })
 
 /** A document as the server keeps it. */
@@ -42,11 +48,12 @@ export type Analysis =
   // From 0 to 100.
   | { status: 'running'; progress: number }
 
+export type ShareRight = z.infer<typeof shareRightSchema>
 export type Share = z.infer<typeof shareSchema>
 export type StoredDocument = z.infer<typeof storedDocumentSchema>
 
 /** What the user can do with a document. */
-export type DocumentAccess = 'owner' | Share['right']
+export type DocumentAccess = 'owner' | ShareRight
 
 /** A document the user can read. */
 export interface DocumentResource
@@ -60,3 +67,11 @@ export type DocumentSummary = Pick<
   StoredDocument,
   'id' | 'title' | 'owner' | 'created_at' | 'size'
 >
+
+/** Who can read a document, and who could. Only its owner sees it. */
+export interface DocumentSharing {
+  owner: Person
+  shares: Share[]
+  // Colleagues without access yet.
+  candidates: Person[]
+}

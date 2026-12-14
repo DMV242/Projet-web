@@ -1,8 +1,11 @@
 import { map } from 'lodash-es'
 import type { AnalysisResult, Person, StoredDocument } from './document.ts'
 
-const chloe: Person = { id: 9001, name: 'Chloé Petit' }
-const karim: Person = { id: 9002, name: 'Karim Benali' }
+const chloe = { id: 9001, name: 'Chloé Petit', email: 'chloe@exemple.fr' }
+const karim = { id: 9002, name: 'Karim Benali', email: 'karim@exemple.fr' }
+const sophie = { id: 9003, name: 'Sophie Garnier', email: 'sophie@exemple.fr' }
+
+export const exampleColleagues: Person[] = [chloe, karim, sophie]
 
 type Example = Omit<
   StoredDocument,

@@ -3,7 +3,7 @@ import { generatePath, Link } from 'react-router'
 import type { DocumentResource } from '@/api/mocks/document'
 import { AccessBadge } from '@/components/documents/AccessBadge'
 import { AnalysisStatus } from '@/components/documents/AnalysisStatus'
-import { RestartAnalysisButton } from '@/components/documents/RestartAnalysisButton'
+import { DocumentActions } from '@/components/documents/DocumentActions'
 import { FormatTile } from '@/components/FormatTile'
 import {
   Table,
@@ -13,7 +13,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
-import { canEdit, canWriteDocuments } from '@/lib/documentRights'
+import { canWriteDocuments } from '@/lib/documentRights'
 import { formatDate } from '@/lib/formatDate'
 import { formatSize } from '@/lib/formatSize'
 import { paths } from '@/paths'
@@ -84,12 +84,7 @@ export function DocumentsTable({
             </TableCell>
             {hasActions && (
               <TableCell>
-                <div className="flex justify-end gap-1">
-                  {canEdit(user, document) &&
-                    document.analysis.status === 'failed' && (
-                      <RestartAnalysisButton document={document} />
-                    )}
-                </div>
+                <DocumentActions document={document} />
               </TableCell>
             )}
           </TableRow>
