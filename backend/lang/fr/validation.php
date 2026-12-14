@@ -172,6 +172,7 @@ return [
         'page' => 'page',
         'password' => 'mot de passe',
         'password_confirmation' => 'confirmation du mot de passe',
+        'per_page' => 'nombre de lignes par page',
         'permissions' => 'droits',
         'permissions.*' => 'droit',
         'recovery_code' => 'code de secours',
