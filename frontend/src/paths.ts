@@ -1,6 +1,10 @@
 export const paths = {
   home: '/',
   login: '/connexion',
+  register: '/inscription',
+  emailSent: '/inscription/confirmation',
+  // Sent by email: the backend builds the same address.
+  verifyEmail: '/valider-email',
   profile: '/compte',
   security: '/compte/securite',
   chat: '/chat',
