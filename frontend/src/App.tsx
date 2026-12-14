@@ -21,6 +21,7 @@ import { CompanyDocumentsPage } from '@/pages/documents/CompanyDocumentsPage'
 import { DocumentPage } from '@/pages/documents/DocumentPage'
 import { MyDocumentsPage } from '@/pages/documents/MyDocumentsPage'
 import { SharedDocumentsPage } from '@/pages/documents/SharedDocumentsPage'
+import { TrashPage } from '@/pages/documents/TrashPage'
 import { NotFoundPage } from '@/pages/errors/NotFoundPage'
 import { HomePage } from '@/pages/HomePage'
 import { InvitationsPage } from '@/pages/members/InvitationsPage'
@@ -66,6 +67,7 @@ export function App() {
               element={<CompanyDocumentsPage />}
             />
             <Route path={paths.document} element={<DocumentPage />} />
+            <Route path={paths.trash} element={<TrashPage />} />
             <Route element={<AccountLayout />}>
               <Route element={<AccountTabs />}>
                 <Route path={paths.profile} element={<ProfilePage />} />

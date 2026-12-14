@@ -6,6 +6,7 @@ import { DemoBadge } from '@/components/DemoBadge'
 import { DocumentDetailsForm } from '@/components/documents/DocumentDetailsForm'
 import { DocumentFacts } from '@/components/documents/DocumentFacts'
 import { DocumentSkeleton } from '@/components/documents/DocumentSkeleton'
+import { ReplaceFile } from '@/components/documents/ReplaceFile'
 import { FormatTile } from '@/components/FormatTile'
 import { LoadError } from '@/components/LoadError'
 import { canEdit } from '@/lib/documentRights'
@@ -71,6 +72,7 @@ export function DocumentPage() {
           className={`${CARD} flex-[1_1_280px] py-2`}
         >
           <DocumentFacts document={document} />
+          {canEdit(user, document) && <ReplaceFile documentId={document.id} />}
         </section>
       </div>
     </>

@@ -36,6 +36,8 @@ export const storedDocumentSchema = z.object({
     started_at: z.iso.datetime(),
     result: analysisResultSchema,
   }),
+  // In the trash, once deleted.
+  deletion: z.object({ at: z.iso.datetime(), by: personSchema }).nullable(),
 })
 
 export type DocumentFormat = z.infer<typeof documentFormatSchema>
@@ -57,7 +59,7 @@ export type DocumentAccess = 'owner' | ShareRight
 
 /** A document the user can read. */
 export interface DocumentResource
-  extends Omit<StoredDocument, 'shares' | 'analysis'> {
+  extends Omit<StoredDocument, 'shares' | 'analysis' | 'deletion'> {
   access: DocumentAccess
   analysis: Analysis
 }
@@ -74,4 +76,13 @@ export interface DocumentSharing {
   shares: Share[]
   // Colleagues without access yet.
   candidates: Person[]
+}
+
+/** A document in the trash. */
+export interface TrashedDocument {
+  id: number
+  title: string
+  owner: Person
+  deleted_at: string
+  deleted_by: Person
 }

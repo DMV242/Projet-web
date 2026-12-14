@@ -1,7 +1,8 @@
 import type { DocumentResource } from '@/api/mocks/document'
 import { RestartAnalysisButton } from '@/components/documents/RestartAnalysisButton'
 import { ShareDialog } from '@/components/documents/sharing/ShareDialog'
-import { canEdit, canShare } from '@/lib/documentRights'
+import { TrashButton } from '@/components/documents/trash/TrashButton'
+import { canEdit, canShare, canTrash } from '@/lib/documentRights'
 import { useCurrentUser } from '@/session/useCurrentUser'
 
 interface DocumentActionsProps {
@@ -18,6 +19,7 @@ export function DocumentActions({ document }: DocumentActionsProps) {
         <RestartAnalysisButton document={document} />
       )}
       {canShare(user, document) && <ShareDialog document={document} />}
+      {canTrash(user, document) && <TrashButton document={document} />}
     </div>
   )
 }

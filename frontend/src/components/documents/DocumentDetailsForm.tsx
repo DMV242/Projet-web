@@ -3,7 +3,7 @@ import { Check } from 'lucide-react'
 import { useId } from 'react'
 import { useForm } from 'react-hook-form'
 import type { DocumentResource } from '@/api/mocks/document'
-import { useSaveDocumentDetails } from '@/api/mocks/useSaveDocumentDetails'
+import { useSaveDetails } from '@/api/mocks/useDocumentActions'
 import { FormAlert } from '@/components/FormAlert'
 import { FormField } from '@/components/FormField'
 import { LoadingButton } from '@/components/LoadingButton'
@@ -24,7 +24,7 @@ export function DocumentDetailsForm({
   document: { id, title, description },
 }: DocumentDetailsFormProps) {
   const descriptionId = useId()
-  const { mutate, error, isPending, isSuccess } = useSaveDocumentDetails(id)
+  const { mutate, error, isPending, isSuccess } = useSaveDetails(id)
   const { formState, handleSubmit, register, reset, setError } =
     useForm<DocumentDetailsValues>({
       resolver: zodResolver(documentDetailsSchema),

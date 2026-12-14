@@ -5,7 +5,7 @@ import {
   type ShareRight,
   shareRightSchema,
 } from '@/api/mocks/document'
-import { useSaveShare } from '@/api/mocks/useDocumentSharing'
+import { useSaveShare } from '@/api/mocks/useDocumentActions'
 import { rightOptions } from '@/components/documents/sharing/rightOptions'
 import { FormSelect } from '@/components/FormSelect'
 import { LoadingButton } from '@/components/LoadingButton'

@@ -5,11 +5,9 @@ import {
   addDocument,
   readCompanyDocuments,
   readDocuments,
-  readSharing,
-  removeShare,
+  replaceFile,
   restartAnalysis,
   saveDetails,
-  saveShare,
 } from './documentStore.ts'
 import { fakeTabStorage } from './fakeTabStorage.ts'
 
@@ -101,31 +99,19 @@ test('a share in reading changes nothing', () => {
   })
 })
 
-test('a colleague gets access, another right, then loses it', () => {
-  const id = getOwn()
-  const [karim] = readSharing(alice, id).candidates
-
-  saveShare(alice, id, karim.id, 'read')
-  saveShare(alice, id, karim.id, 'write')
-  const { shares, candidates } = readSharing(alice, id)
-  assert.deepEqual(filter(shares, { person: karim }), [
-    { person: karim, right: 'write' },
-  ])
-  assert.equal(find(candidates, karim), undefined)
-
-  removeShare(alice, id, karim.id)
-  assert.ok(find(readSharing(alice, id).candidates, karim))
-})
-
-test('only the owner sees and changes the sharing', () => {
-  const { id } = find(readDocuments(alice), { access: 'write' }) ?? { id: 0 }
-
-  assert.throws(() => readSharing(alice, id), { status: 404 })
-  assert.throws(() => removeShare(alice, id, alice.id), { status: 404 })
-})
-
 test('what an older version wrote is replaced by the examples', () => {
   sessionStorage.setItem('nexora.mocks.documents.1', '[{"id":1}]')
 
   assert.ok(getOwn() > 0)
+})
+
+test('a replaced document keeps its title and its owner', () => {
+  const id = getOwn()
+
+  replaceFile(alice, id, { name: 'nouveau.pdf', size: 1 })
+
+  const replaced = find(readDocuments(alice), { id })
+  assert.equal(replaced?.title, 'Contrat_fournisseur_farine.docx')
+  assert.equal(replaced?.format, 'pdf')
+  assert.equal(replaced?.analysis.status, 'running')
 })

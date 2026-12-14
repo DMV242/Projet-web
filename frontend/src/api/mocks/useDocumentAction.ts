@@ -1,19 +1,22 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { restartAnalysis } from '@/api/mocks/documentStore'
+import type { UserResource } from '@/api/generated/schemas'
 import { documentsKey } from '@/api/mocks/useDocuments'
 import { wait } from '@/api/mocks/wait'
 import { useCurrentUser } from '@/session/useCurrentUser'
 
-const DELAY = 400
+const DELAY = 500
 
-export function useRestartAnalysis() {
+/** An action on the documents: every list is read again after it. */
+export function useDocumentAction<Variables, Result>(
+  act: (user: UserResource, variables: Variables) => Result,
+) {
   const user = useCurrentUser()
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: async (documentId: number) => {
+    mutationFn: async (variables: Variables) => {
       await wait(DELAY)
-      restartAnalysis(user, documentId)
+      return act(user, variables)
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: documentsKey }),
   })

@@ -9,11 +9,12 @@ export const exampleColleagues: Person[] = [chloe, karim, sophie]
 
 type Example = Omit<
   StoredDocument,
-  'id' | 'created_at' | 'description' | 'analysis'
+  'id' | 'created_at' | 'description' | 'analysis' | 'deletion'
 > & {
   daysAgo: number
   // Default: analysed.
   result?: AnalysisResult
+  deleted?: { daysAgo: number; by: Person }
   description?: string
 }
 
@@ -100,26 +101,67 @@ const getExamples = (user: Person): Example[] => [
     owner: karim,
     shares: [],
   },
+  {
+    title: 'Ancien_planning_2025.txt',
+    format: 'txt',
+    size: 11_000,
+    daysAgo: 60,
+    owner: user,
+    shares: [{ person: chloe, right: 'read' }],
+    deleted: { daysAgo: 1, by: user },
+  },
+  {
+    title: 'Devis_vitrine.pdf',
+    format: 'pdf',
+    size: 740_000,
+    daysAgo: 48,
+    owner: user,
+    shares: [],
+    deleted: { daysAgo: 12, by: user },
+  },
+  {
+    title: 'Brouillon_menu_noel.docx',
+    format: 'docx',
+    size: 130_000,
+    daysAgo: 35,
+    owner: chloe,
+    shares: [{ person: user, right: 'write' }],
+    deleted: { daysAgo: 22, by: chloe },
+  },
+  {
+    title: 'Tarifs_2024.pdf',
+    format: 'pdf',
+    size: 390_000,
+    daysAgo: 90,
+    owner: karim,
+    shares: [{ person: user, right: 'write' }],
+    deleted: { daysAgo: 26, by: karim },
+  },
 ]
+
+function getDateAgo(now: Date, days: number) {
+  const date = new Date(now)
+  date.setDate(date.getDate() - days)
+
+  return date.toISOString()
+}
 
 /** Documents of a company, seen by one of its users: some are theirs. */
 export const getExampleDocuments = (user: Person, now: Date) =>
   map(
     getExamples(user),
-    ({ daysAgo, result, ...example }, index): StoredDocument => {
-      const date = new Date(now)
-      date.setDate(date.getDate() - daysAgo)
-
-      return {
-        description: null,
-        ...example,
-        id: index + 1,
-        created_at: date.toISOString(),
-        // The one of today is still running.
-        analysis: {
-          started_at: date.toISOString(),
-          result: result ?? { status: 'done' },
-        },
-      }
-    },
+    ({ daysAgo, result, deleted, ...example }, index): StoredDocument => ({
+      description: null,
+      ...example,
+      id: index + 1,
+      created_at: getDateAgo(now, daysAgo),
+      // The one of today is still running.
+      analysis: {
+        started_at: getDateAgo(now, daysAgo),
+        result: result ?? { status: 'done' },
+      },
+      deletion: deleted
+        ? { at: getDateAgo(now, deleted.daysAgo), by: deleted.by }
+        : null,
+    }),
   )

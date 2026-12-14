@@ -1,5 +1,5 @@
 import { type Share, shareRightSchema } from '@/api/mocks/document'
-import { useRemoveShare, useSaveShare } from '@/api/mocks/useDocumentSharing'
+import { useRemoveShare, useSaveShare } from '@/api/mocks/useDocumentActions'
 import { PersonRow } from '@/components/documents/sharing/PersonRow'
 import { rightOptions } from '@/components/documents/sharing/rightOptions'
 import { FormSelect } from '@/components/FormSelect'

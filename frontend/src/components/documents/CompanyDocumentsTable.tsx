@@ -1,5 +1,6 @@
 import { map } from 'lodash-es'
 import type { DocumentSummary } from '@/api/mocks/document'
+import { TrashButton } from '@/components/documents/trash/TrashButton'
 import {
   Table,
   TableBody,
@@ -26,20 +27,28 @@ export function CompanyDocumentsTable({
           <TableHead>Propriétaire</TableHead>
           <TableHead>Ajouté le</TableHead>
           <TableHead>Taille</TableHead>
+          <TableHead className="text-right">Actions</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
-        {map(documents, ({ id, title, owner, created_at, size }) => (
-          <TableRow key={id}>
-            <TableCell className="break-all font-medium">{title}</TableCell>
+        {map(documents, (document) => (
+          <TableRow key={document.id}>
+            <TableCell className="break-all font-medium">
+              {document.title}
+            </TableCell>
             <TableCell className="text-muted-foreground">
-              {owner.name}
+              {document.owner.name}
             </TableCell>
             <TableCell className="whitespace-nowrap text-muted-foreground">
-              {formatDate(created_at)}
+              {formatDate(document.created_at)}
             </TableCell>
             <TableCell className="whitespace-nowrap text-muted-foreground">
-              {formatSize(size)}
+              {formatSize(document.size)}
+            </TableCell>
+            <TableCell>
+              <div className="flex justify-end">
+                <TrashButton document={document} />
+              </div>
             </TableCell>
           </TableRow>
         ))}
