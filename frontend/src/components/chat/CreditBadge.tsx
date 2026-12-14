@@ -1,5 +1,5 @@
 import { CircleDollarSign } from 'lucide-react'
-import { useCreditBalance } from '@/api/mocks/useCreditBalance'
+import { useCreditBalance } from '@/api/mocks/useCredits'
 import { Badge } from '@/components/ui/badge'
 import { Skeleton } from '@/components/ui/skeleton'
 import { pluralize } from '@/lib/pluralize'

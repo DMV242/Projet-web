@@ -1,10 +1,8 @@
 import { Link } from 'react-router'
+import { DARK_BACKGROUND } from '@/components/layout/background'
 import { Button } from '@/components/ui/button'
 import { paths } from '@/paths'
 import { useCurrentUser } from '@/session/useCurrentUser'
-
-const BACKGROUND =
-  'bg-[radial-gradient(260px_180px_at_95%_0%,rgba(249,115,22,0.5),transparent_70%),linear-gradient(150deg,#27272A,#18181B_60%,#431407)]'
 
 /** Says who can buy credits, above the question field. */
 export function CreditsExhausted() {
@@ -14,7 +12,7 @@ export function CreditsExhausted() {
   return (
     <div
       role="status"
-      className={`mb-3 flex flex-col items-start gap-2 rounded-xl p-[18px] text-white ${BACKGROUND}`}
+      className={`mb-3 flex flex-col items-start gap-2 rounded-xl p-[18px] text-white ${DARK_BACKGROUND}`}
     >
       <p className="font-semibold text-[15px]">Vos crédits sont épuisés</p>
       <p className="text-[13px] text-zinc-300 leading-normal">
