@@ -52,6 +52,14 @@ export const activityDescriptions: Record<ActivityAction, ActivityDescription> =
       category: 'organization',
       text: 'a renommé l’entreprise',
     },
+    organization_disabled: {
+      category: 'organization',
+      text: 'a désactivé l’entreprise',
+    },
+    organization_enabled: {
+      category: 'organization',
+      text: 'a réactivé l’entreprise',
+    },
     two_factor_imposed: {
       category: 'organization',
       text: 'a imposé la double authentification',

@@ -16,3 +16,4 @@ export * from './profile/profile';
 export * from './register/register';
 export * from './two-factor/two-factor';
 export * from './two-factor-login/two-factor-login';
+export * from './user/user';

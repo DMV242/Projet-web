@@ -27,7 +27,7 @@ class SetAccountStatus
             }
 
             if (! $active && $this->guard->isLastAdmin($account, $organization)) {
-                throw $this->guard->refuse('C’est le dernier admin actif : nommez d’abord un autre admin.');
+                throw $this->guard->refuseLastAdmin($actor);
             }
 
             $account->is_active = $active;

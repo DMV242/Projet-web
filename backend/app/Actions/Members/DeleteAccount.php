@@ -2,6 +2,7 @@
 
 namespace App\Actions\Members;
 
+use App\Actions\Organization\SetOrganizationStatus;
 use App\Enums\ActivityAction;
 use App\Events\AccountDeleting;
 use App\Models\User;
@@ -21,6 +22,7 @@ class DeleteAccount
     public function __construct(
         private readonly AccountGuard $guard,
         private readonly ActivityLogger $activity,
+        private readonly SetOrganizationStatus $setOrganizationStatus,
     ) {}
 
     public function handle(User $actor, User $account): void
@@ -30,8 +32,10 @@ class DeleteAccount
         DB::transaction(function () use ($actor, $account): void {
             $organization = $this->guard->lockOrganization($account);
 
-            if ($this->guard->isLastAdmin($account, $organization)) {
-                throw $this->guard->refuse('C’est le dernier admin actif : nommez d’abord un autre admin.');
+            $isAlone = $organization->users()->whereKeyNot($account->id)->doesntExist();
+
+            if (! $isAlone && $this->guard->isLastAdmin($account, $organization)) {
+                throw $this->guard->refuseLastAdmin($actor);
             }
 
             event(new AccountDeleting($account));
@@ -39,6 +43,11 @@ class DeleteAccount
             $this->anonymize($account);
 
             $this->activity->record(ActivityAction::AccountDeleted, $actor, $account);
+
+            // Nobody can log in to it anymore.
+            if ($isAlone) {
+                $this->setOrganizationStatus->handle($actor, $organization, active: false);
+            }
         });
     }
 

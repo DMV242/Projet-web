@@ -4,6 +4,8 @@ use App\Http\Controllers\Api\Account\EmailController;
 use App\Http\Controllers\Api\Account\PasswordController;
 use App\Http\Controllers\Api\Account\ProfileController;
 use App\Http\Controllers\Api\Activity\ActivityLogController;
+use App\Http\Controllers\Api\Admin\OrganizationController as AdminOrganizationController;
+use App\Http\Controllers\Api\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Api\Auth\EmailVerificationController;
 use App\Http\Controllers\Api\Auth\InvitationAcceptanceController;
 use App\Http\Controllers\Api\Auth\LoginController;
@@ -61,6 +63,14 @@ Route::middleware(['auth:sanctum', EnsureAccountIsActive::class])->group(functio
             Route::patch('/organization', [OrganizationController::class, 'update'])->name('organization.update');
             Route::put('/members/{member}/permissions', MemberPermissionController::class)->name('members.permissions');
             Route::delete('/members/{member}/two-factor', MemberTwoFactorController::class)->name('members.two-factor.destroy');
+        });
+
+        Route::prefix('admin')->name('admin.')->middleware('can:administer-platform')->group(function (): void {
+            Route::get('/organizations', [AdminOrganizationController::class, 'index'])->name('organizations.index');
+            Route::patch('/organizations/{organization}', [AdminOrganizationController::class, 'update'])->name('organizations.update');
+            Route::get('/users', [AdminUserController::class, 'index'])->name('users.index');
+            Route::patch('/users/{account}', [AdminUserController::class, 'update'])->name('users.update');
+            Route::delete('/users/{account}', [AdminUserController::class, 'destroy'])->name('users.destroy');
         });
 
         Route::middleware('throttle:password-check')->group(function (): void {
