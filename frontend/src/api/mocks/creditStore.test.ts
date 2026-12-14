@@ -5,6 +5,7 @@ import { getMonthStats } from '../../lib/creditUsage.ts'
 import {
   buyPack,
   readBalance,
+  readInvoices,
   readUsage,
   saveBalance,
   spendCredit,
@@ -36,6 +37,7 @@ test('a purchase adds its credits and gets the next invoice', () => {
   assert.match(first.invoice_number, /^FAC-\d{4}-014$/)
   assert.match(second.invoice_number, /^FAC-\d{4}-015$/)
   assert.deepEqual(readUsage(alice).last_purchase?.credits, pack.credits)
+  assert.deepEqual(readInvoices(alice)[0], second)
 })
 
 test('a refused payment changes nothing', () => {
