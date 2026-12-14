@@ -1,7 +1,10 @@
 import { Route, Routes } from 'react-router'
 import { AppLayout } from '@/components/layout/AppLayout'
 import { AccountLayout } from '@/pages/account/AccountLayout'
+import { AccountTabs } from '@/pages/account/AccountTabs'
 import { ProfilePage } from '@/pages/account/ProfilePage'
+import { SecurityPage } from '@/pages/account/security/SecurityPage'
+import { TwoFactorSetupPage } from '@/pages/account/security/TwoFactorSetupPage'
 import { EmailSentPage } from '@/pages/auth/email/EmailSentPage'
 import { VerifyEmailPage } from '@/pages/auth/email/VerifyEmailPage'
 import { LoginPage } from '@/pages/auth/login/LoginPage'
@@ -33,7 +36,14 @@ export function App() {
         <Route element={<AppLayout />}>
           <Route path={paths.home} element={<HomePage />} />
           <Route element={<AccountLayout />}>
-            <Route path={paths.profile} element={<ProfilePage />} />
+            <Route element={<AccountTabs />}>
+              <Route path={paths.profile} element={<ProfilePage />} />
+              <Route path={paths.security} element={<SecurityPage />} />
+            </Route>
+            <Route
+              path={paths.twoFactorSetup}
+              element={<TwoFactorSetupPage />}
+            />
           </Route>
           <Route path="*" element={<NotFoundPage />} />
         </Route>

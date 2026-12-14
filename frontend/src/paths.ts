@@ -10,6 +10,7 @@ export const paths = {
   resetPassword: '/nouveau-mot-de-passe',
   profile: '/compte',
   security: '/compte/securite',
+  twoFactorSetup: '/compte/securite/activation',
   chat: '/chat',
   documents: '/documents',
   trash: '/corbeille',
