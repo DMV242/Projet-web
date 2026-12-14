@@ -1,4 +1,16 @@
 export const paths = {
   home: '/',
   login: '/connexion',
+  profile: '/compte',
+  security: '/compte/securite',
+  chat: '/chat',
+  documents: '/documents',
+  trash: '/corbeille',
+  members: '/membres',
+  credits: '/credits',
+  invoices: '/factures',
+  activity: '/journal',
+  settings: '/parametres',
+  organizations: '/entreprises',
+  statistics: '/statistiques',
 } as const
