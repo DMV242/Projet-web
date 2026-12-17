@@ -23,8 +23,10 @@ import type {
   AuthenticationExceptionResponse,
   ConfirmTwoFactorRequest,
   CurrentPasswordRequest,
+  TwoFactorConfirm429,
   TwoFactorDisable429,
   TwoFactorRecoveryCodes429,
+  TwoFactorStore429,
   ValidationExceptionResponse
 } from '../schemas';
 
@@ -65,17 +67,17 @@ export const getTwoFactorStoreUrl = () => {
 }
 
 /**
- * Each call replaces the previous secret, until one is confirmed.
+ * Each call replaces the previous secret, until one is confirmed. Asks for the password, like turning it off.
  * @summary Ask for a secret to scan
  */
-export const twoFactorStore = async ( options?: Parameters<typeof apiFetch>[1]): Promise<TwoFactorStore200> => {
+export const twoFactorStore = async (currentPasswordRequest: CurrentPasswordRequest, options?: Parameters<typeof apiFetch>[1]): Promise<TwoFactorStore200> => {
 
   return apiFetch<TwoFactorStore200>(getTwoFactorStoreUrl(),
   {
     ...options,
-    method: 'POST'
-
-    ,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(currentPasswordRequest),
     schema: TwoFactorStore200
   }
 );}
@@ -86,9 +88,9 @@ export const twoFactorStore = async ( options?: Parameters<typeof apiFetch>[1]):
 
 export const getTwoFactorStoreMutationKey = () => ['twoFactorStore'] as const;
 
-export const getTwoFactorStoreMutationOptions = <TError = ErrorType<AuthenticationExceptionResponse>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof twoFactorStore>>, TError,void, TContext>, request?: SecondParameter<typeof apiFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof twoFactorStore>>, TError,void, TContext> => {
+export const getTwoFactorStoreMutationOptions = <TError = ErrorType<AuthenticationExceptionResponse | ValidationExceptionResponse | TwoFactorStore429>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof twoFactorStore>>, TError,TwoFactorStoreMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof twoFactorStore>>, TError,TwoFactorStoreMutationVariables, TContext> => {
 
 const mutationKey = getTwoFactorStoreMutationKey();
 const {mutation: mutationOptions, request: requestOptions} = options ?
@@ -100,10 +102,10 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof twoFactorStore>>, void> = () => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof twoFactorStore>>, TwoFactorStoreMutationVariables> = (props) => {
+          const {data} = props ?? {};
 
-
-          return  twoFactorStore(requestOptions)
+          return  twoFactorStore(data,requestOptions)
         }
 
 
@@ -114,20 +116,20 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
   return  { mutationFn, ...mutationOptions }}
 
     export type TwoFactorStoreMutationResult = NonNullable<Awaited<ReturnType<typeof twoFactorStore>>>
-
-    export type TwoFactorStoreMutationError = ErrorType<AuthenticationExceptionResponse>
-
+    export type TwoFactorStoreMutationBody = CurrentPasswordRequest
+    export type TwoFactorStoreMutationError = ErrorType<AuthenticationExceptionResponse | ValidationExceptionResponse | TwoFactorStore429>
+    export type TwoFactorStoreMutationVariables = {data: CurrentPasswordRequest}
 
     /**
- * Each call replaces the previous secret, until one is confirmed.
+ * Each call replaces the previous secret, until one is confirmed. Asks for the password, like turning it off.
  * @summary Ask for a secret to scan
  */
-export const useTwoFactorStore = <TError = ErrorType<AuthenticationExceptionResponse>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof twoFactorStore>>, TError,void, TContext>, request?: SecondParameter<typeof apiFetch>}
+export const useTwoFactorStore = <TError = ErrorType<AuthenticationExceptionResponse | ValidationExceptionResponse | TwoFactorStore429>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof twoFactorStore>>, TError,TwoFactorStoreMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof twoFactorStore>>,
         TError,
-        void,
+        TwoFactorStoreMutationVariables,
         TContext
       > => {
       return useMutation(getTwoFactorStoreMutationOptions(options), queryClient);
@@ -162,7 +164,7 @@ export const twoFactorConfirm = async (confirmTwoFactorRequest: ConfirmTwoFactor
 
 export const getTwoFactorConfirmMutationKey = () => ['twoFactorConfirm'] as const;
 
-export const getTwoFactorConfirmMutationOptions = <TError = ErrorType<AuthenticationExceptionResponse | ValidationExceptionResponse>,
+export const getTwoFactorConfirmMutationOptions = <TError = ErrorType<AuthenticationExceptionResponse | ValidationExceptionResponse | TwoFactorConfirm429>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof twoFactorConfirm>>, TError,TwoFactorConfirmMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof twoFactorConfirm>>, TError,TwoFactorConfirmMutationVariables, TContext> => {
 
@@ -191,14 +193,14 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type TwoFactorConfirmMutationResult = NonNullable<Awaited<ReturnType<typeof twoFactorConfirm>>>
     export type TwoFactorConfirmMutationBody = ConfirmTwoFactorRequest
-    export type TwoFactorConfirmMutationError = ErrorType<AuthenticationExceptionResponse | ValidationExceptionResponse>
+    export type TwoFactorConfirmMutationError = ErrorType<AuthenticationExceptionResponse | ValidationExceptionResponse | TwoFactorConfirm429>
     export type TwoFactorConfirmMutationVariables = {data: ConfirmTwoFactorRequest}
 
     /**
  * The recovery codes are shown only this time.
  * @summary Turn the second factor on with a first code
  */
-export const useTwoFactorConfirm = <TError = ErrorType<AuthenticationExceptionResponse | ValidationExceptionResponse>,
+export const useTwoFactorConfirm = <TError = ErrorType<AuthenticationExceptionResponse | ValidationExceptionResponse | TwoFactorConfirm429>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof twoFactorConfirm>>, TError,TwoFactorConfirmMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof twoFactorConfirm>>,

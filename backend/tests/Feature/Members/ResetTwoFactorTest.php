@@ -31,7 +31,7 @@ class ResetTwoFactorTest extends TestCase
 
         $token = $this->postJson('/api/login', ['email' => $this->bruno->email, 'password' => 'password'])
             ->assertOk()->json('token');
-        $this->withBearer($token)->postJson('/api/two-factor')->assertOk()->assertJsonStructure(['secret', 'uri']);
+        $this->withBearer($token)->postJson('/api/two-factor', ['current_password' => 'password'])->assertOk()->assertJsonStructure(['secret', 'uri']);
 
         $log = ActivityLog::query()->orderBy('id')->firstOrFail();
         $this->assertSame(ActivityAction::TwoFactorReset, $log->action);
