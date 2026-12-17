@@ -8,7 +8,9 @@ use App\Enums\Role;
 use App\Models\Organization;
 use App\Models\User;
 use App\Services\ActivityLogger;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class RegisterOrganization
 {
@@ -17,6 +19,9 @@ class RegisterOrganization
         private readonly ActivityLogger $activity,
     ) {}
 
+    /**
+     * @throws ValidationException
+     */
     public function handle(string $organizationName, string $name, string $email, string $password): User
     {
         $user = DB::transaction(function () use ($organizationName, $name, $email, $password): User {
@@ -25,7 +30,14 @@ class RegisterOrganization
             $user = new User(['name' => $name, 'email' => $email, 'password' => $password]);
             $user->role = Role::OrgAdmin;
             $user->organization()->associate($organization);
-            $user->save();
+
+            try {
+                $user->save();
+            } catch (UniqueConstraintViolationException) {
+                // Another registration took the address since the validation.
+                throw ValidationException::withMessages(['email' => 'Cette adresse a déjà un compte.']);
+            }
+
             $this->activity->record(ActivityAction::AccountCreated, $user, $user);
 
             return $user;

@@ -103,6 +103,8 @@ class AcceptInvitationTest extends TestCase
 
         $this->postJson('/api/invitations/accept', self::BODY)
             ->assertUnprocessable()->assertJsonValidationErrors('email');
+
+        $this->assertDatabaseHas('invitations', ['email' => 'david@acme.test', 'accepted_at' => null]);
     }
 
     public function test_the_password_follows_the_same_rule_as_a_registration(): void
