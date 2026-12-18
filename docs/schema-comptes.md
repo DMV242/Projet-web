@@ -1,6 +1,6 @@
 # Schéma de base de données : entreprises, comptes et droits
 
-> **Statut : proposition, à valider par Darius (B) et Christina (C).** Rien n'est encore codé.
+> **Statut : codé.** Les lots 1 à 4 sont dans `backend/database/migrations/` ; `document_shares` (lot 4) et `documents` sont créés par Darius (B).
 > Auteur : David (A). Les points qui vous concernent sont dans [Ce que cela change pour vous](#ce-que-cela-change-pour-vous).
 
 ## En bref

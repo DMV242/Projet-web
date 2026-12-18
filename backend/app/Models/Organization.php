@@ -37,6 +37,32 @@ class Organization extends Model
     }
 
     /**
+     * Every document of the organization, trashed ones included.
+     *
+     * @return HasMany<Document, $this>
+     */
+    public function documents(): HasMany
+    {
+        return $this->hasMany(Document::class);
+    }
+
+    /**
+     * @return HasMany<AiCall, $this>
+     */
+    public function aiCalls(): HasMany
+    {
+        return $this->hasMany(AiCall::class);
+    }
+
+    /**
+     * @return HasMany<Purchase, $this>
+     */
+    public function purchases(): HasMany
+    {
+        return $this->hasMany(Purchase::class);
+    }
+
+    /**
      * @return array<string, string>
      */
     protected function casts(): array
