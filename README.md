@@ -48,10 +48,7 @@ Objectif du jalon H0 → H1 (à valider ensemble) :
 | CI | GitHub Actions, un pipeline pour le backend et un pour le frontend, à chaque PR et avant chaque déploiement |
 | CD | Fusion sur `main` → préprod, puis production après validation ([détails](docs/installation.md#serveurs-debian-13-apache-2-https)) |
 
-Deux `package.json` coexistent :
-
-- `frontend/package.json` : la SPA React, c'est-à-dire l'interface utilisée par les utilisateurs.
-- `backend/package.json` : le pipeline Vite + Tailwind fourni par Laravel pour ses vues Blade (pages d'e-mail, pages d'erreur). Il n'est pas nécessaire pour faire tourner l'API.
+Seul `frontend/` a un `package.json`. Le backend ne sert que l'API : Apache lui envoie `/api`, et tout le reste à la SPA React.
 
 ## Structure du dépôt
 
