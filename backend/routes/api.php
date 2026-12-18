@@ -40,8 +40,11 @@ Route::post('/invitations/accept', [InvitationAcceptanceController::class, 'stor
 Route::middleware(['auth:sanctum', EnsureAccountIsActive::class])->group(function (): void {
     // Open even when the organization imposes a second factor that is not set up yet.
     Route::get('/me', [ProfileController::class, 'show'])->name('me.show');
-    Route::post('/two-factor', [TwoFactorController::class, 'store'])->name('two-factor.store');
-    Route::post('/two-factor/confirm', [TwoFactorController::class, 'confirm'])->name('two-factor.confirm');
+    // The password stops a stolen token from locking the owner out with another phone.
+    Route::middleware('throttle:password-check')->group(function (): void {
+        Route::post('/two-factor', [TwoFactorController::class, 'store'])->name('two-factor.store');
+        Route::post('/two-factor/confirm', [TwoFactorController::class, 'confirm'])->name('two-factor.confirm');
+    });
     Route::post('/logout', LogoutController::class)->name('logout');
 
     // Everything else. Add the routes of the application here.

@@ -104,7 +104,7 @@ class TwoFactorLoginTest extends TestCase
     public function test_a_pending_setup_does_not_ask_for_a_code(): void
     {
         $user = User::factory()->create();
-        $this->asUser($user)->postJson('/api/two-factor')->assertOk();
+        $this->asUser($user)->postJson('/api/two-factor', ['current_password' => 'password'])->assertOk();
 
         $this->postJson('/api/login', ['email' => $user->email, 'password' => 'password'])->assertOk()->assertJsonStructure(['token']);
     }
