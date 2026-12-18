@@ -8,6 +8,7 @@ use App\Enums\Role;
 use App\Models\Invitation;
 use App\Models\User;
 use App\Services\ActivityLogger;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -33,16 +34,18 @@ class AcceptInvitation
                 throw ValidationException::withMessages(['token' => 'Cette invitation n’est plus valable.']);
             }
 
-            if (User::query()->where('email', $invitation->email)->exists()) {
-                throw ValidationException::withMessages(['email' => 'Cette adresse a déjà un compte.']);
-            }
-
             $user = new User(['name' => $name, 'email' => $invitation->email, 'password' => $password]);
             $user->role = $invitation->role;
             $user->organization()->associate($invitation->organization);
             // The invitation was received at this address.
             $user->email_verified_at = now();
-            $user->save();
+
+            try {
+                $user->save();
+            } catch (UniqueConstraintViolationException) {
+                throw ValidationException::withMessages(['email' => 'Cette adresse a déjà un compte.']);
+            }
+
             $user->syncPermissions($user->role === Role::Member ? Permission::defaults() : []);
 
             $invitation->accepted_at = now();
