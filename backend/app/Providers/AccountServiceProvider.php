@@ -5,18 +5,20 @@ namespace App\Providers;
 use App\Enums\Permission;
 use App\Enums\Role;
 use App\Exceptions\ApiException;
+use App\Models\Invitation;
 use App\Models\User;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
 
 /**
- * Rules of the accounts: passwords, rights and limits.
+ * Rules of the accounts: passwords, rights, limits and isolation.
  */
 class AccountServiceProvider extends ServiceProvider
 {
@@ -37,6 +39,24 @@ class AccountServiceProvider extends ServiceProvider
 
         $this->defineRights();
         $this->defineLimits();
+
+        $this->isolateOrganizations();
+    }
+
+    /**
+     * An element of another organization does not exist for the user: 404, not 403.
+     */
+    private function isolateOrganizations(): void
+    {
+        Route::bind('member', fn (string $id) => User::query()
+            ->where('organization_id', request()->user()?->organization_id)
+            ->findOrFail($id));
+        Route::bind('invitation', fn (string $id) => Invitation::query()
+            ->pending()
+            ->where('organization_id', request()->user()?->organization_id)
+            ->findOrFail($id));
+        // For the platform admin: any organization, but never another platform admin.
+        Route::bind('account', fn (string $id) => User::query()->whereNotNull('organization_id')->findOrFail($id));
     }
 
     /**

@@ -6,6 +6,8 @@ Application multi-entreprise : chacun dépose ses documents et interroge une IA 
 - `frontend/` : SPA React. Lis `frontend/AGENTS.md` avant d'y toucher.
 - `openapi/openapi.json` : contrat entre les deux, **généré** depuis le code du backend.
 
+Pour une tâche qui touche aux entreprises, aux droits ou aux documents, lis `docs/schema-comptes.md` : qui peut voir et faire quoi.
+
 Les commandes tournent dans Docker (`docker compose up -d`), avec PHP, Node et MariaDB aux bonnes versions.
 
 ## Contrat d'API

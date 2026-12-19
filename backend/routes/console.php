@@ -10,5 +10,8 @@ use Illuminate\Support\Facades\Schedule;
 // prunable() scope of each model.
 Schedule::command('model:prune', ['--model' => [ActivityLog::class, AiCall::class]])->daily();
 
+// Erases the login tokens expired for more than a day.
+Schedule::command('sanctum:prune-expired')->daily();
+
 // Deletes for good the documents that spent 30 days in the trash.
 Schedule::command(PurgeTrashedDocuments::class)->daily();

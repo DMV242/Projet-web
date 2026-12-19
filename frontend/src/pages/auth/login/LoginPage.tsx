@@ -8,8 +8,8 @@ import { AuthLayout } from '@/components/auth/AuthLayout'
 import { LoginAlert } from '@/components/auth/LoginAlert'
 import { LoginNotice } from '@/components/auth/LoginNotice'
 import { FormField } from '@/components/FormField'
+import { LoadingButton } from '@/components/LoadingButton'
 import { TextLink } from '@/components/TextLink'
-import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Label } from '@/components/ui/label'
 import { getLoginFailure } from '@/pages/auth/login/loginFailure'
@@ -116,14 +116,15 @@ export function LoginPage() {
             </Label>
           )}
         />
-        <Button
+        <LoadingButton
           type="submit"
           size="lg"
           className="w-full"
-          disabled={isPending || waitSeconds !== undefined}
+          isPending={isPending}
+          disabled={waitSeconds !== undefined}
         >
           Se connecter
-        </Button>
+        </LoadingButton>
       </form>
       <p className="text-center text-muted-foreground text-sm">
         Pas encore de compte ?{' '}

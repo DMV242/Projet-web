@@ -6,7 +6,7 @@
  */
 import * as zod from 'zod';
 
-export const ActivityAction = zod.enum(['logged_in', 'login_failed', 'logged_out', 'account_created', 'email_verified', 'email_changed', 'name_changed', 'password_changed', 'password_reset', 'two_factor_enabled', 'two_factor_disabled', 'recovery_codes_regenerated', 'two_factor_imposed', 'two_factor_no_longer_imposed']).describe('Actions kept in the activity log. Add yours here, then call ActivityLogger::record().\n')
+export const ActivityAction = zod.enum(['logged_in', 'login_failed', 'logged_out', 'account_created', 'email_verified', 'email_changed', 'name_changed', 'password_changed', 'password_reset', 'two_factor_enabled', 'two_factor_disabled', 'two_factor_reset', 'recovery_codes_regenerated', 'organization_renamed', 'organization_disabled', 'organization_enabled', 'two_factor_imposed', 'two_factor_no_longer_imposed', 'account_disabled', 'account_enabled', 'account_deleted', 'role_changed', 'permissions_changed', 'invitation_sent', 'invitation_cancelled', 'invitation_accepted']).describe('Actions kept in the activity log. Add yours here, then call ActivityLogger::record().\n')
 
 export type ActivityAction = zod.input<typeof ActivityAction>;
 export type ActivityActionOutput = zod.output<typeof ActivityAction>;

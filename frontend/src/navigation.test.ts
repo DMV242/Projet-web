@@ -51,11 +51,19 @@ test('a member sees an extra entry with the matching right', () => {
   ])
 })
 
+test('the chat needs the right to read documents', () => {
+  const invited = account('member', ['members.read'])
+
+  assert.deepEqual(labels(invited), ['Membres'])
+  assert.equal(canOpen(invited, '/chat'), false)
+})
+
 test('a page out of the menu is refused, its sub-pages too', () => {
   assert.equal(canOpen(member, '/membres'), false)
   assert.equal(canOpen(member, '/membres/12'), false)
   assert.equal(canOpen(admin, '/membres/12'), true)
-  assert.equal(canOpen(admin, '/entreprises'), false)
+  assert.equal(canOpen(admin, '/entreprises/utilisateurs'), false)
+  assert.equal(canOpen(platformAdmin, '/entreprises/utilisateurs'), true)
   assert.equal(canOpen(platformAdmin, '/documents'), false)
 })
 

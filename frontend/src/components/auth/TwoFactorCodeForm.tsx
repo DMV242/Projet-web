@@ -2,8 +2,8 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useEffect } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import { TwoFactorAlert } from '@/components/auth/TwoFactorAlert'
+import { LoadingButton } from '@/components/LoadingButton'
 import { OtpInput } from '@/components/OtpInput'
-import { Button } from '@/components/ui/button'
 import { FieldError } from '@/components/ui/field'
 import {
   type TwoFactorCodeValues,
@@ -51,9 +51,14 @@ export function TwoFactorCodeForm({
         )}
       />
       <FieldError className="text-[13px] text-red-700">{message}</FieldError>
-      <Button type="submit" size="lg" className="w-full" disabled={isPending}>
+      <LoadingButton
+        type="submit"
+        size="lg"
+        className="w-full"
+        isPending={isPending}
+      >
         Vérifier
-      </Button>
+      </LoadingButton>
     </form>
   )
 }

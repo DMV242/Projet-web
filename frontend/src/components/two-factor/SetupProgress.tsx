@@ -22,13 +22,13 @@ export function SetupProgress({ current }: SetupProgressProps) {
           >
             <div
               className={cn(
-                'h-1 rounded-full',
+                'h-1 rounded-full transition-colors duration-300',
                 step <= current ? 'bg-brand' : 'bg-border',
               )}
             />
             <span
               className={cn(
-                'font-medium text-xs',
+                'font-medium text-xs transition-colors duration-300',
                 step <= current ? 'text-primary' : 'text-muted-foreground',
               )}
             >

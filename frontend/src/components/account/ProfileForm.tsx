@@ -4,10 +4,10 @@ import { AccountCard } from '@/components/account/AccountCard'
 import { ProfileNotice } from '@/components/account/ProfileNotice'
 import { useSaveProfile } from '@/components/account/useSaveProfile'
 import { FormField } from '@/components/FormField'
+import { InitialsAvatar } from '@/components/InitialsAvatar'
+import { LoadingButton } from '@/components/LoadingButton'
 import { RequestAlert } from '@/components/RequestAlert'
-import { Button } from '@/components/ui/button'
 import { showFieldErrors } from '@/lib/formErrors'
-import { getInitials } from '@/lib/initials'
 import { roleLabels } from '@/navigation'
 import { getProfileSchema, type ProfileValues } from '@/schemas/profile'
 import { useCurrentUser } from '@/session/useCurrentUser'
@@ -41,12 +41,11 @@ export function ProfileForm() {
       description="Visible par les admins de votre entreprise"
     >
       <div className="flex items-center gap-3">
-        <span
-          aria-hidden="true"
-          className="flex size-12 shrink-0 items-center justify-center rounded-full bg-linear-135 from-orange-300 to-brand font-semibold text-lg text-white"
-        >
-          {getInitials(user.name)}
-        </span>
+        <InitialsAvatar
+          name={user.name}
+          variant="strong"
+          className="size-12 text-lg"
+        />
         <div className="min-w-0">
           <p className="truncate font-semibold">{user.name}</p>
           <p className="truncate text-[13px] text-muted-foreground">
@@ -89,9 +88,13 @@ export function ProfileForm() {
         </p>
         <RequestAlert error={error} />
         {!formState.isDirty && <ProfileNotice saved={data} />}
-        <Button type="submit" className="self-start" disabled={isPending}>
+        <LoadingButton
+          type="submit"
+          className="self-start"
+          isPending={isPending}
+        >
           Enregistrer
-        </Button>
+        </LoadingButton>
       </form>
     </AccountCard>
   )

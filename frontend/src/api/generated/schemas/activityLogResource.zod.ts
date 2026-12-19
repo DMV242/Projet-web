@@ -8,13 +8,17 @@ import * as zod from 'zod';
 
 export const ActivityLogResource = zod.object({
   "id": zod.int(),
-  "action": zod.enum(['logged_in', 'login_failed', 'logged_out', 'account_created', 'email_verified', 'email_changed', 'name_changed', 'password_changed', 'password_reset', 'two_factor_enabled', 'two_factor_disabled', 'recovery_codes_regenerated', 'two_factor_imposed', 'two_factor_no_longer_imposed']).describe('Actions kept in the activity log. Add yours here, then call ActivityLogger::record().\n'),
+  "action": zod.enum(['logged_in', 'login_failed', 'logged_out', 'account_created', 'email_verified', 'email_changed', 'name_changed', 'password_changed', 'password_reset', 'two_factor_enabled', 'two_factor_disabled', 'two_factor_reset', 'recovery_codes_regenerated', 'organization_renamed', 'organization_disabled', 'organization_enabled', 'two_factor_imposed', 'two_factor_no_longer_imposed', 'account_disabled', 'account_enabled', 'account_deleted', 'role_changed', 'permissions_changed', 'invitation_sent', 'invitation_cancelled', 'invitation_accepted']).describe('Actions kept in the activity log. Add yours here, then call ActivityLogger::record().\n'),
   "author": zod.string(),
   "subject": zod.object({
   "type": zod.string().describe('For example "user" or "document".'),
   "id": zod.int().nullable(),
   "name": zod.string().nullable()
 }).nullable(),
+  "change": zod.object({
+  "from": zod.array(zod.string()),
+  "to": zod.array(zod.string())
+}).nullable().describe('Codes before and after, when a role or rights changed.'),
   "ip_address": zod.string().nullable(),
   "created_at": zod.iso.datetime({"offset":true})
 })

@@ -7,7 +7,7 @@ import { useSession } from '@/session/useSession'
 export function useLogoutAndLeave() {
   const navigate = useNavigate()
   const session = useSession()
-  const { mutate } = useLogout({
+  const { mutate, isPending } = useLogout({
     mutation: {
       onSettled: () => {
         session.close()
@@ -16,5 +16,5 @@ export function useLogoutAndLeave() {
     },
   })
 
-  return () => mutate()
+  return { logout: () => mutate(), isPending }
 }

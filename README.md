@@ -9,9 +9,9 @@ Plateforme web où chaque utilisateur dépose ses documents (TXT, PDF texte, DOC
 
 | Rôle | Membre | Périmètre |
 |------|--------|-----------|
-| **A · Web & comptes** | David MVOULA | Dépôt Git, HTTPS, comptes (inscription, validation e-mail, connexion, profil, mot de passe oublié), interface de chat, droits, quota/achat/factures côté interface, espace admin, test d'installation, guide utilisateur |
+| **A · Web & comptes** | David MVOULA | Dépôt Git, HTTPS, comptes (inscription, validation e-mail, connexion, profil, mot de passe oublié), interface de chat, droits, journal d'activité, quota/achat/factures côté interface, espace admin, test d'installation, guide utilisateur |
 | **B · Documents & recherche** | Darius AKHBARI | Schéma SQL, extraction et découpage (TXT, PDF, DOCX), embeddings, stockage vectoriel, recherche top-K filtrée par propriétaire, API REST Bearer, corpus de démo |
-| **C · IA & services** | Christina GAPY | Appels LLM, prompt RAG et sources, gestion des erreurs IA, traçage tokens et coûts, crédits, paiement simulé, factures PDF et XML, statistiques et journaux |
+| **C · IA & services** | Christina GAPY | Appels LLM, prompt RAG et sources, gestion des erreurs IA, traçage tokens et coûts, crédits, paiement simulé, factures PDF et XML, statistiques et journaux d'appels IA |
 
 Relecture : tournante (chaque contribution est relue par un autre membre).
 
@@ -38,7 +38,7 @@ Objectif du jalon H0 → H1 (à valider ensemble) :
 
 | Couche | Choix |
 |--------|-------|
-| Infra (imposée) | Debian 13, Apache 2, PHP ≥ 8.3, MariaDB ≥ 11.7 (type `VECTOR`), HTTPS Let's Encrypt |
+| Infra (imposée) | Debian 13, Apache 2, PHP ≥ 8.3, MariaDB 11.8 (type `VECTOR`), HTTPS Let's Encrypt |
 | Backend | Laravel 13 (PHP ≥ 8.3, Composer 2) |
 | Frontend | React 19 + TypeScript 7, bundler Vite 8 (Node.js 22.18+), shadcn/ui, React Query, Zod, lodash |
 | Contrat d'API | OpenAPI généré par Scramble depuis Laravel, client React généré par Orval |
@@ -48,10 +48,7 @@ Objectif du jalon H0 → H1 (à valider ensemble) :
 | CI | GitHub Actions, un pipeline pour le backend et un pour le frontend, à chaque PR et avant chaque déploiement |
 | CD | Fusion sur `main` → préprod, puis production après validation ([détails](docs/installation.md#serveurs-debian-13-apache-2-https)) |
 
-Deux `package.json` coexistent :
-
-- `frontend/package.json` : la SPA React, c'est-à-dire l'interface utilisée par les utilisateurs.
-- `backend/package.json` : le pipeline Vite + Tailwind fourni par Laravel pour ses vues Blade (pages d'e-mail, pages d'erreur). Il n'est pas nécessaire pour faire tourner l'API.
+Seul `frontend/` a un `package.json`. Le backend ne sert que l'API : Apache lui envoie `/api`, et tout le reste à la SPA React.
 
 ## Structure du dépôt
 
@@ -190,7 +187,7 @@ docker compose exec -u node frontend npm run api:generate
 
 ## Démarrage sans Docker
 
-Prérequis : PHP ≥ 8.3 avec l'extension `pdo_mysql` activée, Composer 2, Node.js 22.18+, et un serveur MariaDB ≥ 11.7 avec une base vide.
+Prérequis : PHP ≥ 8.3 avec l'extension `pdo_mysql` activée, Composer 2, Node.js 22.18+, et un serveur MariaDB 11.8 avec une base vide.
 
 **Backend** (API sur http://localhost:8000) :
 

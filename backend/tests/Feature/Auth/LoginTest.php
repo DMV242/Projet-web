@@ -50,6 +50,8 @@ class LoginTest extends TestCase
 
     public function test_sixth_attempt_in_a_minute_returns_429_with_the_delay(): void
     {
+        // The delay is counted in seconds: the clock must not tick during the test.
+        $this->freezeSecond();
         User::factory()->create(['email' => 'bruno@acme.test']);
 
         for ($attempt = 0; $attempt < 5; $attempt++) {

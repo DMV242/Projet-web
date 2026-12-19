@@ -2,18 +2,23 @@
 
 La base est créée **en classes PHP**, par les migrations Laravel du backend : le schéma est décrit dans `backend/database/migrations/`, appliqué avec `php artisan migrate`. Un `schema.sql` figé serait en contradiction avec la stack choisie (migrations versionnées, `migrate:fresh` en local, base de tests dédiée) et perdrait la gestion du type `VECTOR` de MariaDB.
 
+`schema.sql`, le script SQL de création de base demandé dans les livrables, est **généré** depuis ces migrations. Pour le changer, modifie une migration, puis régénère-le à la racine du dépôt, conteneurs démarrés :
+
+```bash
+docker compose exec -T mariadb sh -c 'mariadb-dump --no-data --skip-comments -u"$MARIADB_USER" -p"$MARIADB_PASSWORD" "$MARIADB_DATABASE"' \
+  | sed 's/ AUTO_INCREMENT=[0-9]*//' > database/schema.sql
+```
+
+Le fichier n'est pas encore commité : il le sera maintenant que les tables des documents et des crédits existent.
+
+Une installation passe toujours par `php artisan migrate`, jamais par ce script.
+
 ## Recréer la base
 
 ```bash
 cd backend
 php artisan migrate        # applique les migrations manquantes
 php artisan migrate:fresh  # recrée la base de zéro (efface les données)
-```
-
-Le dump SQL équivalent, si un fichier `.sql` est exigé pour la soutenance :
-
-```bash
-mysqldump --no-data assistant_doc > ../database/schema.sql
 ```
 
 ## Tables

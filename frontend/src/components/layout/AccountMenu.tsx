@@ -1,5 +1,6 @@
 import { ChevronDown, LogOut, Shield, User } from 'lucide-react'
 import { Link } from 'react-router'
+import { InitialsAvatar } from '@/components/InitialsAvatar'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
@@ -9,14 +10,14 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
-import { getInitials } from '@/lib/initials'
+import { Spinner } from '@/components/ui/spinner'
 import { paths } from '@/paths'
 import { useCurrentUser } from '@/session/useCurrentUser'
 import { useLogoutAndLeave } from '@/session/useLogoutAndLeave'
 
 export function AccountMenu() {
   const user = useCurrentUser()
-  const logout = useLogoutAndLeave()
+  const { logout, isPending } = useLogoutAndLeave()
   const [firstName] = user.name.split(' ')
 
   return (
@@ -27,9 +28,11 @@ export function AccountMenu() {
           aria-label="Menu du compte"
           className="h-10 rounded-full bg-white/80 pr-2 pl-1 text-[13px] shadow-none"
         >
-          <span className="flex size-[30px] items-center justify-center rounded-full bg-linear-135 from-orange-300 to-brand font-semibold text-white text-xs">
-            {getInitials(user.name)}
-          </span>
+          <InitialsAvatar
+            name={user.name}
+            variant="strong"
+            className="size-[30px] text-xs"
+          />
           <span className="hidden sm:inline">{firstName}</span>
           <ChevronDown className="size-3.5 text-muted-foreground" aria-hidden />
         </Button>
@@ -60,9 +63,15 @@ export function AccountMenu() {
         <DropdownMenuItem
           variant="destructive"
           className="h-[34px] gap-2.5 px-2.5"
-          onSelect={logout}
+          disabled={isPending}
+          aria-busy={isPending}
+          onSelect={(event) => {
+            // The menu stays open to show that the logout is running.
+            event.preventDefault()
+            logout()
+          }}
         >
-          <LogOut aria-hidden />
+          {isPending ? <Spinner /> : <LogOut aria-hidden />}
           Se déconnecter
         </DropdownMenuItem>
       </DropdownMenuContent>

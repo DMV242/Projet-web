@@ -8,17 +8,26 @@ export const paths = {
   // Sent by email: the backend builds the same addresses.
   verifyEmail: '/valider-email',
   resetPassword: '/nouveau-mot-de-passe',
+  acceptInvitation: '/invitation',
   profile: '/compte',
   security: '/compte/securite',
   twoFactorSetup: '/compte/securite/activation',
   chat: '/chat',
   documents: '/documents',
+  sharedDocuments: '/documents/partages',
+  companyDocuments: '/documents/entreprise',
+  document: '/documents/:documentId',
   trash: '/corbeille',
   members: '/membres',
+  invitations: '/membres/invitations',
+  member: '/membres/:memberId',
   credits: '/credits',
   invoices: '/factures',
   activity: '/journal',
   settings: '/parametres',
   organizations: '/entreprises',
+  users: '/entreprises/utilisateurs',
   statistics: '/statistiques',
 } as const
+
+export const getConversationPath = (id: string) => `${paths.chat}/${id}`

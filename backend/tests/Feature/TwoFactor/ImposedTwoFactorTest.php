@@ -72,6 +72,8 @@ class ImposedTwoFactorTest extends TestCase
             'password' => ['PUT', '/api/me/password'],
             'activity log' => ['GET', '/api/activity-logs'],
             'organization' => ['PATCH', '/api/organization'],
+            'members' => ['GET', '/api/members'],
+            'invitations' => ['GET', '/api/invitations'],
         ];
     }
 
@@ -88,7 +90,7 @@ class ImposedTwoFactorTest extends TestCase
         $token = $this->postJson('/api/login', ['email' => $bruno->email, 'password' => 'password'])->assertOk()->json('token');
         $this->withBearer($token)->getJson('/api/me')->assertOk()->assertJsonPath('two_factor_enabled_at', null);
 
-        $secret = $this->postJson('/api/two-factor')->assertOk()->json('secret');
+        $secret = $this->postJson('/api/two-factor', ['current_password' => 'password'])->assertOk()->json('secret');
         $this->postJson('/api/two-factor/confirm', ['code' => app(Google2FA::class)->getCurrentOtp($secret)])->assertOk();
 
         $this->withBearer($token)->patchJson('/api/me', ['name' => 'Bruno Leroy'])->assertOk();

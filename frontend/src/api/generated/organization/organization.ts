@@ -5,23 +5,36 @@
  * OpenAPI spec version: 0.0.1
  */
 import {
-  useMutation
+  useMutation,
+  useQuery
 } from '@tanstack/react-query';
 import type {
+  DataTag,
+  DefinedInitialDataOptions,
+  DefinedUseQueryResult,
   MutationFunction,
   QueryClient,
+  QueryFunction,
+  QueryKey,
+  UndefinedInitialDataOptions,
   UseMutationOptions,
-  UseMutationResult
+  UseMutationResult,
+  UseQueryOptions,
+  UseQueryResult
 } from '@tanstack/react-query';
 
 import {
+  AdminOrganizationResource,
+  AdminOrganizationsIndex200,
   OrganizationResource
 } from '../schemas';
 import type {
+  AdminOrganizationsIndexParams,
   AuthenticationExceptionResponse,
   AuthorizationExceptionResponse,
   ModelNotFoundExceptionResponse,
   UpdateOrganizationRequest,
+  UpdateStatusRequest,
   ValidationExceptionResponse
 } from '../schemas';
 
@@ -53,6 +66,21 @@ const getHeaders = (...sources: (RequestInit['headers'] | Record<string, string 
 };
 
 
+const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKey: K } => {
+  const result = { queryKey } as T & { queryKey: K };
+  for (const key of Object.keys(query)) {
+    // The explicit queryKey always wins, matching the previous
+    // `{ ...query, queryKey }` spread where it was set last.
+    if (key === 'queryKey') continue;
+    Object.defineProperty(result, key, {
+      enumerable: true,
+      configurable: true,
+      get: () => (query as Record<string, unknown>)[key],
+    });
+  }
+  return result;
+};
+
 export const getOrganizationUpdateUrl = () => {
 
 
@@ -62,10 +90,10 @@ export const getOrganizationUpdateUrl = () => {
 }
 
 /**
- * It applies at once, to the admin too.
- * @summary Impose the second factor on everyone, or stop
+ * The second factor applies at once, to the admin too.
+ * @summary Rename my organization, impose the second factor on everyone, or stop
  */
-export const organizationUpdate = async (updateOrganizationRequest: UpdateOrganizationRequest, options?: Parameters<typeof apiFetch>[1]): Promise<OrganizationResource> => {
+export const organizationUpdate = async (updateOrganizationRequest?: UpdateOrganizationRequest, options?: Parameters<typeof apiFetch>[1]): Promise<OrganizationResource> => {
 
   return apiFetch<OrganizationResource>(getOrganizationUpdateUrl(),
   {
@@ -83,7 +111,7 @@ export const organizationUpdate = async (updateOrganizationRequest: UpdateOrgani
 
 export const getOrganizationUpdateMutationKey = () => ['organizationUpdate'] as const;
 
-export const getOrganizationUpdateMutationOptions = <TError = ErrorType<AuthenticationExceptionResponse | AuthorizationExceptionResponse | ModelNotFoundExceptionResponse | ValidationExceptionResponse>,
+export const getOrganizationUpdateMutationOptions = <TError = ErrorType<AuthenticationExceptionResponse | AuthorizationExceptionResponse | ValidationExceptionResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof organizationUpdate>>, TError,OrganizationUpdateMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof organizationUpdate>>, TError,OrganizationUpdateMutationVariables, TContext> => {
 
@@ -111,15 +139,15 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
   return  { mutationFn, ...mutationOptions }}
 
     export type OrganizationUpdateMutationResult = NonNullable<Awaited<ReturnType<typeof organizationUpdate>>>
-    export type OrganizationUpdateMutationBody = UpdateOrganizationRequest
-    export type OrganizationUpdateMutationError = ErrorType<AuthenticationExceptionResponse | AuthorizationExceptionResponse | ModelNotFoundExceptionResponse | ValidationExceptionResponse>
-    export type OrganizationUpdateMutationVariables = {data: UpdateOrganizationRequest}
+    export type OrganizationUpdateMutationBody = UpdateOrganizationRequest | undefined
+    export type OrganizationUpdateMutationError = ErrorType<AuthenticationExceptionResponse | AuthorizationExceptionResponse | ValidationExceptionResponse>
+    export type OrganizationUpdateMutationVariables = {data?: UpdateOrganizationRequest}
 
     /**
- * It applies at once, to the admin too.
- * @summary Impose the second factor on everyone, or stop
+ * The second factor applies at once, to the admin too.
+ * @summary Rename my organization, impose the second factor on everyone, or stop
  */
-export const useOrganizationUpdate = <TError = ErrorType<AuthenticationExceptionResponse | AuthorizationExceptionResponse | ModelNotFoundExceptionResponse | ValidationExceptionResponse>,
+export const useOrganizationUpdate = <TError = ErrorType<AuthenticationExceptionResponse | AuthorizationExceptionResponse | ValidationExceptionResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof organizationUpdate>>, TError,OrganizationUpdateMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof organizationUpdate>>,
@@ -128,4 +156,186 @@ export const useOrganizationUpdate = <TError = ErrorType<AuthenticationException
         TContext
       > => {
       return useMutation(getOrganizationUpdateMutationOptions(options), queryClient);
+    }
+    export const getAdminOrganizationsIndexUrl = (params?: AdminOrganizationsIndexParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `${import.meta.env.VITE_API_URL}/admin/organizations?${stringifiedParams}` : `${import.meta.env.VITE_API_URL}/admin/organizations`
+}
+
+/**
+ * @summary List every organization
+ */
+export const adminOrganizationsIndex = async (params?: AdminOrganizationsIndexParams, options?: Parameters<typeof apiFetch>[1]): Promise<AdminOrganizationsIndex200> => {
+
+  return apiFetch<AdminOrganizationsIndex200>(getAdminOrganizationsIndexUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+    ,
+    schema: AdminOrganizationsIndex200
+  }
+);}
+
+
+
+
+
+export const getAdminOrganizationsIndexQueryKey = (params?: AdminOrganizationsIndexParams,) => {
+    const queryKey = [
+    `${import.meta.env.VITE_API_URL}/admin/organizations`, ...(params ? [params] : [])
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof adminOrganizationsIndex>>, ErrorType<AuthenticationExceptionResponse | AuthorizationExceptionResponse | ValidationExceptionResponse>>;
+    }
+
+
+export const getAdminOrganizationsIndexQueryOptions = <TData = Awaited<ReturnType<typeof adminOrganizationsIndex>>, TError = ErrorType<AuthenticationExceptionResponse | AuthorizationExceptionResponse | ValidationExceptionResponse>>(params?: AdminOrganizationsIndexParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminOrganizationsIndex>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getAdminOrganizationsIndexQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof adminOrganizationsIndex>>> = ({ signal }) => adminOrganizationsIndex(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof adminOrganizationsIndex>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof adminOrganizationsIndex>>, TError> }
+}
+
+export type AdminOrganizationsIndexQueryResult = NonNullable<Awaited<ReturnType<typeof adminOrganizationsIndex>>>
+export type AdminOrganizationsIndexQueryError = ErrorType<AuthenticationExceptionResponse | AuthorizationExceptionResponse | ValidationExceptionResponse>
+
+
+/** @summary List every organization */
+export function useAdminOrganizationsIndex<TData = Awaited<ReturnType<typeof adminOrganizationsIndex>>, TError = ErrorType<AuthenticationExceptionResponse | AuthorizationExceptionResponse | ValidationExceptionResponse>>(
+ params: undefined |  AdminOrganizationsIndexParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminOrganizationsIndex>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof adminOrganizationsIndex>>,
+          TError,
+          Awaited<ReturnType<typeof adminOrganizationsIndex>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof adminOrganizationsIndex>>, TError> }
+/** @summary List every organization */
+export function useAdminOrganizationsIndex<TData = Awaited<ReturnType<typeof adminOrganizationsIndex>>, TError = ErrorType<AuthenticationExceptionResponse | AuthorizationExceptionResponse | ValidationExceptionResponse>>(
+ params?: AdminOrganizationsIndexParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminOrganizationsIndex>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof adminOrganizationsIndex>>,
+          TError,
+          Awaited<ReturnType<typeof adminOrganizationsIndex>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof adminOrganizationsIndex>>, TError> }
+/** @summary List every organization */
+export function useAdminOrganizationsIndex<TData = Awaited<ReturnType<typeof adminOrganizationsIndex>>, TError = ErrorType<AuthenticationExceptionResponse | AuthorizationExceptionResponse | ValidationExceptionResponse>>(
+ params?: AdminOrganizationsIndexParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminOrganizationsIndex>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof adminOrganizationsIndex>>, TError> }
+/** @summary List every organization */
+export function useAdminOrganizationsIndex<TData = Awaited<ReturnType<typeof adminOrganizationsIndex>>, TError = ErrorType<AuthenticationExceptionResponse | AuthorizationExceptionResponse | ValidationExceptionResponse>>(
+ params?: AdminOrganizationsIndexParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminOrganizationsIndex>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof adminOrganizationsIndex>>, TError> } {
+
+  const queryOptions = getAdminOrganizationsIndexQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof adminOrganizationsIndex>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getAdminOrganizationsUpdateUrl = (organization: number,) => {
+
+
+
+
+  return `${import.meta.env.VITE_API_URL}/admin/organizations/${organization}`
+}
+
+/**
+ * @summary Disable or enable an organization
+ */
+export const adminOrganizationsUpdate = async (organization: number,
+    updateStatusRequest: UpdateStatusRequest, options?: Parameters<typeof apiFetch>[1]): Promise<AdminOrganizationResource> => {
+
+  return apiFetch<AdminOrganizationResource>(getAdminOrganizationsUpdateUrl(organization),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(updateStatusRequest),
+    schema: AdminOrganizationResource
+  }
+);}
+
+
+
+
+
+export const getAdminOrganizationsUpdateMutationKey = () => ['adminOrganizationsUpdate'] as const;
+
+export const getAdminOrganizationsUpdateMutationOptions = <TError = ErrorType<AuthenticationExceptionResponse | AuthorizationExceptionResponse | ModelNotFoundExceptionResponse | ValidationExceptionResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminOrganizationsUpdate>>, TError,AdminOrganizationsUpdateMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof adminOrganizationsUpdate>>, TError,AdminOrganizationsUpdateMutationVariables, TContext> => {
+
+const mutationKey = getAdminOrganizationsUpdateMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof adminOrganizationsUpdate>>, AdminOrganizationsUpdateMutationVariables> = (props) => {
+          const {organization,data} = props ?? {};
+
+          return  adminOrganizationsUpdate(organization,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AdminOrganizationsUpdateMutationResult = NonNullable<Awaited<ReturnType<typeof adminOrganizationsUpdate>>>
+    export type AdminOrganizationsUpdateMutationBody = UpdateStatusRequest
+    export type AdminOrganizationsUpdateMutationError = ErrorType<AuthenticationExceptionResponse | AuthorizationExceptionResponse | ModelNotFoundExceptionResponse | ValidationExceptionResponse>
+    export type AdminOrganizationsUpdateMutationVariables = {organization: number;data: UpdateStatusRequest}
+
+    /** @summary Disable or enable an organization */
+export const useAdminOrganizationsUpdate = <TError = ErrorType<AuthenticationExceptionResponse | AuthorizationExceptionResponse | ModelNotFoundExceptionResponse | ValidationExceptionResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminOrganizationsUpdate>>, TError,AdminOrganizationsUpdateMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof adminOrganizationsUpdate>>,
+        TError,
+        AdminOrganizationsUpdateMutationVariables,
+        TContext
+      > => {
+      return useMutation(getAdminOrganizationsUpdateMutationOptions(options), queryClient);
     }

@@ -2,7 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
 import { TwoFactorAlert } from '@/components/auth/TwoFactorAlert'
 import { FormField } from '@/components/FormField'
-import { Button } from '@/components/ui/button'
+import { LoadingButton } from '@/components/LoadingButton'
 import {
   type RecoveryCodeValues,
   recoveryCodeSchema,
@@ -42,9 +42,14 @@ export function RecoveryCodeForm({
         error={formState.errors.recovery_code?.message}
         {...register('recovery_code')}
       />
-      <Button type="submit" size="lg" className="w-full" disabled={isPending}>
+      <LoadingButton
+        type="submit"
+        size="lg"
+        className="w-full"
+        isPending={isPending}
+      >
         Vérifier
-      </Button>
+      </LoadingButton>
     </form>
   )
 }

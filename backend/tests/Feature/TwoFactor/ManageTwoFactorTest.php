@@ -19,7 +19,7 @@ class ManageTwoFactorTest extends TestCase
     {
         $user = User::factory()->create(['email' => 'alice@acme.test']);
 
-        $setup = $this->asUser($user)->postJson('/api/two-factor')->assertOk();
+        $setup = $this->asUser($user)->postJson('/api/two-factor', ['current_password' => 'password'])->assertOk();
         $this->assertStringStartsWith('otpauth://totp/', $setup->json('uri'));
         $this->assertStringContainsString('secret='.$setup->json('secret'), $setup->json('uri'));
         $this->getJson('/api/me')->assertJsonPath('two_factor_enabled_at', null);
@@ -47,7 +47,7 @@ class ManageTwoFactorTest extends TestCase
     public function test_a_wrong_first_code_returns_422_and_leaves_the_second_factor_off(): void
     {
         $user = User::factory()->create();
-        $this->asUser($user)->postJson('/api/two-factor')->assertOk();
+        $this->asUser($user)->postJson('/api/two-factor', ['current_password' => 'password'])->assertOk();
 
         $this->postJson('/api/two-factor/confirm', ['code' => '12345'])->assertUnprocessable()->assertJsonValidationErrors('code');
         $this->postJson('/api/two-factor/confirm', ['code' => $this->wrongCode($user->refresh())])
@@ -61,7 +61,7 @@ class ManageTwoFactorTest extends TestCase
         $user = User::factory()->withTwoFactor()->create();
         $this->asUser($user);
 
-        $this->postJson('/api/two-factor')->assertConflict()->assertJsonPath('code', 'two_factor_already_enabled');
+        $this->postJson('/api/two-factor', ['current_password' => 'password'])->assertConflict()->assertJsonPath('code', 'two_factor_already_enabled');
         $this->postJson('/api/two-factor/confirm', ['code' => $this->codeOf((string) $user->two_factor_secret)])->assertUnprocessable();
 
         $this->assertSame([], $user->refresh()->two_factor_recovery_codes);
@@ -120,6 +120,20 @@ class ManageTwoFactorTest extends TestCase
 
         $this->postJson($route, ['current_password' => 'password'])->assertTooManyRequests();
         $this->assertSame(['7KQ2-M9XD'], $user->refresh()->two_factor_recovery_codes);
+    }
+
+    public function test_turning_it_on_needs_the_password_and_is_limited(): void
+    {
+        $user = User::factory()->create();
+        $this->asUser($user);
+
+        for ($attempt = 0; $attempt < 5; $attempt++) {
+            $this->postJson('/api/two-factor', ['current_password' => 'wrong'])
+                ->assertUnprocessable()->assertJsonValidationErrors('current_password');
+        }
+
+        $this->postJson('/api/two-factor', ['current_password' => 'password'])->assertTooManyRequests();
+        $this->assertNull($user->refresh()->two_factor_secret);
     }
 
     public function test_every_route_needs_a_token(): void

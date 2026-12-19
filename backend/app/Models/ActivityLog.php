@@ -21,6 +21,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $subject_type
  * @property int|null $subject_id
  * @property string|null $ip_address
+ * @property array{from: list<string>, to: list<string>}|null $details
  * @property Carbon $created_at
  */
 class ActivityLog extends Model
@@ -66,6 +67,7 @@ class ActivityLog extends Model
         return [
             'action' => ActivityAction::class,
             'ip_address' => IpAddress::class,
+            'details' => 'array',
         ];
     }
 }

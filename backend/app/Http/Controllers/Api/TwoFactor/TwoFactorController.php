@@ -19,9 +19,9 @@ class TwoFactorController extends Controller
     /**
      * Ask for a secret to scan
      *
-     * Each call replaces the previous secret, until one is confirmed.
+     * Each call replaces the previous secret, until one is confirmed. Asks for the password, like turning it off.
      */
-    public function store(#[CurrentUser] User $user, ManageTwoFactor $twoFactor): JsonResponse
+    public function store(CurrentPasswordRequest $request, #[CurrentUser] User $user, ManageTwoFactor $twoFactor): JsonResponse
     {
         $setup = $twoFactor->prepare($user);
 

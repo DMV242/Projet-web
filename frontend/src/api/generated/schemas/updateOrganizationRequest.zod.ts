@@ -6,8 +6,12 @@
  */
 import * as zod from 'zod';
 
+export const updateOrganizationRequestNameMax = 255;
+
+
 export const UpdateOrganizationRequest = zod.object({
-  "require_two_factor": zod.boolean()
+  "name": zod.string().max(updateOrganizationRequestNameMax).optional(),
+  "require_two_factor": zod.boolean().optional()
 })
 
 export type UpdateOrganizationRequest = zod.input<typeof UpdateOrganizationRequest>;

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\Role;
 use Database\Factories\OrganizationFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -34,6 +35,15 @@ class Organization extends Model
     public function users(): HasMany
     {
         return $this->hasMany(User::class);
+    }
+
+    public function hasActiveAdmin(?User $except = null): bool
+    {
+        return $this->users()
+            ->where('role', Role::OrgAdmin)
+            ->where('is_active', true)
+            ->when($except, fn ($query, User $user) => $query->whereKeyNot($user->id))
+            ->exists();
     }
 
     /**

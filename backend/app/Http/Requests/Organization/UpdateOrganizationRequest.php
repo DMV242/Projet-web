@@ -12,7 +12,8 @@ class UpdateOrganizationRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'require_two_factor' => ['required', 'boolean'],
+            'name' => ['required_without:require_two_factor', 'string', 'max:255'],
+            'require_two_factor' => ['required_without:name', 'boolean'],
         ];
     }
 }

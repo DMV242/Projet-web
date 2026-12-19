@@ -4,7 +4,9 @@ namespace Tests\Feature\Auth;
 
 use App\Models\Organization;
 use App\Models\User;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
+use Illuminate\Support\Facades\Artisan;
 use Tests\TestCase;
 
 class TokenAccessTest extends TestCase
@@ -25,6 +27,25 @@ class TokenAccessTest extends TestCase
 
         $this->travel(2)->days();
         $this->withBearer($token)->getJson('/api/me')->assertUnauthorized();
+    }
+
+    public function test_expired_tokens_are_erased_every_day(): void
+    {
+        $user = User::factory()->create();
+        $user->createToken('old');
+        $this->travel(9)->days();
+        $user->createToken('recent');
+
+        $commands = array_column(app(Schedule::class)->events(), 'expression', 'command');
+        $this->assertCount(1, array_filter(
+            $commands,
+            fn (string $expression, string $command) => $expression === '0 0 * * *' && str_contains($command, 'sanctum:prune-expired'),
+            ARRAY_FILTER_USE_BOTH,
+        ));
+
+        Artisan::call('sanctum:prune-expired');
+
+        $this->assertSame(['recent'], $user->tokens()->pluck('name')->all());
     }
 
     public function test_logout_revokes_only_the_token_in_use(): void

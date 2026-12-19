@@ -4,8 +4,8 @@ import { usePasswordForgot } from '@/api/generated'
 import { AuthLayout } from '@/components/auth/AuthLayout'
 import { BackToLogin } from '@/components/auth/BackToLogin'
 import { FormField } from '@/components/FormField'
+import { LoadingButton } from '@/components/LoadingButton'
 import { RequestAlert } from '@/components/RequestAlert'
-import { Button } from '@/components/ui/button'
 import { showFieldErrors } from '@/lib/formErrors'
 import { ForgotPasswordSentPage } from '@/pages/auth/password/ForgotPasswordSentPage'
 import { type ForgotPasswordValues, forgotPasswordSchema } from '@/schemas/auth'
@@ -46,9 +46,14 @@ export function ForgotPasswordPage() {
           error={formState.errors.email?.message}
           {...register('email')}
         />
-        <Button type="submit" size="lg" className="w-full" disabled={isPending}>
+        <LoadingButton
+          type="submit"
+          size="lg"
+          className="w-full"
+          isPending={isPending}
+        >
           Envoyer le lien
-        </Button>
+        </LoadingButton>
       </form>
       <BackToLogin />
     </AuthLayout>

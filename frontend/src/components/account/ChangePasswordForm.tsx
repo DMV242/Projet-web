@@ -5,8 +5,8 @@ import { useMePassword } from '@/api/generated'
 import { AccountCard } from '@/components/account/AccountCard'
 import { FormAlert } from '@/components/FormAlert'
 import { FormField } from '@/components/FormField'
+import { LoadingButton } from '@/components/LoadingButton'
 import { RequestAlert } from '@/components/RequestAlert'
-import { Button } from '@/components/ui/button'
 import { showFieldErrors } from '@/lib/formErrors'
 import {
   type ChangePasswordValues,
@@ -77,9 +77,13 @@ export function ChangePasswordForm() {
             Vos autres sessions ont été déconnectées.
           </FormAlert>
         )}
-        <Button type="submit" className="self-start" disabled={isPending}>
+        <LoadingButton
+          type="submit"
+          className="self-start"
+          isPending={isPending}
+        >
           Changer le mot de passe
-        </Button>
+        </LoadingButton>
       </form>
     </AccountCard>
   )
