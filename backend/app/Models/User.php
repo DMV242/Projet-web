@@ -63,6 +63,34 @@ class User extends Authenticatable
     }
 
     /**
+     * Documents deposited by the user, trashed ones included.
+     *
+     * @return HasMany<Document, $this>
+     */
+    public function documents(): HasMany
+    {
+        return $this->hasMany(Document::class);
+    }
+
+    /**
+     * Documents shared with the user by a colleague.
+     *
+     * @return HasMany<DocumentShare, $this>
+     */
+    public function sharedDocuments(): HasMany
+    {
+        return $this->hasMany(DocumentShare::class);
+    }
+
+    /**
+     * @return HasMany<Conversation, $this>
+     */
+    public function conversations(): HasMany
+    {
+        return $this->hasMany(Conversation::class);
+    }
+
+    /**
      * @return HasMany<Invitation, $this>
      */
     public function sentInvitations(): HasMany
