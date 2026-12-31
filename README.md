@@ -60,7 +60,7 @@ Seul `frontend/` a un `package.json`. Le backend ne sert que l'API : Apache lui 
 ├── frontend/           # SPA React 19 + TypeScript (Vite)
 │   └── .env.example    # Variables du frontend : URL de l'API (modèle)
 ├── openapi/            # Contrat d'API généré, partagé par le backend et le frontend
-├── database/           # Script SQL de création de base (livrable)
+├── database/           # Base de données : créée par les migrations PHP du backend (voir database/README.md)
 ├── docs/               # Installation, guide utilisateur, architecture, RAG
 ├── deploy/             # Scripts de mise en place et de déploiement des serveurs
 ├── docker/
@@ -214,7 +214,7 @@ L'installation complète sur le serveur (Debian 13, Apache 2, HTTPS) est décrit
 ## Livrables
 
 - [ ] Code source commenté
-- [ ] Script SQL de création de base (`database/`)
+- [x] Script de création de base : migrations PHP Laravel (`backend/database/migrations/`), dump SQL possible via `mysqldump --no-data` (voir [`database/README.md`](database/README.md))
 - [ ] Documentation d'installation (`docs/installation.md`)
 - [ ] Guide utilisateur (`docs/guide-utilisateur.md`)
 - [ ] Présentation de l'architecture et de la partie IA/RAG (`docs/`)

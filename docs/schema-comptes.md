@@ -1,6 +1,6 @@
 # Schéma de base de données : entreprises, comptes et droits
 
-> **Statut** : les comptes sont codés (`organizations`, `users`, `invitations`, `user_permissions`, `activity_logs`). Les documents et leur partage (`documents`, `document_shares`) restent à faire.
+> **Statut : codé.** Les comptes sont en place (`organizations`, `users`, `invitations`, `user_permissions`, `activity_logs`) et les lots 1 à 4, documents et partage compris, sont dans `backend/database/migrations/` ; `document_shares` (lot 4) et `documents` sont créés par Darius (B).
 > Auteur : David (A). Les points qui concernent Darius et Christina sont dans [Ce que cela change pour vous](#ce-que-cela-change-pour-vous).
 
 Le vocabulaire est dans [`GLOSSARY.md`](../GLOSSARY.md). Les règles fonctionnelles et l'ordre de réalisation sont dans la spec [#3](https://github.com/DMV242/Projet-web/issues/3).
@@ -71,8 +71,8 @@ erDiagram
         bigint granted_by FK
     }
     personal_access_tokens {
-        bigint id PK
-        bigint tokenable_id
+        bigint id
+        varchar tokenable_id
         varchar token UK
         timestamp expires_at
     }
@@ -274,7 +274,7 @@ Le journal affiche le nom des documents, même privés : donner `logs.read` à u
 
 ### Darius (documents et recherche)
 
-- `documents` a besoin de `organization_id` et de `user_id` (le propriétaire), ainsi que de `deleted_at` et `deleted_by` pour la corbeille (*soft delete* de Laravel).
+- `documents` a besoin de `organization_id` et de `user_id` (le propriétaire), ainsi que de `deleted_at` et de `deleted_by` pour la corbeille (*soft delete* de Laravel).
 - La recherche top-K doit filtrer avec la règle d'accès ci-dessus, partages compris. Une requête SQL vectorielle écrite à la main ne profite pas des filtres automatiques d'Eloquent : le filtre doit y figurer explicitement.
 - L'`org_admin` a besoin d'une liste de tous les documents de l'entreprise, limitée au nom, au propriétaire, à la date et à la taille : il doit repérer un document pour le supprimer, sans pouvoir le lire.
 - La recherche doit ignorer les documents à la corbeille. La suppression définitive efface aussi le fichier, les extraits et leurs vecteurs.
